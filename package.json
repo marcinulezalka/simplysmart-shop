@@ -1,0 +1,7 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "name": "@simplysmart/shop",
+    "private": true,
+    "type": "module",
+    "description": "Assety paczki shop (Tailwind, tokeny Emerald & Ink); build: npm run build w projekcie (orkiestrator simplysmart/polygon bin/assets.mjs)."
+}

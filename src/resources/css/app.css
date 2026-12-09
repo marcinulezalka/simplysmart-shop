@@ -1,0 +1,61 @@
+/* Temat Tailwind paczki shop (Support\ShopAssets::ENTRIES, polygon docs/assety.md → „Tailwind w paczce”): tokeny
+   WebeShop Design System 2.0 „Emerald & Ink” przeniesione z tailwind.config.js demo2 do @theme Tailwind 4. Klasy
+   własnych komponentów z prefiksem paczki `.sh-*`, zmienne `--sh-*`. Fonty (Open Sans, Roboto Mono) i ikony Tabler
+   dochodzą w etapie 1 — do tego czasu kroje systemowe. */
+@import 'tailwindcss';
+
+@theme {
+    --color-brand-50: #ecfdf5;
+    --color-brand-100: #d1fae5;
+    --color-brand-500: #10b981;
+    --color-brand-600: #059669;
+    --color-brand-700: #047857;
+
+    --color-accent-100: #fce7ec;
+    --color-accent-500: #e11d48;
+    --color-accent-600: #c31432;
+
+    --color-ink-300: #9ca3af;
+    --color-ink-400: #6b7280;
+    --color-ink-500: #4b5563;
+    --color-ink-700: #1f2937;
+    --color-ink-900: #111827;
+
+    --color-line-100: #f0f1f3;
+    --color-line-200: #e5e7eb;
+
+    --color-surface-1: #ffffff;
+    --color-surface-2: #f3f4f6;
+
+    --color-success-100: #dcf5ea;
+    --color-success-600: #17a06b;
+    --color-danger-100: #fce7ec;
+    --color-danger-600: #e11d48;
+    --color-warning-100: #fbeecd;
+    --color-warning-600: #d9860a;
+
+    --font-sans: 'Open Sans', system-ui, sans-serif;
+    --font-mono: 'Roboto Mono', ui-monospace, monospace;
+
+    --radius-pill: 999px;
+    --container-wrap: 1200px;
+
+    --shadow-lift: 0 14px 30px rgba(17, 24, 39, 0.14);
+    --shadow-drawer: -10px 0 40px rgba(17, 24, 39, 0.2);
+    --shadow-mega: 0 20px 40px rgba(17, 24, 39, 0.16);
+
+    --tracking-tightest: -0.03em;
+}
+
+@layer components {
+    /* Wyśrodkowany kontener o szerokości witryny (demo2: .wrap). */
+    .sh-wrap {
+        margin-inline: auto;
+        max-width: var(--container-wrap);
+        padding-inline: 1.5rem;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}

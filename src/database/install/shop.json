@@ -1,0 +1,69 @@
+{
+    "zones": {
+        "shop_admin": {
+            "permissions": [
+                "orders.view",
+                "orders.manage",
+                "catalog.view",
+                "catalog.manage",
+                "inventory.view",
+                "inventory.manage",
+                "promotions.manage",
+                "website.manage",
+                "customers.view",
+                "customers.manage",
+                "sales.configure",
+                "settings.manage"
+            ],
+            "roles": {
+                "support": {
+                    "permissions": [
+                        "orders.view",
+                        "catalog.view",
+                        "inventory.view",
+                        "customers.view"
+                    ]
+                },
+                "sales": {
+                    "permissions": [
+                        "orders.view",
+                        "orders.manage",
+                        "catalog.view",
+                        "inventory.view",
+                        "customers.view",
+                        "customers.manage"
+                    ]
+                },
+                "warehouse": {
+                    "permissions": [
+                        "orders.view",
+                        "catalog.view",
+                        "inventory.view",
+                        "inventory.manage"
+                    ]
+                },
+                "content": {
+                    "permissions": [
+                        "catalog.view",
+                        "catalog.manage",
+                        "website.manage",
+                        "promotions.manage"
+                    ]
+                },
+                "manager": {
+                    "inherits": [
+                        "sales",
+                        "warehouse",
+                        "content"
+                    ],
+                    "permissions": [
+                        "sales.configure"
+                    ]
+                },
+                "owner": {
+                    "permissions": "*"
+                }
+            }
+        }
+    }
+}

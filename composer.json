@@ -1,0 +1,76 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "simplysmart/shop",
+    "type": "library",
+    "description": "Shop: paczka sklepu internetowego na mechanizmie stref simplysmart/polygon — witryna i panel klienta (strefa shop) oraz panel sklepu /admiro (strefa shop_admin).",
+    "keywords": [
+        "simplysmart",
+        "polygon",
+        "shop",
+        "ecommerce"
+    ],
+    "homepage": "https://github.com/marcinulezalka/simplysmart-shop",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Marcin Ulezalka",
+            "email": "marcin.ulezalka@simplysmart.pl",
+            "role": "Founder"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/marcinulezalka/simplysmart-shop/issues",
+        "source": "https://github.com/marcinulezalka/simplysmart-shop"
+    },
+    "require": {
+        "php": "^8.4",
+        "laravel/framework": "^13.0",
+        "simplysmart/polygon": "@dev"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.27",
+        "phpstan/phpstan": "^2.1"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../polygon",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Simplysmart\\Shop\\Database\\Seeders\\": "src/database/seeders/",
+            "Simplysmart\\Shop\\": "src/app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Simplysmart\\Shop\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint": "pint --test",
+        "format": "pint",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "check": [
+            "@lint",
+            "@analyse"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Simplysmart\\Shop\\Providers\\ShopServiceProvider",
+                "Simplysmart\\Shop\\Providers\\ShopAdminServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
