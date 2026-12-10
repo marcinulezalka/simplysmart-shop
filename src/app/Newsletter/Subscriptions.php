@@ -36,6 +36,9 @@ final readonly class Subscriptions
 {
     public const int CONFIRM_DAYS = 7;
 
+    /** Ponowny mail potwierdzenia na ten sam czekający adres najwcześniej po tylu minutach (ochrona przed zasypaniem cudzej skrzynki). */
+    public const int RESEND_MINUTES = 15;
+
     public function __construct(
         private ConnectionInterface $database,
         private Mailer $mailer,
@@ -50,6 +53,9 @@ final readonly class Subscriptions
             $query->where(Organization::FOREIGN_KEY, $organization->id)->where(NewsletterSubscriber::EMAIL, $email)->lockForUpdate();
             $subscriber = $query->first();
             if ($subscriber?->status === SubscriberStatus::Confirmed) {
+                return null;
+            }
+            if ($subscriber?->status === SubscriberStatus::Pending && $subscriber->subscribed_at?->greaterThan(CarbonImmutable::now()->subMinutes(self::RESEND_MINUTES))) {
                 return null;
             }
             $subscriber ??= (new NewsletterSubscriber())->forceFill([Organization::FOREIGN_KEY => $organization->id, ColumnNames::NAME => $email, NewsletterSubscriber::EMAIL => $email]);

@@ -9,6 +9,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 - `php artisan shop:integrations:check`: sprawdzenie połączenia z Tpay, InPost, Polkurier, Apaczką i Fakturownią
   (tylko odczyt, bez kluczy w wyniku) i lista kontrolna testów na sandboksach (docs/testy-integracji.md).
 
+### Fixed
+
+- Równoległe żądania nie psują już stanu:
+  - dwa zgłoszenia zwrotu naraz nie przekroczą zamówionych sztuk;
+  - podwójne „Towar dotarł” albo „Zwróć” nie oddaje towaru ani pieniędzy dwa razy;
+  - podwójne „Wystaw fakturę” nie tworzy drugiej faktury.
+  - podwójne „Nadaj u przewoźnika” nie nadaje drugiej paczki; kolejną paczkę do zamówienia z przesyłką trzeba
+    potwierdzić polem „Kolejna paczka”.
+- Dwa pierwsze zamówienia nowego roku złożone jednocześnie nie kończą się błędem numeracji.
+
+### Security
+
+- Formularz newslettera nie wysyła już kolejnych maili potwierdzenia na ten sam czekający adres częściej niż co
+  15 minut, więc nie da się nim zasypać cudzej skrzynki.
+- Eksport subskrybentów do CSV nie przenosi formuł (komórki zaczynające się od `=`, `+`, `-`, `@` dostają apostrof).
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

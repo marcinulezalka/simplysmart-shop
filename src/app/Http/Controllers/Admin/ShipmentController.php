@@ -50,7 +50,7 @@ final readonly class ShipmentController
     {
         $record = $this->orders->find($this->context->organization(), $order) ?? throw new NotFoundHttpException();
         try {
-            $shipment = $this->shipments->create($record, $request->toParcel());
+            $shipment = $this->shipments->create($record, $request->toParcel(), $request->additional());
         } catch (CarrierFailed $exception) {
             throw ValidationException::withMessages(['shipment' => $exception->getMessage()]);
         }

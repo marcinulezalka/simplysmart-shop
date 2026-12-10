@@ -15,6 +15,7 @@ namespace Simplysmart\Shop\Invoicing;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Mail\Mailer;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Psr\Log\LoggerInterface;
@@ -56,6 +57,7 @@ final readonly class OrderInvoices
         private InvoicePdf $pdf,
         private Mailer $mailer,
         private LoggerInterface $log,
+        private ConnectionInterface $database,
     ) {}
 
     public function available(Order $order): bool
@@ -81,9 +83,28 @@ final readonly class OrderInvoices
     }
 
     /**
+     * Wystawia fakturę pod blokadą zamówienia: równoległe żądanie (podwójne kliknięcie, powiadomienie z panelem) dostaje
+     * fakturę wystawioną przez pierwsze, bez drugiej.
+     *
      * @return Invoice|null null — błąd wystawienia (w `invoice_error`)
      */
     public function issue(Order $order): ?Invoice
+    {
+        return $this->database->transaction(function () use ($order): ?Invoice {
+            $query = Order::query();
+            $query->whereKey($order->id)->lockForUpdate();
+            $locked = $query->firstOrFail();
+            if ($locked->invoice_id !== null) {
+                $order->setRawAttributes($locked->getAttributes(), true);
+
+                return Invoice::query()->find($locked->invoice_id);
+            }
+
+            return $this->issueLocked($order);
+        });
+    }
+
+    private function issueLocked(Order $order): ?Invoice
     {
         $order->loadMissing('items');
         $organization = Organization::query()->findOrFail($order->organization_id);

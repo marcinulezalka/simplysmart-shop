@@ -20,4 +20,5 @@ return [
     'no_service' => 'Metoda dostawy nie ma usługi przewoźnika (kod przewoźnika Polkurier albo numer usługi Apaczki).',
     'no_cod_account' => 'Brak konta do zwrotu pobrań (COD_BANK_ACCOUNT w pliku kluczy).',
     'cannot_ship' => 'Tego zamówienia nie można nadać: musi być opłacone albo za pobraniem, nieanulowane, z metodą przewoźnika.',
+    'already_shipped' => 'Zamówienie ma już przesyłkę. Żeby nadać kolejną paczkę, zaznacz „Kolejna paczka”.',
 ];

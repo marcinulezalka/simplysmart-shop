@@ -77,7 +77,9 @@ class OrderInvoicesTest extends ZonePackageTestCase
         $invoices = $this->app->make(OrderInvoices::class);
 
         $invoices->issueIfRequested($order);
+        $again = $invoices->issue(Order::query()->findOrFail($order->id));
         $invoice = Invoice::query()->sole();
+        $this->assertSame($invoice->id, $again?->id, 'Drugie wystawienie zwraca istniejącą fakturę.');
 
         $this->assertSame([$invoice->id, true, '1023.98', InvoiceKind::Vat], [$order->refresh()->invoice_id, $invoice->prices_gross, $invoice->total_gross, $invoice->kind]);
         $this->assertSame(['Firma sp. z o.o.', '5260001246'], [$invoice->buyer_name, $invoice->buyer_nip]);

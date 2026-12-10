@@ -125,8 +125,12 @@ class ReturnsTest extends StorefrontTestCase
         $this->expectRejected(fn() => $returns->refund($return));
         $returns->accept($return);
         $returns->receive($return);
-        $this->assertSame(1, StockMovement::query()->where('type', StockMovementType::CustomerReturn->value)->sole()->quantity);
+        $this->expectRejected(fn() => $returns->receive(OrderReturn::query()->findOrFail($return->id)));
+        $this->assertSame(1, StockMovement::query()->where('type', StockMovementType::CustomerReturn->value)->sole()->quantity, 'Drugie „towar dotarł” nie oddaje towaru drugi raz.');
+        $stale = OrderReturn::query()->findOrFail($return->id);
         $returns->refund($return);
+        $this->expectRejected(fn() => $returns->refund($stale));
+        $this->assertCount(1, Http::recorded(static fn(HttpRequest $request): bool => str_ends_with($request->url(), '/refunds')), 'Drugi „zwróć” nie zleca drugiego zwrotu.');
 
         $this->assertSame([ReturnStatus::Refunded, 33008, PaymentStatus::Paid], [$return->status, $payment->refresh()->refunded_amount, $payment->status]);
         Http::assertSent(static fn(HttpRequest $request): bool => str_ends_with($request->url(), '/transactions/ta_1/refunds') && $request['amount'] === 330.08);

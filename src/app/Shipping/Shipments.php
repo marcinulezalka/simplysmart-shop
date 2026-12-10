@@ -16,6 +16,7 @@ namespace Simplysmart\Shop\Shipping;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Filesystem\Factory as Storage;
 use Illuminate\Contracts\Mail\Mailer;
+use Illuminate\Database\ConnectionInterface;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Shop\Enums\OrderStatus;
@@ -44,6 +45,7 @@ final readonly class Shipments
         private ShippingSettings $settings,
         private Storage $storage,
         private Mailer $mailer,
+        private ConnectionInterface $database,
     ) {}
 
     public function canShip(Order $order): bool
@@ -53,9 +55,30 @@ final readonly class Shipments
     }
 
     /**
-     * @throws CarrierFailed gdy zamówienia nie można nadać albo przewoźnik odmówił
+     * Nadaje przesyłkę pod blokadą zamówienia: kolejna (nieanulowana) przesyłka tego zamówienia wymaga $additional —
+     * podwójne kliknięcie nie nada drugiej paczki u przewoźnika.
+     *
+     * @throws CarrierFailed gdy zamówienia nie można nadać, ma już przesyłkę bez $additional albo przewoźnik odmówił
      */
-    public function create(Order $order, Parcel $parcel): Shipment
+    public function create(Order $order, Parcel $parcel, bool $additional = false): Shipment
+    {
+        return $this->database->transaction(function () use ($order, $parcel, $additional): Shipment {
+            $lock = Order::query();
+            $lock->whereKey($order->id)->lockForUpdate()->first();
+            $existing = Shipment::query();
+            $existing->where(Order::FOREIGN_KEY, $order->id)->where(ColumnNames::STATUS, '!=', ShipmentStatus::Cancelled->value);
+            if (! $additional && $existing->exists()) {
+                throw new CarrierFailed(text('shop::shipping.already_shipped'));
+            }
+
+            return $this->createLocked($order, $parcel);
+        });
+    }
+
+    /**
+     * @throws CarrierFailed
+     */
+    private function createLocked(Order $order, Parcel $parcel): Shipment
     {
         $carrier = $order->shipping_carrier;
         $client = $carrier === null ? null : $this->carriers->for($carrier);

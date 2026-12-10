@@ -143,10 +143,18 @@ final readonly class NewsletterController
             $query = NewsletterSubscriber::query();
             $query->where(Organization::FOREIGN_KEY, $organizationId)->where(ColumnNames::STATUS, SubscriberStatus::Confirmed->value);
             foreach ($query->lazyById() as $subscriber) {
-                fputcsv($out, [$subscriber->email, $subscriber->locale, $subscriber->source, $subscriber->confirmed_at?->toIso8601String() ?? ''], escape: '');
+                fputcsv($out, array_map(self::cell(...), [$subscriber->email, $subscriber->locale, $subscriber->source, $subscriber->confirmed_at?->toIso8601String() ?? '']), escape: '');
             }
             fclose($out);
         }, 200, ['Content-Type' => 'text/csv; charset=utf-8', 'Content-Disposition' => 'attachment; filename="newsletter.csv"']);
+    }
+
+    /**
+     * Komórka CSV bezpieczna dla arkuszy: tekst zaczynający się od `=`, `+`, `-`, `@` dostaje apostrof (nie jest formułą).
+     */
+    public static function cell(string $value): string
+    {
+        return in_array(substr($value, 0, 1), ['=', '+', '-', '@', "\t", "\r"], true) ? "'" . $value : $value;
     }
 
     private function find(string $token): NewsletterCampaign

@@ -373,6 +373,7 @@ return [
         'parcel_height' => 'Height (cm)',
         'parcel_template' => 'Locker size',
         'parcel_insurance' => 'Insurance (PLN)',
+        'additional' => 'Another parcel for this order (the order already has a shipment)',
     ],
     'invoices' => [
         'section' => 'Invoice',

@@ -42,7 +42,8 @@ use Simplysmart\Shop\Providers\ShopServiceProvider;
  * `shop.returns.days` od złożenia; najwyżej sztuki, których nie objął inny nieodrzucony zwrot; kwoty —
  * Returns\ReturnAmounts), przyjęcie albo odrzucenie, przyjęcie towaru (ruch „zwrot od klienta” do magazynu domyślnego)
  * i zwrot pieniędzy (część płatności w Tpay albo — przy pobraniu — przelew na podane konto, oznaczany ręcznie) z korektą
- * częściową faktury zamówienia. Każda zmiana idzie do klienta e-mailem.
+ * częściową faktury zamówienia. Każda zmiana idzie do klienta e-mailem. Zgłoszenie blokuje zamówienie, a każdy krok —
+ * zwrot, więc równoległe żądania nie przekroczą sztuk ani nie wykonają kroku dwa razy.
  */
 final readonly class OrderReturns
 {
@@ -92,6 +93,24 @@ final readonly class OrderReturns
      */
     public function create(Order $order, ReturnData $data): OrderReturn
     {
+        $return = $this->database->transaction(function () use ($order, $data): OrderReturn {
+            $lock = Order::query();
+            $lock->whereKey($order->id)->lockForUpdate()->first();
+
+            return $this->insert($order, $data);
+        });
+        $this->notify($return, $order);
+
+        return $return;
+    }
+
+    /**
+     * Zapis zwrotu pod blokadą zamówienia (równoległe zgłoszenia nie przekroczą zamówionych sztuk).
+     *
+     * @throws ReturnRejected
+     */
+    private function insert(Order $order, ReturnData $data): OrderReturn
+    {
         if (! $this->canReturn($order)) {
             throw new ReturnRejected(text('shop::returns.not_returnable'));
         }
@@ -109,32 +128,28 @@ final readonly class OrderReturns
             throw new ReturnRejected(text('shop::returns.bank_account_required'));
         }
         $amounts = ReturnAmounts::for($order, $this->returned($order), $quantities);
-        $return = $this->database->transaction(function () use ($order, $data, $quantities, $amounts): OrderReturn {
-            $count = OrderReturn::query()->where(Order::FOREIGN_KEY, $order->id)->count();
-            $return = (new OrderReturn())->forceFill([
-                Organization::FOREIGN_KEY => $order->organization_id,
-                Order::FOREIGN_KEY => $order->id,
-                ColumnNames::NAME => $order->number . '/Z' . ($count + 1),
-                OrderReturn::REASON => $data->reason,
-                OrderReturn::CUSTOMER_NOTE => $data->note,
-                OrderReturn::BANK_ACCOUNT => $order->cash_on_delivery ? $data->bankAccount : null,
-                OrderReturn::REFUND_AMOUNT => $amounts['total'],
-                OrderReturn::SHIPPING_REFUND => $amounts['shipping'],
-                OrderReturn::REQUESTED_AT => CarbonImmutable::now(),
-            ]);
-            $return->save();
-            foreach ($quantities as $itemId => $quantity) {
-                (new OrderReturnItem())->forceFill([
-                    OrderReturn::FOREIGN_KEY => $return->id,
-                    OrderReturnItem::ORDER_ITEM_ID => $itemId,
-                    OrderReturnItem::QUANTITY => $quantity,
-                    OrderReturnItem::REFUND => $amounts['items'][$itemId] ?? 0,
-                ])->save();
-            }
 
-            return $return;
-        });
-        $this->notify($return, $order);
+        $count = OrderReturn::query()->where(Order::FOREIGN_KEY, $order->id)->count();
+        $return = (new OrderReturn())->forceFill([
+            Organization::FOREIGN_KEY => $order->organization_id,
+            Order::FOREIGN_KEY => $order->id,
+            ColumnNames::NAME => $order->number . '/Z' . ($count + 1),
+            OrderReturn::REASON => $data->reason,
+            OrderReturn::CUSTOMER_NOTE => $data->note,
+            OrderReturn::BANK_ACCOUNT => $order->cash_on_delivery ? $data->bankAccount : null,
+            OrderReturn::REFUND_AMOUNT => $amounts['total'],
+            OrderReturn::SHIPPING_REFUND => $amounts['shipping'],
+            OrderReturn::REQUESTED_AT => CarbonImmutable::now(),
+        ]);
+        $return->save();
+        foreach ($quantities as $itemId => $quantity) {
+            (new OrderReturnItem())->forceFill([
+                OrderReturn::FOREIGN_KEY => $return->id,
+                OrderReturnItem::ORDER_ITEM_ID => $itemId,
+                OrderReturnItem::QUANTITY => $quantity,
+                OrderReturnItem::REFUND => $amounts['items'][$itemId] ?? 0,
+            ])->save();
+        }
 
         return $return;
     }
@@ -186,14 +201,18 @@ final readonly class OrderReturns
      */
     public function refund(OrderReturn $return): void
     {
-        if ($return->status !== ReturnStatus::Received) {
-            throw new ReturnRejected(text('shop::returns.wrong_status'));
-        }
         $order = Order::query()->with('items')->findOrFail($return->order_id);
-        if (! $order->cash_on_delivery && ! $this->payments->refundAmount($order, $return->refund_amount)) {
-            throw new ReturnRejected(text('shop::returns.refund_failed'));
-        }
-        $return->forceFill([ColumnNames::STATUS => ReturnStatus::Refunded, OrderReturn::REFUNDED_AT => CarbonImmutable::now()])->save();
+        $this->database->transaction(function () use ($return, $order): void {
+            $locked = $this->locked($return);
+            if ($locked->status !== ReturnStatus::Received) {
+                throw new ReturnRejected(text('shop::returns.wrong_status'));
+            }
+            if (! $order->cash_on_delivery && ! $this->payments->refundAmount($order, $locked->refund_amount)) {
+                throw new ReturnRejected(text('shop::returns.refund_failed'));
+            }
+            $locked->forceFill([ColumnNames::STATUS => ReturnStatus::Refunded, OrderReturn::REFUNDED_AT => CarbonImmutable::now()])->save();
+            $return->setRawAttributes($locked->getAttributes(), true);
+        });
         $this->correct($return, $order);
         $this->notify($return, $order);
     }
@@ -260,13 +279,28 @@ final readonly class OrderReturns
      */
     private function move(OrderReturn $return, array $from, ReturnStatus $to, array $attributes = [], bool $notify = true): void
     {
-        if (! in_array($return->status, $from, true)) {
-            throw new ReturnRejected(text('shop::returns.wrong_status'));
-        }
-        $return->forceFill([ColumnNames::STATUS => $to, ...$attributes])->save();
+        $this->database->transaction(function () use ($return, $from, $to, $attributes): void {
+            $locked = $this->locked($return);
+            if (! in_array($locked->status, $from, true)) {
+                throw new ReturnRejected(text('shop::returns.wrong_status'));
+            }
+            $locked->forceFill([ColumnNames::STATUS => $to, ...$attributes])->save();
+            $return->setRawAttributes($locked->getAttributes(), true);
+        });
         if ($notify) {
             $this->notify($return);
         }
+    }
+
+    /**
+     * Zwrot zablokowany do końca transakcji (podwójne kliknięcie nie wykona kroku dwa razy).
+     */
+    private function locked(OrderReturn $return): OrderReturn
+    {
+        $query = OrderReturn::query();
+        $query->whereKey($return->id)->lockForUpdate();
+
+        return $query->firstOrFail();
     }
 
     private function notify(OrderReturn $return, ?Order $order = null): void

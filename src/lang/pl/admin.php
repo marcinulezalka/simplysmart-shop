@@ -373,6 +373,7 @@ return [
         'parcel_height' => 'Wysokość (cm)',
         'parcel_template' => 'Gabaryt paczkomatu',
         'parcel_insurance' => 'Ubezpieczenie (zł)',
+        'additional' => 'Kolejna paczka do tego zamówienia (zamówienie ma już przesyłkę)',
     ],
     'invoices' => [
         'section' => 'Faktura',

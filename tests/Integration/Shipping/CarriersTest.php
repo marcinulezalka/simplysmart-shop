@@ -24,6 +24,7 @@ use Simplysmart\Shop\Enums\ShipmentStatus;
 use Simplysmart\Shop\Enums\ShippingCarrier;
 use Simplysmart\Shop\Mail\ShipmentSentMail;
 use Simplysmart\Shop\Models\Order;
+use Simplysmart\Shop\Models\Shipment;
 use Simplysmart\Shop\Models\ShippingMethod;
 use Simplysmart\Shop\Shipping\Carriers\ApaczkaClient;
 use Simplysmart\Shop\Shipping\Carriers\CarrierFailed;
@@ -114,6 +115,16 @@ class CarriersTest extends ZonePackageTestCase
             && $request['data']['recipient']['point_id'] === 'WAW01M');
         Mail::assertQueued(ShipmentSentMail::class);
         $this->assertSame(self::PDF, $shipments->label($shipment));
+
+        try {
+            $shipments->create($order, new Parcel(1500, 30, 20, 10, null));
+            $this->fail('Druga przesyłka bez potwierdzenia powinna zostać odrzucona.');
+        } catch (CarrierFailed $failed) {
+            $this->assertSame(text('shop::shipping.already_shipped'), $failed->getMessage());
+        }
+        $shipments->create($order, new Parcel(800, 20, 20, 10, null), additional: true);
+        $this->assertSame(2, Shipment::query()->count());
+        $this->assertCount(2, Http::recorded(static fn(HttpRequest $request): bool => $request['apimethod'] === 'create_order'));
     }
 
     public function test_apaczka_signs_the_request_and_decodes_the_waybill(): void

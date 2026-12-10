@@ -20,10 +20,19 @@ use Simplysmart\Shop\Support\Money;
 
 /**
  * Nadanie przesyłki z karty zamówienia: waga w gramach, wymiary w cm, szablon paczkomatu InPost i ubezpieczenie
- * w złotych (formularz podpowiada wagę zamówienia i paczkę metody dostawy).
+ * w złotych (formularz podpowiada wagę zamówienia i paczkę metody dostawy) oraz potwierdzenie kolejnej paczki, gdy
+ * zamówienie ma już przesyłkę.
  */
 final class ShipmentRequest extends AdminFormRequest
 {
+    /** Potwierdzenie kolejnej paczki do zamówienia, które ma już przesyłkę. */
+    public const string ADDITIONAL = 'additional';
+
+    public function additional(): bool
+    {
+        return $this->boolean(self::ADDITIONAL);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -38,6 +47,7 @@ final class ShipmentRequest extends AdminFormRequest
             'height' => $dimension,
             'template' => ['nullable', Rule::in(ShippingMethod::PARCEL_TEMPLATES)],
             'insurance' => ['nullable', 'string', 'regex:' . Money::PATTERN],
+            self::ADDITIONAL => ['boolean'],
         ];
     }
 

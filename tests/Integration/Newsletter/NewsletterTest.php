@@ -16,6 +16,7 @@ namespace Simplysmart\Shop\Tests\Integration\Newsletter;
 use Illuminate\Support\Facades\Mail;
 use Simplysmart\Shop\Enums\CampaignStatus;
 use Simplysmart\Shop\Enums\SubscriberStatus;
+use Simplysmart\Shop\Http\Controllers\Admin\NewsletterController as AdminNewsletterController;
 use Simplysmart\Shop\Http\Controllers\Storefront\NewsletterController;
 use Simplysmart\Shop\Mail\NewsletterConfirmMail;
 use Simplysmart\Shop\Mail\NewsletterMail;
@@ -64,6 +65,19 @@ class NewsletterTest extends StorefrontTestCase
 
         $this->post(route(NewsletterController::SUBSCRIBE), ['newsletter_email' => 'ola@example.com', 'newsletter_consent' => '1']);
         Mail::assertQueuedCount(1);
+    }
+
+    public function test_a_pending_address_is_not_flooded_with_confirmations(): void
+    {
+        $subscriptions = $this->app->make(Subscriptions::class);
+        $subscriptions->subscribe($this->shop, 'cel@example.com', 'pl', 'footer', 'zgoda', null);
+        $subscriptions->subscribe($this->shop, 'cel@example.com', 'pl', 'footer', 'zgoda', null);
+        Mail::assertQueuedCount(1);
+
+        $this->travel(Subscriptions::RESEND_MINUTES + 1)->minutes();
+        $subscriptions->subscribe($this->shop, 'cel@example.com', 'pl', 'footer', 'zgoda', null);
+        Mail::assertQueuedCount(2);
+        $this->assertSame(["'=HYPERLINK(1)", 'jan@example.com'], [AdminNewsletterController::cell('=HYPERLINK(1)'), AdminNewsletterController::cell('jan@example.com')]);
     }
 
     public function test_unsubscribe_page_and_one_click_post(): void

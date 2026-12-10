@@ -171,6 +171,9 @@ $canInvoice, $correction (?Invoice polygonu) — faktura (etap 9). --}}
                         <label class="pg-text-field__label" for="ship-insurance">{{ text('shop::admin.shipping.parcel_insurance') }}</label>
                     </div>
                 </div>
+                @if ($order->shipments->contains(fn ($shipment) => $shipment->status !== \Simplysmart\Shop\Enums\ShipmentStatus::Cancelled))
+                    <label class="pg-check"><input class="pg-checkbox" type="checkbox" name="additional" value="1">{{ text('shop::admin.shipping.additional') }}</label>
+                @endif
                 @error('shipment')
                     <p class="pg-panel__danger">{{ $message }}</p>
                 @enderror
