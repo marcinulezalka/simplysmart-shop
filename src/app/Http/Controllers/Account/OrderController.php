@@ -26,6 +26,7 @@ use Simplysmart\Shop\Http\Controllers\Storefront\PaymentController;
 use Simplysmart\Shop\Invoicing\OrderInvoices;
 use Simplysmart\Shop\Payments\OrderPayments;
 use Simplysmart\Shop\Queries\OrderList;
+use Simplysmart\Shop\Returns\OrderReturns;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -59,7 +60,7 @@ final readonly class OrderController
         return InvoiceController::download($invoices, $record, $request->boolean(InvoiceController::CORRECTION));
     }
 
-    public function show(string $order, OrderPayments $payments, Router $router, UrlGenerator $urls, OrderInvoices $invoices): View
+    public function show(string $order, OrderPayments $payments, Router $router, UrlGenerator $urls, OrderInvoices $invoices, OrderReturns $returns): View
     {
         $record = $this->orders->findForCustomer($this->customer->get(), $order) ?? throw new NotFoundHttpException();
 
@@ -67,6 +68,7 @@ final readonly class OrderController
             'order' => $record,
             'payUrl' => $router->has(PaymentController::PAY) && $payments->payable($record) ? PaymentController::url($urls, $record) : null,
             'invoiceUrl' => $record->invoice?->status === InvoiceStatus::Sent ? route(self::INVOICE, ['order' => $record->token]) : null,
+            'returnUrl' => $returns->canReturn($record) ? route(ReturnController::CREATE, ['order' => $record->token]) : null,
             'correctionUrl' => $invoices->correction($record)?->status === InvoiceStatus::Sent ? route(self::INVOICE, ['order' => $record->token, InvoiceController::CORRECTION => 1]) : null,
         ]);
     }

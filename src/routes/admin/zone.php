@@ -23,6 +23,7 @@ use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageSectionController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductImageController;
+use Simplysmart\Shop\Http\Controllers\Admin\ReturnController;
 use Simplysmart\Shop\Http\Controllers\Admin\ShipmentController;
 use Simplysmart\Shop\Http\Controllers\Admin\ShippingMethodController;
 use Simplysmart\Shop\Http\Controllers\Admin\StockController;
@@ -44,12 +45,15 @@ Route::middleware(ZonePermission::middleware(ShopAdminPermission::OrdersView, Sh
     Route::get('orders', [OrderController::class, 'index'])->name(OrderController::INDEX);
     Route::get('orders/{order}', [OrderController::class, 'show'])->name(OrderController::SHOW);
     Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+    Route::get('returns', [ReturnController::class, 'index'])->name(ReturnController::INDEX);
+    Route::get('returns/{return}', [ReturnController::class, 'show'])->name(ReturnController::SHOW);
 });
 
 Route::middleware([ZonePermission::middleware(ShopAdminPermission::OrdersManage), 'throttle:60,1'])->group(static function (): void {
     Route::put('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('orders/{order}/invoice', [OrderController::class, 'issueInvoice'])->name('orders.invoice.store');
+    Route::put('returns/{return}', [ReturnController::class, 'update'])->name('returns.update');
     Route::post('orders/{order}/shipments', [ShipmentController::class, 'store'])->name('orders.shipments.store');
     Route::post('shipments/{shipment}/refresh', [ShipmentController::class, 'refresh'])->name('shipments.refresh');
     Route::get('shipments/{shipment}/label', [ShipmentController::class, 'label'])->name('shipments.label');

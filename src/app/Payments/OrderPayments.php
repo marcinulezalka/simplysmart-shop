@@ -102,7 +102,7 @@ final readonly class OrderPayments
             }
             $now = CarbonImmutable::now();
             if ($notification->chargeback) {
-                $payment->forceFill([ColumnNames::STATUS => PaymentStatus::Refunded, Payment::REFUNDED_AT => $now])->save();
+                $payment->forceFill([ColumnNames::STATUS => PaymentStatus::Refunded, Payment::REFUNDED_AMOUNT => $payment->amount, Payment::REFUNDED_AT => $now])->save();
 
                 return null;
             }
@@ -139,16 +139,46 @@ final readonly class OrderPayments
         return $refunded;
     }
 
-    private function refundPayment(Payment $payment): bool
+    /**
+     * Zwrot części zapłaconej kwoty (zwrot towaru): z opłaconych płatności zamówienia, z każdej najwyżej to, czego jeszcze
+     * nie zwrócono.
+     *
+     * @return bool false — operator odmówił albo opłacone płatności nie pokrywają kwoty
+     */
+    public function refundAmount(Order $order, int $amount): bool
     {
+        $query = Payment::query();
+        $query->where(Order::FOREIGN_KEY, $order->id)->where(ColumnNames::STATUS, PaymentStatus::Paid->value)->orderBy(ColumnNames::ID);
+        $left = $amount;
+        foreach ($query->get() as $payment) {
+            $part = min($left, $payment->amount - $payment->refunded_amount);
+            if ($part > 0) {
+                if (! $this->refundPayment($payment, $part)) {
+                    return false;
+                }
+                $left -= $part;
+            }
+        }
+
+        return $left === 0;
+    }
+
+    private function refundPayment(Payment $payment, ?int $amount = null): bool
+    {
+        $amount ??= $payment->amount - $payment->refunded_amount;
         try {
-            $this->gateway->refund($payment, $payment->amount);
+            $this->gateway->refund($payment, $amount);
         } catch (PaymentFailed) {
             $payment->forceFill([ColumnNames::STATUS => PaymentStatus::RefundFailed])->save();
 
             return false;
         }
-        $payment->forceFill([ColumnNames::STATUS => PaymentStatus::Refunded, Payment::REFUNDED_AT => CarbonImmutable::now()])->save();
+        $refunded = $payment->refunded_amount + $amount;
+        $payment->forceFill([
+            Payment::REFUNDED_AMOUNT => $refunded,
+            ColumnNames::STATUS => $refunded >= $payment->amount ? PaymentStatus::Refunded : PaymentStatus::Paid,
+            Payment::REFUNDED_AT => CarbonImmutable::now(),
+        ])->save();
 
         return true;
     }

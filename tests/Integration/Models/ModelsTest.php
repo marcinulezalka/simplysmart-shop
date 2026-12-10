@@ -31,6 +31,8 @@ use Simplysmart\Shop\Models\FooterLink;
 use Simplysmart\Shop\Models\Order;
 use Simplysmart\Shop\Models\OrderCounter;
 use Simplysmart\Shop\Models\OrderItem;
+use Simplysmart\Shop\Models\OrderReturn;
+use Simplysmart\Shop\Models\OrderReturnItem;
 use Simplysmart\Shop\Models\Page;
 use Simplysmart\Shop\Models\Payment;
 use Simplysmart\Shop\Models\PageSection;
@@ -92,6 +94,8 @@ class ModelsTest extends TestCase
             'shipping method' => [ShippingMethod::class],
             'shipping rate' => [ShippingRate::class],
             'shipment' => [Shipment::class],
+            'order return' => [OrderReturn::class],
+            'order return item' => [OrderReturnItem::class],
         ];
     }
 

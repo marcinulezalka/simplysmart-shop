@@ -25,6 +25,7 @@ return [
         'transfer_in' => 'Przesunięcie — przyjęcie',
         'sale' => 'Sprzedaż',
         'cancellation' => 'Zwrot z anulowanego zamówienia',
+        'customer_return' => 'Zwrot od klienta',
     ],
     'section_type' => [
         'hero' => 'Baner główny',
@@ -87,5 +88,18 @@ return [
         'created' => 'Utworzona',
         'confirmed' => 'Potwierdzona',
         'cancelled' => 'Anulowana',
+    ],
+    'return_status' => [
+        'requested' => 'Zgłoszony',
+        'accepted' => 'Przyjęty — czekamy na paczkę',
+        'received' => 'Towar dotarł',
+        'refunded' => 'Pieniądze zwrócone',
+        'rejected' => 'Odrzucony',
+    ],
+    'return_reason' => [
+        'withdrawal' => 'Odstąpienie od umowy',
+        'damaged' => 'Uszkodzony produkt',
+        'wrong_item' => 'Nie ten produkt',
+        'other' => 'Inny powód',
     ],
 ];

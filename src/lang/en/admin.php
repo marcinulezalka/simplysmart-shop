@@ -20,6 +20,10 @@ return [
         'website' => 'Website',
     ],
     'sections' => [
+        'returns' => [
+            'label' => 'Returns',
+            'description' => 'Customer returns: acceptance, goods, refund and invoice correction.',
+        ],
         'shipping_methods' => [
             'label' => 'Delivery methods',
             'description' => 'Carriers, prices per country and weight, cash on delivery and free shipping.',
@@ -371,5 +375,20 @@ return [
         'cannot_issue' => 'The invoice cannot be issued: the order already has one, is cancelled or the shop has no Fakturownia account.',
         'pdf' => 'PDF',
         'correction' => 'correction',
+    ],
+    'returns' => [
+        'lead' => 'Returns requested by customers. Steps: accept, goods received (stock returns to the default warehouse), refund (Tpay or bank transfer for cash on delivery) with an invoice correction.',
+        'empty' => 'No returns.',
+        'back' => 'All returns',
+        'order' => 'Order :number',
+        'shipping' => 'Delivery',
+        'updated' => 'Return :number: :status.',
+        'cod_hint' => 'Cash on delivery order: send a bank transfer to the given account, then confirm the refund.',
+        'actions' => [
+            'accept' => 'Accept the return',
+            'reject' => 'Reject',
+            'receive' => 'Goods received',
+            'refund' => 'Refund :amount',
+        ],
     ],
 ];

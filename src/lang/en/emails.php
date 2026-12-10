@@ -33,6 +33,8 @@ return [
         'greeting' => 'Hello :name,',
         'lead' => 'order :number is on its way (:method). Tracking number:',
         'track' => 'Track the parcel',
+        'returns' => 'You can request a return until :date.',
+        'return_link' => 'Request a return',
     ],
     'order_cancelled' => [
         'subject' => 'Order :number cancelled',
@@ -47,5 +49,17 @@ return [
         'lead' => 'please find attached invoice :number for order :order.',
         'correction_lead' => 'please find attached correction invoice :number for the cancelled order :order.',
         'attachment' => 'You can also find the invoice in the order in your account.',
+    ],
+    'return_updated' => [
+        'subject' => 'Return :number — :status',
+        'greeting' => 'Hello :name,',
+        'status' => 'return :number: :status.',
+        'next' => [
+            'requested' => 'We will check the request and write when we accept it.',
+            'accepted' => 'Send the products to the shop address — we refund the money (:amount) when the parcel arrives.',
+            'received' => 'The parcel arrived. We will refund :amount within a few days.',
+            'refunded' => 'We refunded :amount.',
+            'rejected' => 'We cannot accept this return.',
+        ],
     ],
 ];

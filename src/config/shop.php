@@ -109,6 +109,14 @@ return [
     ],
 
     /*
+     * Zwroty (etap 10a, Returns\OrderReturns): klient zgłasza zwrot przez `days` dni od złożenia zamówienia (ustawowe
+     * 14 dni liczy się od odbioru — zapas na dostawę).
+     */
+    'returns' => [
+        'days' => 30,
+    ],
+
+    /*
      * Koszyk (etap 6): koszyk bez zmian dłużej niż `lifetime_days` dni usuwa `shop:carts:prune` (codziennie).
      */
     'cart' => [

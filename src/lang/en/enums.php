@@ -25,6 +25,7 @@ return [
         'transfer_in' => 'Transfer — in',
         'sale' => 'Sale',
         'cancellation' => 'Return from a cancelled order',
+        'customer_return' => 'Customer return',
     ],
     'section_type' => [
         'hero' => 'Main banner',
@@ -87,5 +88,18 @@ return [
         'created' => 'Created',
         'confirmed' => 'Confirmed',
         'cancelled' => 'Cancelled',
+    ],
+    'return_status' => [
+        'requested' => 'Requested',
+        'accepted' => 'Accepted — awaiting the parcel',
+        'received' => 'Goods received',
+        'refunded' => 'Refunded',
+        'rejected' => 'Rejected',
+    ],
+    'return_reason' => [
+        'withdrawal' => 'Withdrawal from the contract',
+        'damaged' => 'Damaged product',
+        'wrong_item' => 'Wrong product',
+        'other' => 'Other reason',
     ],
 ];

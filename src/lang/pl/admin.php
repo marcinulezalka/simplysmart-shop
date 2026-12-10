@@ -20,6 +20,10 @@ return [
         'website' => 'Witryna',
     ],
     'sections' => [
+        'returns' => [
+            'label' => 'Zwroty',
+            'description' => 'Zwroty klientów: przyjęcie, towar, zwrot pieniędzy i korekta faktury.',
+        ],
         'shipping_methods' => [
             'label' => 'Metody dostawy',
             'description' => 'Przewoźnicy, ceny per kraj i waga, pobranie i darmowa dostawa.',
@@ -371,5 +375,20 @@ return [
         'cannot_issue' => 'Faktury nie można wystawić: zamówienie ma już fakturę, jest anulowane albo sklep nie ma konta Fakturowni.',
         'pdf' => 'PDF',
         'correction' => 'korekta',
+    ],
+    'returns' => [
+        'lead' => 'Zwroty zgłoszone przez klientów. Kolejne kroki: przyjęcie, towar dotarł (stan wraca do magazynu domyślnego), zwrot pieniędzy (Tpay albo przelew przy pobraniu) z korektą faktury.',
+        'empty' => 'Brak zwrotów.',
+        'back' => 'Wszystkie zwroty',
+        'order' => 'Zamówienie :number',
+        'shipping' => 'Dostawa',
+        'updated' => 'Zwrot :number: :status.',
+        'cod_hint' => 'Zamówienie za pobraniem: wyślij przelew na podane konto, potem potwierdź zwrot pieniędzy.',
+        'actions' => [
+            'accept' => 'Przyjmij zwrot',
+            'reject' => 'Odrzuć',
+            'receive' => 'Towar dotarł',
+            'refund' => 'Zwróć :amount',
+        ],
     ],
 ];

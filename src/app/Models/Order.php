@@ -72,6 +72,7 @@ use Simplysmart\Shop\Orders\OrderAddress;
  * @property CarbonImmutable|null $invoice_notified_at
  * @property CarbonImmutable|null $correction_notified_at
  * @property-read Invoice|null $invoice
+ * @property-read Collection<int, OrderReturn> $returns
  * @property-read Collection<int, OrderItem> $items
  * @property-read ShopAccount|null $account
  */
@@ -199,6 +200,14 @@ final class Order extends DataModel
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class, self::INVOICE_ID);
+    }
+
+    /**
+     * @return HasMany<OrderReturn, $this>
+     */
+    public function returns(): HasMany
+    {
+        return $this->hasMany(OrderReturn::class, self::FOREIGN_KEY);
     }
 
     public function isPaid(): bool

@@ -17,7 +17,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 7 | płatności Tpay | gotowy (do sprawdzenia na sandboksie Tpay) |
 | 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | gotowy (do sprawdzenia na sandboksach przewoźników) |
 | 9 | faktury przez polygon i Fakturownię | gotowy (do sprawdzenia na koncie testowym Fakturowni) |
-| 10 | zwroty, sygnalista, newsletter, feedy | — |
+| 10 | zwroty, sygnalista, newsletter, feedy | 10a zwroty gotowe; 10b sygnalista, 10c newsletter, 10d feedy — dalej |
 
 Rezerwacje: etap 3 daje sam mechanizm (rezerwacja stanu, zwolnienie, wygaśnięcie), a koszyk z etapu 6 jest jego
 pierwszym użytkownikiem. Dzięki temu magazyn nie zależy od koszyka.
@@ -436,4 +436,36 @@ organizacji sklepu (ustawienia fakturowania polygonu). Bez konta sklep nie wysta
 Do sprawdzenia na koncie testowym Fakturowni:
 - czy faktury od brutto (`calculating_strategy`) dają te same sumy;
 - czy korekta (`correction_before_attributes` / `correction_after_attributes`) zostaje przyjęta.
+
+## Zwroty (etap 10a)
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_returns` | `Models\OrderReturn` | zwrot: numer `<zamówienie>/Z<n>`, stan (`Enums\ReturnStatus`), powód, uwagi, konto przy pobraniu, kwota (z dostawą), notatka sklepu, korekta faktury |
+| `shop_return_items` | `Models\OrderReturnItem` | pozycja zamówienia, sztuki, kwota zwrotu |
+| `shop_payments.refunded_amount` | `Models\Payment` | kwota zwrócona z płatności (zwroty częściowe) |
+
+Zgłoszenie (`Returns\OrderReturns::create()`):
+- Działa dla zamówienia opłaconego albo za pobraniem, nieanulowanego, w terminie `shop.returns.days` (30) dni od
+  złożenia.
+- Klient może zwrócić najwyżej sztuki, których nie objął inny nieodrzucony zwrot.
+- Klient z kontem zgłasza zwrot z zamówienia w koncie. Gość dostaje w mailu o nadaniu przesyłki podpisany adres,
+  ważny do końca terminu.
+- Przy pobraniu klient podaje konto.
+
+Kwoty (`Returns\ReturnAmounts`):
+- Kwota zwrotu to to, co klient zapłacił za te sztuki: ceny pozycji faktury od brutto (`Invoicing\InvoiceLines::rows()`)
+  z rozłożonym rabatem.
+- Sztuki zdejmuje się od końca pozycji zamówienia, z pominięciem sztuk zwróconych wcześniej.
+- Dostawa wraca przy zwrocie, który domyka całe zamówienie.
+- Wszystkie zwroty razem dają dokładnie kwotę zamówienia.
+
+Panel („Zwroty”: podgląd z `orders.view`, kroki z `orders.manage`):
+1. Przyjęcie albo odrzucenie z notatką.
+2. „Towar dotarł”: ruch „zwrot od klienta” do magazynu domyślnego.
+3. „Zwróć …”: część płatności w Tpay (`Payments\OrderPayments::refundAmount()`). Przy pobraniu osoba wysyła przelew
+   sama i tylko potwierdza zwrot.
+4. Zamówienie z fakturą dostaje korektę częściową (`IssueInvoice::correctPartially()` polygonu) na zwrócone pozycje.
+
+Każda zmiana idzie do klienta e-mailem (`Mail\ReturnUpdatedMail`).
 

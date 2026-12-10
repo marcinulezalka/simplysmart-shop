@@ -33,23 +33,38 @@ final class InvoiceLines
      */
     public static function for(Order $order): array
     {
-        $items = array_values($order->items->all());
+        return array_map(
+            static fn(array $row): InvoiceItemData => self::line($row['name'], $row['quantity'], $row['gross'], $row['rate']),
+            self::rows($order),
+        );
+    }
+
+    /**
+     * Pozycje faktury z pozycją zamówienia, z której pochodzą (dostawa — null), w kolejności faktury.
+     *
+     * @return list<array{name: string, quantity: int, gross: int, rate: string|null, orderItemId: int|null}>
+     */
+    public static function rows(Order $order): array
+    {
+        $items = array_values($order->items->sortBy('id')->all());
         $totals = array_map(static fn(OrderItem $item): int => $item->total, $items);
         $discounts = self::allocate($order->discount_total, $totals);
-        $lines = [];
+        $rows = [];
         foreach ($items as $index => $item) {
             $name = $item->variant_name === null ? $item->product_name : $item->product_name . ' (' . $item->variant_name . ')';
-            array_push($lines, ...self::split($name, $item->quantity, $item->total - $discounts[$index], $item->tax_rate));
+            foreach (self::split($item->quantity, $item->total - $discounts[$index]) as [$quantity, $gross]) {
+                $rows[] = ['name' => $name, 'quantity' => $quantity, 'gross' => $gross, 'rate' => $item->tax_rate, 'orderItemId' => $item->id];
+            }
         }
         if ($order->shipping_total > 0) {
             $main = null;
             foreach ($items as $item) {
                 $main = $main === null || $item->total > $main->total ? $item : $main;
             }
-            $lines[] = self::line(text('shop::invoices.shipping', ['method' => $order->shipping_method_name ?? '']), 1, $order->shipping_total, $main?->tax_rate);
+            $rows[] = ['name' => text('shop::invoices.shipping', ['method' => $order->shipping_method_name ?? '']), 'quantity' => 1, 'gross' => $order->shipping_total, 'rate' => $main?->tax_rate, 'orderItemId' => null];
         }
 
-        return $lines;
+        return $rows;
     }
 
     /**
@@ -85,17 +100,19 @@ final class InvoiceLines
     }
 
     /**
-     * @return list<InvoiceItemData>
+     * Ilość i wartość pozycji; wartość niepodzielna na ilość — dwie części (n−1 sztuk i jedna z resztą).
+     *
+     * @return list<array{int, int}>
      */
-    private static function split(string $name, int $quantity, int $gross, ?string $rate): array
+    private static function split(int $quantity, int $gross): array
     {
         $unit = intdiv($gross, max(1, $quantity));
         $rest = $gross - $unit * $quantity;
         if ($rest === 0 || $quantity === 1) {
-            return [self::line($name, $quantity, $gross, $rate)];
+            return [[$quantity, $gross]];
         }
 
-        return [self::line($name, $quantity - 1, $unit * ($quantity - 1), $rate), self::line($name, 1, $unit + $rest, $rate)];
+        return [[$quantity - 1, $unit * ($quantity - 1)], [1, $unit + $rest]];
     }
 
     private static function line(string $name, int $quantity, int $gross, ?string $rate): InvoiceItemData

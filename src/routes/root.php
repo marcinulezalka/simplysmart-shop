@@ -20,6 +20,7 @@ use Simplysmart\Shop\Http\Controllers\Storefront\CheckoutController;
 use Simplysmart\Shop\Http\Controllers\Storefront\InvoiceController;
 use Simplysmart\Shop\Http\Controllers\Storefront\PageController;
 use Simplysmart\Shop\Http\Controllers\Storefront\PaymentController;
+use Simplysmart\Shop\Http\Controllers\Storefront\ReturnController;
 use Simplysmart\Shop\Providers\ShopServiceProvider;
 
 /*
@@ -39,6 +40,8 @@ Route::middleware(ZoneMiddlewareRegistrar::group(app(ZoneRegistry::class)->get(S
     Route::get('koszyk', [CartController::class, 'show'])->name(CartController::SHOW);
     Route::get('zamowienie', [CheckoutController::class, 'show'])->name(CheckoutController::SHOW);
     Route::get('zamowienie/{order}/dziekujemy', [CheckoutController::class, 'thanks'])->name(CheckoutController::THANKS);
+    Route::get('zamowienie/{order}/zwrot', [ReturnController::class, 'create'])->middleware('signed')->name(ReturnController::CREATE);
+    Route::post('zamowienie/{order}/zwrot', [ReturnController::class, 'store'])->middleware(['signed', 'throttle:10,1'])->name(ReturnController::STORE);
     Route::get('zamowienie/{order}/faktura', InvoiceController::class)->middleware('signed')->name(InvoiceController::DOWNLOAD);
     Route::get('zamowienie/{order}/platnosc', [PaymentController::class, 'pay'])->middleware(['signed', 'throttle:20,1'])->name(PaymentController::PAY);
 

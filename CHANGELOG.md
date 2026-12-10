@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Zwroty (etap 10a):
+  - Klient zgłasza zwrot z zamówienia w koncie (gość — z linku w mailu o nadaniu): wybiera sztuki, powód, a przy
+    pobraniu podaje konto. Termin: 30 dni od złożenia.
+  - Kwota zwrotu to to, co klient zapłacił za te sztuki (z rabatem); dostawa wraca przy zwrocie całości.
+  - Panel „Zwroty”: przyjęcie albo odrzucenie, towar dotarł (stan wraca do magazynu), zwrot pieniędzy w Tpay
+    (częściowy) albo przelewem przy pobraniu i korekta częściowa faktury. Klient dostaje e-mail przy każdej zmianie.
 - Faktury (etap 9):
   - W zamówieniu „Chcę fakturę”: faktura na dane do faktury powstaje po opłaceniu (pobranie — po realizacji),
     a na karcie zamówienia jest przycisk „Wystaw fakturę”.

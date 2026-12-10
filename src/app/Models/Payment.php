@@ -34,6 +34,7 @@ use Simplysmart\Shop\Enums\PaymentStatus;
  * @property string|null $external_id
  * @property string|null $title
  * @property int $amount
+ * @property int $refunded_amount
  * @property string|null $payment_url
  * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $refunded_at
@@ -54,6 +55,9 @@ final class Payment extends DataModel
     public const int EXTERNAL_MAX_LENGTH = 64;
 
     public const string AMOUNT = 'amount';
+
+    /** Kwota już zwrócona w groszach (zwroty częściowe, etap 10a). */
+    public const string REFUNDED_AMOUNT = 'refunded_amount';
 
     public const string PAYMENT_URL = 'payment_url';
 
@@ -91,6 +95,7 @@ final class Payment extends DataModel
             self::EXTERNAL_ID => 'string',
             self::TITLE => 'string',
             self::AMOUNT => 'integer',
+            self::REFUNDED_AMOUNT => 'integer',
             self::PAYMENT_URL => 'string',
             self::PAID_AT => 'immutable_datetime',
             self::REFUNDED_AT => 'immutable_datetime',

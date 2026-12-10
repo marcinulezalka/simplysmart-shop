@@ -33,6 +33,8 @@ return [
         'greeting' => 'Dzień dobry :name,',
         'lead' => 'zamówienie :number jest w drodze (:method). Numer przesyłki:',
         'track' => 'Śledź przesyłkę',
+        'returns' => 'Zwrot możesz zgłosić do :date.',
+        'return_link' => 'Zgłoś zwrot',
     ],
     'order_cancelled' => [
         'subject' => 'Zamówienie :number anulowane',
@@ -47,5 +49,17 @@ return [
         'lead' => 'w załączniku przesyłamy fakturę :number do zamówienia :order.',
         'correction_lead' => 'w załączniku przesyłamy fakturę korygującą :number do anulowanego zamówienia :order.',
         'attachment' => 'Fakturę znajdziesz też w zamówieniu na swoim koncie.',
+    ],
+    'return_updated' => [
+        'subject' => 'Zwrot :number — :status',
+        'greeting' => 'Dzień dobry :name,',
+        'status' => 'zwrot :number: :status.',
+        'next' => [
+            'requested' => 'Sprawdzimy zgłoszenie i napiszemy, gdy je przyjmiemy.',
+            'accepted' => 'Odeślij produkty na adres sklepu — pieniądze (:amount) zwrócimy, gdy paczka dotrze.',
+            'received' => 'Paczka dotarła. Zwrot :amount zlecimy w ciągu kilku dni.',
+            'refunded' => 'Zwróciliśmy :amount.',
+            'rejected' => 'Nie możemy przyjąć tego zwrotu.',
+        ],
     ],
 ];

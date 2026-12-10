@@ -26,6 +26,7 @@ use Simplysmart\Shop\Http\Controllers\Admin\FooterController;
 use Simplysmart\Shop\Http\Controllers\Admin\OrderController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
+use Simplysmart\Shop\Http\Controllers\Admin\ReturnController;
 use Simplysmart\Shop\Http\Controllers\Admin\ShippingMethodController;
 use Simplysmart\Shop\Http\Controllers\Admin\StockController;
 use Simplysmart\Shop\Http\Controllers\Admin\WarehouseController;
@@ -44,6 +45,7 @@ final readonly class AdminNavigation
     /** Sekcje sprzedaży (etap 6). */
     private const array SALES = [
         OrderController::INDEX => ['orders', 'inbox'],
+        ReturnController::INDEX => ['returns', 'undo'],
         DiscountCodeController::INDEX => ['discount_codes', 'invoice'],
         ShippingMethodController::INDEX => ['shipping_methods', 'globe'],
     ];

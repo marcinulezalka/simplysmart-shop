@@ -21,6 +21,10 @@ use Simplysmart\Polygon\Models\Invoice;
 use Simplysmart\Polygon\Tests\Fixtures\Fakturownia\FakturowniaStubs;
 use Simplysmart\Shop\Enums\DiscountType;
 use Simplysmart\Shop\Enums\OrderStatus;
+use Simplysmart\Shop\Enums\ReturnReason;
+use Simplysmart\Shop\Enums\ReturnStatus;
+use Simplysmart\Shop\Returns\OrderReturns;
+use Simplysmart\Shop\Returns\ReturnData;
 use Simplysmart\Shop\Enums\StockMovementType;
 use Simplysmart\Shop\Inventory\StockMovements;
 use Simplysmart\Shop\Inventory\Warehouses;
@@ -97,6 +101,25 @@ class SalesScreensTest extends AdminTestCase
 
         $invoice = Invoice::query()->sole();
         $this->assertSame([$invoice->id, '600.00'], [$this->order->refresh()->invoice_id, $invoice->total_gross]);
+    }
+
+    public function test_sales_moves_a_return_and_support_only_reads_it(): void
+    {
+        $this->order->forceFill(['paid_at' => now()])->save();
+        $return = $this->app->make(OrderReturns::class)->create($this->order, new ReturnData([$this->order->items()->firstOrFail()->id => 1], ReturnReason::Damaged, 'Pęknięty zamek', null));
+        $this->signInWithRole('sales');
+        $show = route('shop_admin.returns.show', ['return' => $return->token]);
+
+        $this->get(route('shop_admin.returns.index'))->assertOk()->assertSee($return->name);
+        $this->get($show)->assertOk()->assertSee('Pęknięty zamek')->assertSee('Przyjmij zwrot');
+        $this->put(route('shop_admin.returns.update', ['return' => $return->token]), ['action' => 'accept'])->assertRedirect($show);
+        $this->put(route('shop_admin.returns.update', ['return' => $return->token]), ['action' => 'refund'])->assertSessionHasErrors('action');
+        $this->assertSame(ReturnStatus::Accepted, $return->refresh()->status);
+
+        $this->post(route($this->zone()->routeName('auth.logout')));
+        $this->signInWithRole('support', email: 'pomoc@example.com');
+        $this->get(route('shop_admin.returns.show', ['return' => $return->token]))->assertOk()->assertDontSee('Towar dotarł</button>', false);
+        $this->put(route('shop_admin.returns.update', ['return' => $return->token]), ['action' => 'receive'])->assertForbidden();
     }
 
     public function test_support_reads_orders_but_cannot_change_them_and_content_has_no_access(): void
