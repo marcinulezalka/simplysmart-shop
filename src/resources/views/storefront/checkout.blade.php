@@ -139,6 +139,10 @@ $shippingOptions (list<Shipping\ShippingQuote> dla $shippingCountry), $geowidget
                         @if ($privacyUrl !== null)<a class="font-bold text-brand-600" href="{{ $privacyUrl }}">{{ text('shop::account.register.privacy') }}</a>@else{{ text('shop::account.register.privacy') }}@endif
                     </span>
                 </label>
+                <label class="flex cursor-pointer items-start gap-2.5 text-sm text-ink-700">
+                    <input class="mt-0.5 h-[18px] w-[18px] rounded-[5px] border-2 border-line-200 text-brand-600 focus:ring-brand-600" type="checkbox" name="newsletter" value="1" @checked(old('newsletter'))>
+                    <span>{{ text('shop::newsletter.consent') }}</span>
+                </label>
                 @error('terms')
                     <p class="m-0 text-[13px] font-semibold text-danger-600">{{ $message }}</p>
                 @enderror

@@ -20,7 +20,11 @@ use Simplysmart\Polygon\Models\Dictionaries\TaxRate;
 use Simplysmart\Polygon\Models\Invoice;
 use Simplysmart\Polygon\Tests\Fixtures\Fakturownia\FakturowniaStubs;
 use Simplysmart\Shop\Enums\DiscountType;
+use Illuminate\Support\Facades\Mail;
+use Simplysmart\Shop\Enums\CampaignStatus;
 use Simplysmart\Shop\Enums\OrderStatus;
+use Simplysmart\Shop\Mail\NewsletterMail;
+use Simplysmart\Shop\Models\NewsletterCampaign;
 use Simplysmart\Shop\Enums\ReturnReason;
 use Simplysmart\Shop\Enums\ReturnStatus;
 use Simplysmart\Shop\Returns\OrderReturns;
@@ -120,6 +124,22 @@ class SalesScreensTest extends AdminTestCase
         $this->signInWithRole('support', email: 'pomoc@example.com');
         $this->get(route('shop_admin.returns.show', ['return' => $return->token]))->assertOk()->assertDontSee('Towar dotarł</button>', false);
         $this->put(route('shop_admin.returns.update', ['return' => $return->token]), ['action' => 'receive'])->assertForbidden();
+    }
+
+    public function test_content_drafts_tests_and_sends_a_campaign(): void
+    {
+        Mail::fake();
+        $this->signInWithRole('content');
+        $this->post(route('shop_admin.newsletter.campaigns.store'), ['name' => 'Nowości', 'body' => 'Nowa kolekcja **już jest**.'])->assertSessionHasNoErrors();
+        $campaign = NewsletterCampaign::query()->sole();
+        $edit = route('shop_admin.newsletter.campaigns.edit', ['campaign' => $campaign->token]);
+
+        $this->post(route('shop_admin.newsletter.campaigns.test', ['campaign' => $campaign->token]), ['email' => 'test@example.com'])->assertRedirect($edit);
+        Mail::assertQueued(NewsletterMail::class, static fn(NewsletterMail $mail): bool => $mail->hasTo('test@example.com') && $mail->unsubscribeUrl === null);
+        $this->post(route('shop_admin.newsletter.campaigns.send', ['campaign' => $campaign->token]))->assertRedirect($edit);
+        $this->post(route('shop_admin.newsletter.campaigns.send', ['campaign' => $campaign->token]))->assertSessionHasErrors('campaign');
+        $this->assertSame(CampaignStatus::Sent, $campaign->refresh()->status);
+        $this->get(route('shop_admin.newsletter.subscribers.export'))->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8');
     }
 
     public function test_support_reads_orders_but_cannot_change_them_and_content_has_no_access(): void

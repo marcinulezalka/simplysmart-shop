@@ -15,13 +15,15 @@ namespace Simplysmart\Shop\View\Composers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Routing\Router;
+use Simplysmart\Shop\Http\Controllers\Storefront\NewsletterController;
 use Simplysmart\Shop\Http\Controllers\Storefront\PageController;
 use Simplysmart\Shop\Queries\StorefrontFooter;
 use Simplysmart\Shop\Storefront\StorefrontContext;
 
 /**
  * Kolumny stopki witryny (`shop::components.footer`) z panelu — tylko gdy witryna działa (trasy z routes/root.php)
- * i ma organizację, oraz odnośnik do kanału zgłoszeń sygnalistów polygonu (etap 10b); ekrany logowania i konta poza
+ * i ma organizację, formularz newslettera (etap 10c) oraz odnośnik do kanału zgłoszeń
+ * sygnalistów polygonu (etap 10b); ekrany logowania i konta poza
  * witryną dostają samą kolumnę konta.
  */
 final readonly class StorefrontFooterComposer
@@ -41,6 +43,7 @@ final readonly class StorefrontFooterComposer
 
         $view->with([
             'columns' => $organization === null ? [] : $this->footer->columns($organization, $this->context->locale(), $this->context->defaultLocale()),
+            'newsletterUrl' => $organization === null || ! $this->router->has(NewsletterController::SUBSCRIBE) ? null : route(NewsletterController::SUBSCRIBE),
             'whistleblowingUrl' => $organization === null || ! $this->router->has(self::WHISTLEBLOWING_ROUTE) ? null : route(self::WHISTLEBLOWING_ROUTE, ['organization' => $organization->token]),
         ]);
     }

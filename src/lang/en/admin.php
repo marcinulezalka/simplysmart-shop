@@ -20,6 +20,14 @@ return [
         'website' => 'Website',
     ],
     'sections' => [
+        'newsletter_campaigns' => [
+            'label' => 'Campaigns',
+            'description' => 'Newsletter: Markdown campaigns, test send and sending in batches.',
+        ],
+        'newsletter_subscribers' => [
+            'label' => 'Subscribers',
+            'description' => 'Double opt-in newsletter list and CSV export.',
+        ],
         'returns' => [
             'label' => 'Returns',
             'description' => 'Customer returns: acceptance, goods, refund and invoice correction.',
@@ -390,5 +398,23 @@ return [
             'receive' => 'Goods received',
             'refund' => 'Refund :amount',
         ],
+    ],
+    'newsletter' => [
+        'lead' => 'Campaigns go only to subscribers who confirmed (double opt-in); every message has an unsubscribe link and one-click unsubscribe.',
+        'create' => 'New campaign',
+        'save_draft' => 'Save draft',
+        'all_locales' => 'All languages',
+        'body_hint' => 'Markdown: headings (#), bold (**), lists (-), links ([text](https://…)).',
+        'progress' => 'sent :sent of :recipients',
+        'back' => 'All campaigns',
+        'saved' => 'Campaign saved.',
+        'deleted' => 'Campaign deleted.',
+        'tested' => 'Test message sent.',
+        'test_email' => 'Test address',
+        'test' => 'Send test',
+        'send' => 'Send to subscribers',
+        'started' => 'Sending to :count subscribers started.',
+        'not_draft' => 'The campaign is already being sent or sent.',
+        'export' => 'Export confirmed (CSV)',
     ],
 ];

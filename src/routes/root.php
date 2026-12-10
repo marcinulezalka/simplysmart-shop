@@ -18,6 +18,7 @@ use Simplysmart\Shop\Http\Controllers\Storefront\CartController;
 use Simplysmart\Shop\Http\Controllers\Storefront\CatalogController;
 use Simplysmart\Shop\Http\Controllers\Storefront\CheckoutController;
 use Simplysmart\Shop\Http\Controllers\Storefront\InvoiceController;
+use Simplysmart\Shop\Http\Controllers\Storefront\NewsletterController;
 use Simplysmart\Shop\Http\Controllers\Storefront\PageController;
 use Simplysmart\Shop\Http\Controllers\Storefront\PaymentController;
 use Simplysmart\Shop\Http\Controllers\Storefront\ReturnController;
@@ -52,6 +53,9 @@ Route::middleware(ZoneMiddlewareRegistrar::group(app(ZoneRegistry::class)->get(S
         Route::put('koszyk/{variant}', [CartController::class, 'update'])->name(CartController::UPDATE);
         Route::delete('koszyk/{variant}', [CartController::class, 'remove'])->name(CartController::REMOVE);
     });
+    Route::post('newsletter', [NewsletterController::class, 'subscribe'])->middleware('throttle:5,1')->name(NewsletterController::SUBSCRIBE);
+    Route::get('newsletter/{subscriber}/potwierdz', [NewsletterController::class, 'confirm'])->middleware('signed')->name(NewsletterController::CONFIRM);
+    Route::get('newsletter/{subscriber}/wypisz', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name(NewsletterController::UNSUBSCRIBE);
     Route::post('zamowienie', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name(CheckoutController::STORE);
 });
 
@@ -60,3 +64,9 @@ Route::middleware(ZoneMiddlewareRegistrar::group(app(ZoneRegistry::class)->get(S
  * podpis i suma kontrolna (Payments\PaymentGateway::notification()).
  */
 Route::post('platnosci/tpay', [PaymentController::class, 'notify'])->middleware('throttle:120,1')->name(PaymentController::NOTIFY);
+
+/*
+ * Wypis z newslettera z nagłówka List-Unsubscribe-Post (RFC 8058) i przycisku strony wypisu (etap 10c): podpisany
+ * POST bez sesji i CSRF — klient poczty nie ma tokenu formularza.
+ */
+Route::post('newsletter/{subscriber}/wypisz', [NewsletterController::class, 'oneClick'])->middleware(['signed', 'throttle:30,1'])->name(NewsletterController::ONE_CLICK);

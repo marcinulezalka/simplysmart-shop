@@ -23,6 +23,7 @@ use Simplysmart\Shop\Http\Controllers\Storefront\CheckoutController;
 use Simplysmart\Shop\Mail\OrderPlacedMail;
 use Simplysmart\Shop\Models\Cart;
 use Simplysmart\Shop\Models\DiscountCode;
+use Simplysmart\Shop\Models\NewsletterSubscriber;
 use Simplysmart\Shop\Models\Order;
 use Simplysmart\Shop\Models\ShopAccount;
 use Simplysmart\Shop\Models\StockLevel;
@@ -58,7 +59,7 @@ class CheckoutTest extends StorefrontTestCase
         $this->post(route(CartController::CODE), ['code' => 'LATO10']);
         $this->get(route(CheckoutController::SHOW))->assertOk()->assertSee('Zamawiasz jako gość');
 
-        $response = $this->post(route(CheckoutController::STORE), $this->form(['email' => 'gosc@example.com', 'billing_same' => '0', 'invoice_requested' => '1', 'billing' => $this->address('Firma sp. z o.o.', ['company_name' => 'Firma sp. z o.o.', 'tax_id' => '526-000-12-46'])]));
+        $response = $this->post(route(CheckoutController::STORE), $this->form(['email' => 'gosc@example.com', 'billing_same' => '0', 'invoice_requested' => '1', 'newsletter' => '1', 'billing' => $this->address('Firma sp. z o.o.', ['company_name' => 'Firma sp. z o.o.', 'tax_id' => '526-000-12-46'])]));
 
         $order = Order::query()->with('items')->sole();
         $response->assertRedirect(route(CheckoutController::THANKS, ['order' => $order->token]));
@@ -70,6 +71,7 @@ class CheckoutTest extends StorefrontTestCase
         $this->assertSame(-2, StockMovement::query()->where('type', StockMovementType::Sale->value)->sole()->quantity);
         $this->assertSame([0, 0], [Cart::query()->count(), StockReservation::query()->count()]);
         Mail::assertQueued(OrderPlacedMail::class, static fn(OrderPlacedMail $mail): bool => $mail->hasTo('gosc@example.com') && $mail->order->is($order));
+        $this->assertSame(['gosc@example.com', 'checkout'], [NewsletterSubscriber::query()->sole()->email, NewsletterSubscriber::query()->sole()->source]);
 
         $this->get(route(CheckoutController::THANKS, ['order' => $order->token]))->assertOk()->assertSee($order->number)->assertSee('Firma sp. z o.o.');
         $this->post(route(CartController::ADD), ['variant' => $this->variant->token, 'quantity' => 1]);

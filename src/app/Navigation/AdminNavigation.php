@@ -23,6 +23,7 @@ use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
 use Simplysmart\Shop\Http\Controllers\Admin\DiscountCodeController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
 use Simplysmart\Shop\Http\Controllers\Admin\FooterController;
+use Simplysmart\Shop\Http\Controllers\Admin\NewsletterController;
 use Simplysmart\Shop\Http\Controllers\Admin\OrderController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
@@ -48,6 +49,8 @@ final readonly class AdminNavigation
         ReturnController::INDEX => ['returns', 'undo'],
         DiscountCodeController::INDEX => ['discount_codes', 'invoice'],
         ShippingMethodController::INDEX => ['shipping_methods', 'globe'],
+        NewsletterController::CAMPAIGNS => ['newsletter_campaigns', 'publish'],
+        NewsletterController::SUBSCRIBERS => ['newsletter_subscribers', 'users'],
     ];
 
     /** Sekcje katalogu: krótka nazwa trasy → klucz tekstów `shop::admin.sections.*` i ikona panelu polygonu. */

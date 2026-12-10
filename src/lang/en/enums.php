@@ -102,4 +102,14 @@ return [
         'wrong_item' => 'Wrong product',
         'other' => 'Other reason',
     ],
+    'subscriber_status' => [
+        'pending' => 'Awaiting confirmation',
+        'confirmed' => 'Confirmed',
+        'unsubscribed' => 'Unsubscribed',
+    ],
+    'campaign_status' => [
+        'draft' => 'Draft',
+        'sending' => 'Sending',
+        'sent' => 'Sent',
+    ],
 ];

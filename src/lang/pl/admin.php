@@ -20,6 +20,14 @@ return [
         'website' => 'Witryna',
     ],
     'sections' => [
+        'newsletter_campaigns' => [
+            'label' => 'Kampanie',
+            'description' => 'Newsletter: kampanie w Markdown, wysyłka testowa i wysyłka partiami.',
+        ],
+        'newsletter_subscribers' => [
+            'label' => 'Subskrybenci',
+            'description' => 'Lista newslettera z double opt-in i eksport do CSV.',
+        ],
         'returns' => [
             'label' => 'Zwroty',
             'description' => 'Zwroty klientów: przyjęcie, towar, zwrot pieniędzy i korekta faktury.',
@@ -390,5 +398,23 @@ return [
             'receive' => 'Towar dotarł',
             'refund' => 'Zwróć :amount',
         ],
+    ],
+    'newsletter' => [
+        'lead' => 'Kampanie trafiają tylko do subskrybentów, którzy potwierdzili zapis (double opt-in); każda wiadomość ma odnośnik wypisu i wypis jednym kliknięciem.',
+        'create' => 'Nowa kampania',
+        'save_draft' => 'Zapisz szkic',
+        'all_locales' => 'Wszystkie języki',
+        'body_hint' => 'Markdown: nagłówki (#), pogrubienie (**), listy (-), odnośniki ([tekst](https://…)).',
+        'progress' => 'wysłane :sent z :recipients',
+        'back' => 'Wszystkie kampanie',
+        'saved' => 'Zapisano kampanię.',
+        'deleted' => 'Usunięto kampanię.',
+        'tested' => 'Wysłano wiadomość testową.',
+        'test_email' => 'Adres do testu',
+        'test' => 'Wyślij test',
+        'send' => 'Wyślij do subskrybentów',
+        'started' => 'Rozpoczęto wysyłkę do :count subskrybentów.',
+        'not_draft' => 'Kampania jest już wysyłana albo wysłana.',
+        'export' => 'Eksport potwierdzonych (CSV)',
     ],
 ];

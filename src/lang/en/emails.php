@@ -62,4 +62,10 @@ return [
             'rejected' => 'We cannot accept this return.',
         ],
     ],
+    'newsletter_confirm' => [
+        'subject' => 'Confirm your newsletter subscription',
+        'lead' => 'Click to confirm your newsletter subscription.',
+        'action' => 'Confirm subscription',
+        'ignore' => 'The link is valid for :days days. If this was not you, ignore this message — without confirmation we will send nothing more.',
+    ],
 ];

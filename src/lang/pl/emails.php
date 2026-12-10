@@ -62,4 +62,10 @@ return [
             'rejected' => 'Nie możemy przyjąć tego zwrotu.',
         ],
     ],
+    'newsletter_confirm' => [
+        'subject' => 'Potwierdź zapis na newsletter',
+        'lead' => 'Kliknij, żeby potwierdzić zapis na newsletter.',
+        'action' => 'Potwierdzam zapis',
+        'ignore' => 'Odnośnik jest ważny :days dni. Jeśli to nie Ty, zignoruj tę wiadomość — bez potwierdzenia nic więcej nie wyślemy.',
+    ],
 ];

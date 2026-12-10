@@ -17,7 +17,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 7 | płatności Tpay | gotowy (do sprawdzenia na sandboksie Tpay) |
 | 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | gotowy (do sprawdzenia na sandboksach przewoźników) |
 | 9 | faktury przez polygon i Fakturownię | gotowy (do sprawdzenia na koncie testowym Fakturowni) |
-| 10 | zwroty, sygnalista, newsletter, feedy | 10a zwroty i 10b sygnalista gotowe; 10c newsletter, 10d feedy — dalej |
+| 10 | zwroty, sygnalista, newsletter, feedy | 10a zwroty, 10b sygnalista i 10c newsletter gotowe; 10d feedy — dalej |
 
 Rezerwacje: etap 3 daje sam mechanizm (rezerwacja stanu, zwolnienie, wygaśnięcie), a koszyk z etapu 6 jest jego
 pierwszym użytkownikiem. Dzięki temu magazyn nie zależy od koszyka.
@@ -475,4 +475,28 @@ Kanał zgłoszeń sygnalistów jest w polygonie, wspólny dla organizacji (polyg
 pokazuje w stopce witryny odnośnik „Zgłoś naruszenie” do formularza organizacji sklepu
 (`polygon.whistleblowing.create`, `View\Composers\StorefrontFooterComposer`). Rejestr zgłoszeń jest w panelu
 polygonu (`/polygon`) dla kont z rolą `whistleblowing` w tej organizacji.
+
+## Newsletter (etap 10c)
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_newsletter_subscribers` | `Models\NewsletterSubscriber` | e-mail (unikalny w organizacji), język, stan (`Enums\SubscriberStatus`), źródło (stopka, zamówienie), konto klienta, czasy |
+| `shop_newsletter_consents` | `Models\NewsletterConsent` | dziennik zgód: działanie, treść zgody przy zapisie, IP, czas |
+| `shop_newsletter_campaigns` | `Models\NewsletterCampaign` | kampania: temat (`name`), Markdown, język odbiorców, stan, odbiorcy i wysłane |
+| `shop_newsletter_deliveries` | `Models\NewsletterDelivery` | doręczenie (kampania + subskrybent, unikalne) |
+
+Zapis (`Newsletter\Subscriptions`):
+- Formularz w stopce (zgoda wymagana, pułapka `website`) albo pole w zamówieniu.
+- Zawsze double opt-in: e-mail z podpisanym odnośnikiem ważnym 7 dni. Komunikat jest ten sam dla każdego adresu, a już
+  potwierdzony adres nie dostaje drugiego maila.
+- Wypis: stały podpisany odnośnik w stopce maila prowadzi do strony z przyciskiem, więc skaner poczty nikogo nie
+  wypisze. Nagłówki `List-Unsubscribe` / `List-Unsubscribe-Post` (RFC 8058) wskazują podpisany POST poza sesją i CSRF.
+- Każde działanie trafia do dziennika zgód.
+
+Kampanie (`Newsletter\Campaigns`, panel „Kampanie” i „Subskrybenci” z `promotions.manage`):
+- Szkic ma temat i Markdown (bezpieczny HTML z `RichText` polygonu). Można go wysłać testowo na wskazany adres.
+- Start liczy potwierdzonych subskrybentów w języku kampanii (puste — wszyscy).
+- `Jobs\SendNewsletterBatch` wysyła partie po 100 co 30 sekund. Doręczenia są zapisywane, więc ponowiona partia nie
+  dubluje maili.
+- Eksport potwierdzonych do CSV.
 

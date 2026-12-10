@@ -31,6 +31,8 @@ use Simplysmart\Shop\Customers\LegalLinks;
 use Simplysmart\Shop\Http\Requests\Storefront\CheckoutRequest;
 use Simplysmart\Shop\Models\Cart;
 use Simplysmart\Shop\Models\CustomerAddress;
+use Simplysmart\Shop\Models\NewsletterSubscriber;
+use Simplysmart\Shop\Newsletter\Subscriptions;
 use Simplysmart\Shop\Orders\CartChanged;
 use Simplysmart\Shop\Orders\PlaceOrder;
 use Simplysmart\Shop\Orders\ShippingUnavailable;
@@ -108,7 +110,7 @@ final readonly class CheckoutController
         ]);
     }
 
-    public function store(CheckoutRequest $request, PlaceOrder $orders, OrderPayments $payments, UrlGenerator $urls): RedirectResponse
+    public function store(CheckoutRequest $request, PlaceOrder $orders, OrderPayments $payments, UrlGenerator $urls, Subscriptions $newsletter): RedirectResponse
     {
         $cart = $this->current->find($request) ?? throw new NotFoundHttpException();
         try {
@@ -120,6 +122,9 @@ final readonly class CheckoutController
         }
         $this->current->forget($request);
         $request->session()->put(self::PLACED_SESSION_KEY, $order->token);
+        if ($request->boolean(CheckoutRequest::NEWSLETTER)) {
+            $newsletter->subscribe($this->context->organization(), $order->email, $order->locale, NewsletterSubscriber::SOURCE_CHECKOUT, text('shop::newsletter.consent'), $request->ip(), $this->current->customer());
+        }
         if ($payments->payable($order)) {
             return $this->redirect->to(PaymentController::url($urls, $order));
         }

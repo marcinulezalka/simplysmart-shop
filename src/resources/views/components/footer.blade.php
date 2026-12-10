@@ -16,6 +16,20 @@ Atrybuty (`class`) przechodzą na <footer>. --}}
                 @endforeach
             </nav>
         @endforeach
+        @if (($newsletterUrl ?? null) !== null)
+            <form class="flex flex-col gap-2.5" method="POST" action="{{ $newsletterUrl }}" aria-labelledby="footer-newsletter">
+                @csrf
+                <h2 class="mb-1 text-[13px] font-extrabold uppercase tracking-wider" id="footer-newsletter">{{ text('shop::newsletter.title') }}</h2>
+                <label class="sr-only" for="newsletter-email">{{ text('shop::newsletter.email') }}</label>
+                <input class="rounded-pill border-0 bg-white/10 px-4 py-2 text-sm text-white placeholder:text-ink-300" id="newsletter-email" type="email" name="newsletter_email" required maxlength="255" autocomplete="email" placeholder="{{ text('shop::newsletter.email') }}">
+                <div class="hidden" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+                <label class="flex cursor-pointer items-start gap-2 text-xs text-ink-300">
+                    <input class="mt-0.5" type="checkbox" name="newsletter_consent" value="1" required>{{ text('shop::newsletter.consent') }}
+                </label>
+                @error('newsletter_email')<p class="m-0 text-xs text-accent-600">{{ $message }}</p>@enderror
+                <button class="self-start rounded-pill bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-700" type="submit">{{ text('shop::newsletter.submit') }}</button>
+            </form>
+        @endif
         <div>
             <h2 class="mb-3.5 text-[13px] font-extrabold uppercase tracking-wider">{{ text('shop::layout.footer.account') }}</h2>
             @if (Auth::guard('shop')->check())

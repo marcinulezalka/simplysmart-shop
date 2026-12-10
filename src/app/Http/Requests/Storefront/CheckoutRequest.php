@@ -51,6 +51,9 @@ final class CheckoutRequest extends FormRequest
 
     public const string INVOICE_REQUESTED = 'invoice_requested';
 
+    /** Zgoda na newsletter (zapis z double opt-in po złożeniu zamówienia, etap 10c). */
+    public const string NEWSLETTER = 'newsletter';
+
     /** Kod punktu odbioru (paczkomatu): litery, cyfry i myślniki. */
     public const string POINT_PATTERN = '/^[A-Z0-9][A-Z0-9-]{2,31}$/';
 
@@ -70,6 +73,7 @@ final class CheckoutRequest extends FormRequest
             self::SHIPPING_METHOD => ['nullable', 'string', 'max:64'],
             self::CASH_ON_DELIVERY => ['boolean'],
             self::INVOICE_REQUESTED => ['boolean'],
+            self::NEWSLETTER => ['boolean'],
             self::SHIPPING_POINT => ['nullable', 'string', 'max:32', 'regex:' . self::POINT_PATTERN],
         ];
     }

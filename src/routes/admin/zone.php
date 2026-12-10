@@ -18,6 +18,7 @@ use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
 use Simplysmart\Shop\Http\Controllers\Admin\DiscountCodeController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
 use Simplysmart\Shop\Http\Controllers\Admin\FooterController;
+use Simplysmart\Shop\Http\Controllers\Admin\NewsletterController;
 use Simplysmart\Shop\Http\Controllers\Admin\OrderController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageSectionController;
@@ -74,12 +75,21 @@ Route::middleware([ZonePermission::middleware(ShopAdminPermission::SalesConfigur
 
 Route::middleware(ZonePermission::middleware(ShopAdminPermission::PromotionsManage))->group(static function (): void {
     Route::get('promotions/codes', [DiscountCodeController::class, 'index'])->name(DiscountCodeController::INDEX);
+    Route::get('newsletter/campaigns', [NewsletterController::class, 'campaigns'])->name(NewsletterController::CAMPAIGNS);
+    Route::get('newsletter/campaigns/{campaign}', [NewsletterController::class, 'edit'])->name(NewsletterController::CAMPAIGN);
+    Route::get('newsletter/subscribers', [NewsletterController::class, 'subscribers'])->name(NewsletterController::SUBSCRIBERS);
+    Route::get('newsletter/subscribers.csv', [NewsletterController::class, 'export'])->name('newsletter.subscribers.export');
 });
 
 Route::middleware([ZonePermission::middleware(ShopAdminPermission::PromotionsManage), 'throttle:60,1'])->group(static function (): void {
     Route::post('promotions/codes', [DiscountCodeController::class, 'store'])->name('promotions.codes.store');
     Route::put('promotions/codes/{code}', [DiscountCodeController::class, 'update'])->name('promotions.codes.update');
     Route::delete('promotions/codes/{code}', [DiscountCodeController::class, 'destroy'])->name('promotions.codes.destroy');
+    Route::post('newsletter/campaigns', [NewsletterController::class, 'store'])->name('newsletter.campaigns.store');
+    Route::put('newsletter/campaigns/{campaign}', [NewsletterController::class, 'update'])->name('newsletter.campaigns.update');
+    Route::delete('newsletter/campaigns/{campaign}', [NewsletterController::class, 'destroy'])->name('newsletter.campaigns.destroy');
+    Route::post('newsletter/campaigns/{campaign}/test', [NewsletterController::class, 'test'])->name('newsletter.campaigns.test');
+    Route::post('newsletter/campaigns/{campaign}/send', [NewsletterController::class, 'send'])->name('newsletter.campaigns.send');
 });
 
 /*

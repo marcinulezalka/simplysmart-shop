@@ -28,6 +28,10 @@ use Simplysmart\Shop\Models\DiscountCode;
 use Simplysmart\Shop\Models\FeatureValue;
 use Simplysmart\Shop\Models\FooterColumn;
 use Simplysmart\Shop\Models\FooterLink;
+use Simplysmart\Shop\Models\NewsletterCampaign;
+use Simplysmart\Shop\Models\NewsletterConsent;
+use Simplysmart\Shop\Models\NewsletterDelivery;
+use Simplysmart\Shop\Models\NewsletterSubscriber;
 use Simplysmart\Shop\Models\Order;
 use Simplysmart\Shop\Models\OrderCounter;
 use Simplysmart\Shop\Models\OrderItem;
@@ -96,6 +100,10 @@ class ModelsTest extends TestCase
             'shipment' => [Shipment::class],
             'order return' => [OrderReturn::class],
             'order return item' => [OrderReturnItem::class],
+            'newsletter subscriber' => [NewsletterSubscriber::class],
+            'newsletter consent' => [NewsletterConsent::class],
+            'newsletter campaign' => [NewsletterCampaign::class],
+            'newsletter delivery' => [NewsletterDelivery::class],
         ];
     }
 

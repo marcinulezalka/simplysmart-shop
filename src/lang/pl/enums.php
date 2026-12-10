@@ -102,4 +102,14 @@ return [
         'wrong_item' => 'Nie ten produkt',
         'other' => 'Inny powód',
     ],
+    'subscriber_status' => [
+        'pending' => 'Czeka na potwierdzenie',
+        'confirmed' => 'Potwierdzony',
+        'unsubscribed' => 'Wypisany',
+    ],
+    'campaign_status' => [
+        'draft' => 'Szkic',
+        'sending' => 'Wysyłka',
+        'sent' => 'Wysłana',
+    ],
 ];

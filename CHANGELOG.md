@@ -6,6 +6,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Newsletter (etap 10c):
+  - Zapis w stopce i w zamówieniu z potwierdzeniem e-mailem (double opt-in) i dziennikiem zgód.
+  - Wypis odnośnikiem z maila albo jednym kliknięciem w kliencie poczty.
+  - Panel „Kampanie”: szkic w Markdown, wysyłka testowa i wysyłka do potwierdzonych partiami.
+  - Panel „Subskrybenci”: liczby, wyszukiwanie i eksport CSV.
 - Stopka witryny prowadzi do kanału zgłoszeń sygnalistów polygonu („Zgłoś naruszenie”, etap 10b).
 - Zwroty (etap 10a):
   - Klient zgłasza zwrot z zamówienia w koncie (gość — z linku w mailu o nadaniu): wybiera sztuki, powód, a przy
