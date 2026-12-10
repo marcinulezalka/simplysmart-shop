@@ -178,6 +178,15 @@ return [
     ],
 
     /*
+     * Feedy produktowe (etap 10d, Http\Controllers\Storefront\FeedController): marka w ofertach (pusta — nazwa
+     * organizacji sklepu) i czas życia feedu w pamięci podręcznej w sekundach.
+     */
+    'feeds' => [
+        'brand' => env('SHOP_FEED_BRAND'),
+        'ttl' => 3600,
+    ],
+
+    /*
      * Witryna sklepu na `/` (routes/root.php, po trasach aplikacji) — tylko na środowisku sklepu (SHOP_STOREFRONT=true):
      * katalog organizacji o tokenie SHOP_ORGANIZATION (Storefront\StorefrontContext), produkty na stronie listy.
      */

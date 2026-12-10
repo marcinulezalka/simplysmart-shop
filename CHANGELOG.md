@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Feedy produktowe (etap 10d): Google Merchant i katalog Meta w każdym języku sklepu oraz Ceneo — oferta na wariant
+  z ceną i ceną promocyjną, dostępnością, EAN, zdjęciami i kategorią; `SHOP_FEED_BRAND` ustawia markę.
 - Newsletter (etap 10c):
   - Zapis w stopce i w zamówieniu z potwierdzeniem e-mailem (double opt-in) i dziennikiem zgód.
   - Wypis odnośnikiem z maila albo jednym kliknięciem w kliencie poczty.

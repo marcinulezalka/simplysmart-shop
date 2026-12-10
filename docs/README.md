@@ -17,7 +17,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 7 | płatności Tpay | gotowy (do sprawdzenia na sandboksie Tpay) |
 | 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | gotowy (do sprawdzenia na sandboksach przewoźników) |
 | 9 | faktury przez polygon i Fakturownię | gotowy (do sprawdzenia na koncie testowym Fakturowni) |
-| 10 | zwroty, sygnalista, newsletter, feedy | 10a zwroty, 10b sygnalista i 10c newsletter gotowe; 10d feedy — dalej |
+| 10 | zwroty, sygnalista, newsletter, feedy | gotowy (10a zwroty, 10b sygnalista, 10c newsletter, 10d feedy) |
 
 Rezerwacje: etap 3 daje sam mechanizm (rezerwacja stanu, zwolnienie, wygaśnięcie), a koszyk z etapu 6 jest jego
 pierwszym użytkownikiem. Dzięki temu magazyn nie zależy od koszyka.
@@ -499,4 +499,25 @@ Kampanie (`Newsletter\Campaigns`, panel „Kampanie” i „Subskrybenci” z `p
 - `Jobs\SendNewsletterBatch` wysyła partie po 100 co 30 sekund. Doręczenia są zapisywane, więc ponowiona partia nie
   dubluje maili.
 - Eksport potwierdzonych do CSV.
+
+## Feedy produktowe (etap 10d)
+
+Feedy są publiczne, bez sesji, i trzymane w pamięci podręcznej przez `shop.feeds.ttl` (3600 s). Zmiany katalogu widać
+w nich najpóźniej po tym czasie.
+
+| Feed | Adres | Format |
+| --- | --- | --- |
+| Google Merchant Center | `/feeds/google-{język}.xml` (`shop.storefront.feeds.google`) | RSS 2.0 z `g:` (`Feeds\GoogleFeed`) |
+| Katalog Meta (Facebook, Instagram) | `/feeds/meta-{język}.xml` | ten sam format — Meta przyjmuje feed Google |
+| Ceneo | `/feeds/ceneo.xml` (język domyślny) | `offers` v1 (`Feeds\CeneoFeed`) |
+
+Oferty (`Feeds\FeedItems`):
+- Oferta to każdy włączony wariant produktu widocznego na witrynie. Warianty jednego produktu łączy `item_group_id`
+  (token produktu).
+- Tytuł dostaje nazwę wariantu. Opis to krótki opis albo opis z Markdown bez znaczników.
+- Odnośnik prowadzi do produktu z parametrem wariantu. Zdjęcia to najpierw zdjęcia wariantu, w szerokości 800 px.
+- Cena: `price` to cena przed obniżką (gdy jest), a `sale_price` — bieżąca. Do tego GTIN (EAN, bez niego MPN = SKU),
+  marka (`SHOP_FEED_BRAND`, inaczej nazwa organizacji), ścieżka kategorii głównej i waga.
+- Dostępność liczy `Queries\StockAvailability`: w magazynie, na zamówienie albo niedostępny.
+- Ceneo pomija oferty niedostępne. `avail` to 1 dla towaru dostępnego i 99 dla sprzedaży na zamówienie.
 

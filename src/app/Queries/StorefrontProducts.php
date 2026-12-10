@@ -16,6 +16,7 @@ namespace Simplysmart\Shop\Queries;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\LazyCollection;
 use Illuminate\Database\Eloquent\Collection;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Models\Organization;
@@ -37,6 +38,9 @@ use Simplysmart\Shop\Storefront\ProductSort;
  */
 final readonly class StorefrontProducts
 {
+    /** Produkty pobierane naraz przez catalog(). */
+    public const int CATALOG_CHUNK = 200;
+
     public function __construct(private ConnectionInterface $database) {}
 
     /**
@@ -130,6 +134,25 @@ final readonly class StorefrontProducts
         ]);
 
         return $query->first();
+    }
+
+    /**
+     * Wszystkie produkty widoczne na witrynie z tłumaczeniami, kategorią główną, włączonymi wariantami (z wartościami
+     * cech) i zdjęciami — dla feedów produktowych (etap 10d), porcjami.
+     *
+     * @return LazyCollection<int, Product>
+     */
+    public function catalog(Organization $organization): LazyCollection
+    {
+        $query = $this->visible($organization);
+        $query->with([
+            'translations',
+            'category',
+            'variants' => static fn($variants) => $variants->where(ColumnNames::IS_ACTIVE, true)->with('featureValues')->orderBy(CatalogColumns::PRICE)->orderBy(ColumnNames::ID),
+            'images' => static fn($images) => $images->orderBy(ColumnNames::SORT_ORDER),
+        ]);
+
+        return $query->lazyById(self::CATALOG_CHUNK, Product::TABLE . '.' . ColumnNames::ID, ColumnNames::ID);
     }
 
     /**

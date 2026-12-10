@@ -17,6 +17,7 @@ use Simplysmart\Polygon\Zones\ZoneMiddlewareRegistrar;
 use Simplysmart\Shop\Http\Controllers\Storefront\CartController;
 use Simplysmart\Shop\Http\Controllers\Storefront\CatalogController;
 use Simplysmart\Shop\Http\Controllers\Storefront\CheckoutController;
+use Simplysmart\Shop\Http\Controllers\Storefront\FeedController;
 use Simplysmart\Shop\Http\Controllers\Storefront\InvoiceController;
 use Simplysmart\Shop\Http\Controllers\Storefront\NewsletterController;
 use Simplysmart\Shop\Http\Controllers\Storefront\PageController;
@@ -70,3 +71,11 @@ Route::post('platnosci/tpay', [PaymentController::class, 'notify'])->middleware(
  * POST bez sesji i CSRF — klient poczty nie ma tokenu formularza.
  */
 Route::post('newsletter/{subscriber}/wypisz', [NewsletterController::class, 'oneClick'])->middleware(['signed', 'throttle:30,1'])->name(NewsletterController::ONE_CLICK);
+
+/*
+ * Feedy produktowe (etap 10d): Google Merchant i katalog Meta w każdym języku sklepu oraz Ceneo — publicznie, bez sesji,
+ * z pamięci podręcznej.
+ */
+Route::get('feeds/google-{locale}.xml', [FeedController::class, 'google'])->whereAlpha('locale')->name(FeedController::GOOGLE);
+Route::get('feeds/meta-{locale}.xml', [FeedController::class, 'meta'])->whereAlpha('locale')->name(FeedController::META);
+Route::get('feeds/ceneo.xml', [FeedController::class, 'ceneo'])->name(FeedController::CENEO);
