@@ -28,6 +28,7 @@ use Simplysmart\Shop\Models\Relations\HasFeatureValues;
  * @property string $code
  * @property bool $is_filterable
  * @property bool $is_variant_axis
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, FeatureValue> $values
  */
 final class Feature extends DataModel
 {

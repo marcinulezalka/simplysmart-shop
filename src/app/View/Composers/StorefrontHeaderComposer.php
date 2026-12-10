@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of simplysmart/shop.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+namespace Simplysmart\Shop\View\Composers;
+
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
+use Simplysmart\Polygon\Http\RequestInput;
+use Simplysmart\Polygon\Models\Organization;
+use Simplysmart\Shop\Http\Controllers\Storefront\CatalogController;
+use Simplysmart\Shop\Queries\StorefrontCategories;
+use Simplysmart\Shop\Storefront\MenuItem;
+use Simplysmart\Shop\Storefront\StorefrontContext;
+
+/**
+ * Dane nagłówka witryny (`shop::components.header`): menu kategorii z mega menu i wyszukiwarka — tylko gdy witryna
+ * działa (trasy z routes/root.php) i ma organizację; ekrany logowania i konta poza witryną dostają pusty nagłówek.
+ */
+final readonly class StorefrontHeaderComposer
+{
+    public function __construct(
+        private StorefrontContext $context,
+        private StorefrontCategories $categories,
+        private Router $router,
+        private Request $request,
+    ) {}
+
+    public function compose(View $view): void
+    {
+        $organization = $this->router->has(CatalogController::SEARCH) ? $this->context->configured() : null;
+
+        $view->with([
+            'menu' => $organization === null ? [] : $this->menu($organization),
+            'searchUrl' => $organization === null ? null : route(CatalogController::SEARCH),
+            'search' => RequestInput::text($this->request, CatalogController::QUERY),
+        ]);
+    }
+
+    /**
+     * @return list<MenuItem>
+     */
+    private function menu(Organization $organization): array
+    {
+        return $this->categories->menu($organization, $this->context->locale(), $this->context->defaultLocale());
+    }
+}

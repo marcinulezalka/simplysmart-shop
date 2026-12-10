@@ -32,6 +32,11 @@ enum Icon: string
     case ArrowRight = 'arrow-right';
     case Photo = 'photo';
     case Delivery = 'truck-delivery';
+    case Search = 'search';
+    case ChevronLeft = 'chevron-left';
+    case ChevronRight = 'chevron-right';
+    case Info = 'info-circle';
+    case Filters = 'adjustments-horizontal';
 
     /** Prefiks zestawu Iconify. */
     public const string SET = 'tabler';

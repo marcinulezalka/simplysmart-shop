@@ -12,9 +12,16 @@ declare(strict_types=1);
  */
 
 use Illuminate\Support\Facades\Route;
+use Simplysmart\Shop\Http\Controllers\Storefront\CatalogController;
 
 /*
- * Witryna sklepu na `/` (ładowana po trasach aplikacji przy `shop.storefront.enabled`, więc zastępuje `/` projektu).
- * Etap 0 — strona zastępcza; w etapie 4 strony z sekcji (Pages\PageRenderer).
+ * Witryna sklepu na `/` (ładowana po trasach aplikacji przy `shop.storefront.enabled`, więc zastępuje `/` projektu),
+ * w grupie `web` (sesja — nagłówek rozpoznaje zalogowanego klienta). Strona główna to na razie strona zastępcza
+ * (w etapie 4 strony z sekcji); katalog (etap 2c): kategoria, produkt i wyszukiwanie.
  */
-Route::view('/', 'shop::storefront.home')->name('shop.storefront.home');
+Route::middleware('web')->group(static function (): void {
+    Route::view('/', 'shop::storefront.home')->name('shop.storefront.home');
+    Route::get('kategoria/{slug}', [CatalogController::class, 'category'])->name(CatalogController::CATEGORY);
+    Route::get('produkt/{slug}', [CatalogController::class, 'product'])->name(CatalogController::PRODUCT);
+    Route::get('szukaj', [CatalogController::class, 'search'])->name(CatalogController::SEARCH);
+});

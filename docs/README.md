@@ -9,7 +9,7 @@ repozytorium jest dla nich źródłem prawdy.
 | --- | --- | --- |
 | 0 | szkielet, strefy `shop` (Tailwind) i `shop_admin` (`/admiro`, M3 panelu polygonu), deploy `shop` | kod gotowy, czeka wdrożenie |
 | 1 | design system z demo2: fonty, ikony, layout, nagłówek, stopka, karta produktu, ekrany logowania | gotowy |
-| 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b gotowy (kategorie, cechy, produkty z wariantami, cenami i zdjęciami w `/admiro`); 2c witryna |
+| 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b gotowy (kategorie, cechy, produkty z wariantami, cenami i zdjęciami w `/admiro`); 2c gotowy (witryna: kategorie, produkt, wyszukiwarka, mega menu) |
 | 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | — |
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | — |
 | 5 | konta i panel klienta | — |
@@ -35,7 +35,7 @@ pierwszym użytkownikiem. Dzięki temu magazyn nie zależy od koszyka.
 - **Fonty:** Open Sans (400–800) i Roboto Mono (400, 700) hostowane w paczce (`src/resources/fonts`, OFL 1.1, latin
   i latin-ext), bez CDN.
 - **Katalog per organizacja:** każda tabela katalogu ma `organization_id`; panel pracuje na bieżącej organizacji
-  (`Contracts\CurrentOrganization`), witryna pokaże katalog jednej organizacji z configu (etap 2c).
+  (`Contracts\CurrentOrganization`), witryna pokazuje katalog jednej organizacji — token w `SHOP_ORGANIZATION`.
 - **Ceny:** brutto w groszach (PLN), VAT ze słownika polygonu (`locale_tax_rates`), cena przed obniżką i okresy cen
   (`shop_variant_prices`) dla dyrektywy Omnibus — najniższa cena z 30 dni przed obniżką (`Queries\LowestRecentPrice`).
 - **Treść wielojęzyczna:** nazwa, slug, opisy i SEO kategorii i produktów w tabelach tłumaczeń (`*_translations`,
@@ -115,3 +115,24 @@ wartości cech opisujących cały produkt, stan (`Enums\ProductStatus`) i treś�
 wartości każdej cechy rozróżniającej (nazwa robocza z wartości, np. „M / czarny”), cenę przed obniżką wyższą od ceny,
 a panel pokazuje przy obniżce najniższą cenę z 30 dni. Ostatniego wariantu nie da się usunąć; zdjęcia usuniętego wariantu
 wracają do całego produktu. Usunięcie produktu jest miękkie. SKU jest unikalne w organizacji także wśród usuniętych.
+
+## Witryna katalogu (etap 2c)
+
+Przy `SHOP_STOREFRONT=true` (`routes/root.php`, grupa `web`) witryna pokazuje katalog organizacji o tokenie
+`SHOP_ORGANIZATION` (`Storefront\StorefrontContext`; bez niej strony katalogu dają 404, a nagłówek nie ma menu) w języku
+aplikacji, jeśli jest w `SHOP_LOCALES`, inaczej w domyślnym. Wszystko renderuje serwer, bez JavaScriptu.
+
+| Strona | Trasa | Logika |
+| --- | --- | --- |
+| Kategoria | `shop.storefront.category` (`/kategoria/{slug}`) | `Queries\StorefrontCategories`, `Queries\StorefrontProducts` |
+| Wyszukiwanie | `shop.storefront.search` (`/szukaj?q=`) | `Queries\StorefrontProducts` (nazwa w językach sklepu, SKU) |
+| Produkt | `shop.storefront.product` (`/produkt/{slug}?wariant=`) | `Storefront\VariantOptions`, `Queries\LowestRecentPrice` |
+
+Na witrynie są tylko produkty opublikowane, włączone i z włączonym wariantem oraz kategorie włączone z treścią
+(ukryta kategoria ukrywa gałąź). Lista kategorii obejmuje podkategorie; filtry (`f[]`) to wartości cech filtrowalnych
+produktu albo jego wariantów (w cesze — dowolna, między cechami — wszystkie), sortowanie (`sort`) po nazwie, cenie
+najtańszego wariantu albo dacie dodania; strony z frazą lub filtrami mają `noindex`. Strona produktu startuje od
+najtańszego wariantu, a wartości cech rozróżniających są odnośnikami do najbliższego wariantu. Przy obniżce pokazuje
+najniższą cenę z 30 dni, a opis z Markdown renderuje `View\RichText` polygonu. Nagłówek (`View\Composers\StorefrontHeaderComposer`) ma
+wyszukiwarkę i menu kategorii z mega menu (trzy poziomy, CSS `group-hover` / `group-focus-within`). Próbniki kolorów
+to SVG z atrybutem `fill`, bo CSP nie pozwala na style inline. Slug działa w języku witryny i w domyślnym.

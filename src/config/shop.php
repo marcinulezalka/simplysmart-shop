@@ -84,10 +84,13 @@ return [
     ],
 
     /*
-     * Witryna sklepu na `/` (routes/root.php, po trasach aplikacji) — tylko na środowisku sklepu (SHOP_STOREFRONT=true).
+     * Witryna sklepu na `/` (routes/root.php, po trasach aplikacji) — tylko na środowisku sklepu (SHOP_STOREFRONT=true):
+     * katalog organizacji o tokenie SHOP_ORGANIZATION (Storefront\StorefrontContext), produkty na stronie listy.
      */
     'storefront' => [
         'enabled' => (bool) env('SHOP_STOREFRONT', false),
+        'organization' => env('SHOP_ORGANIZATION'),
+        'per_page' => 24,
     ],
 
 ];

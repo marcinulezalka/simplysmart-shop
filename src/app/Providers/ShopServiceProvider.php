@@ -14,12 +14,14 @@ declare(strict_types=1);
 namespace Simplysmart\Shop\Providers;
 
 use Illuminate\Config\Repository;
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Simplysmart\Polygon\Assets\PackageAssets;
 use Simplysmart\Polygon\Install\InstallFiles;
 use Simplysmart\Polygon\Zones\ZoneServiceProvider;
 use Simplysmart\Shop\Console\Commands\CreateShopAccount;
 use Simplysmart\Shop\Console\Commands\CreateShopAdminAccount;
 use Simplysmart\Shop\Support\ShopAssets;
+use Simplysmart\Shop\View\Composers\StorefrontHeaderComposer;
 
 /**
  * Provider paczki shop (auto-discovery) i strefy klientów `shop` na mechanizmie stref polygon: config `shop.*`
@@ -34,6 +36,9 @@ final class ShopServiceProvider extends ZoneServiceProvider
 
     public const string ROOT = __DIR__ . '/../..';
 
+    /** Trasy witryny na `/` (strona główna i katalog), ładowane przy `shop.storefront.enabled`. */
+    public const string STOREFRONT_ROUTES = self::ROOT . '/routes/root.php';
+
     public function register(): void
     {
         $this->mergeConfigFrom(self::ROOT . '/config/shop.php', self::ZONE);
@@ -41,11 +46,12 @@ final class ShopServiceProvider extends ZoneServiceProvider
         $this->loadViewsFrom(self::ROOT . '/resources/views', self::ZONE);
         $this->loadTranslationsFrom(self::ROOT . '/lang', self::ZONE);
         $this->callAfterResolving(InstallFiles::class, static fn(InstallFiles $files) => $files->add(self::ROOT . '/database/install/shop.json'));
+        $this->callAfterResolving(ViewFactory::class, static fn(ViewFactory $views) => $views->composer('shop::components.header', StorefrontHeaderComposer::class));
         $this->callAfterResolving(PackageAssets::class, static fn(PackageAssets $assets) => $assets->add(self::ZONE, ShopAssets::PUBLIC_PATH));
 
         $this->app->booted(function (): void {
             if ($this->app->make(Repository::class)->boolean(self::ZONE . '.storefront.enabled')) {
-                $this->loadRoutesFrom(self::ROOT . '/routes/root.php');
+                $this->loadRoutesFrom(self::STOREFRONT_ROUTES);
             }
         });
 

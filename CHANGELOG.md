@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Witryna katalogu (etap 2c) dla organizacji z `SHOP_ORGANIZATION`: strony kategorii z podkategoriami, filtrami cech
+  i sortowaniem, wyszukiwarka po nazwie i SKU, strona produktu z wyborem wariantu, galerią, ceną przed obniżką
+  i najniższą ceną z 30 dni (Omnibus), opisem i cechami, a w nagłówku wyszukiwarka i menu kategorii z mega menu —
+  bez JavaScriptu.
 - Produkty w panelu `/admiro` (etap 2b-2): lista z wyszukiwaniem po nazwie i SKU, dodanie produktu z pierwszym wariantem,
   kartoteka (stawka VAT, kategoria główna i dodatkowe, cechy, stan, treść z opisem w Markdown w językach sklepu),
   warianty z cechami rozróżniającymi, ceną brutto, ceną przed obniżką i najniższą ceną z 30 dni (Omnibus) oraz galeria

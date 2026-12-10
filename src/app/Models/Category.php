@@ -26,6 +26,7 @@ use Simplysmart\Shop\Models\Relations\HasChildCategories;
  *
  * @property int $organization_id
  * @property int|null $parent_id
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, CategoryTranslation> $translations
  */
 final class Category extends DataModel
 {

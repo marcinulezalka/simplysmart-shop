@@ -24,6 +24,7 @@ use Simplysmart\Shop\Models\Relations\BelongsToFeature;
  * @property int $feature_id
  * @property string $code
  * @property string|null $color
+ * @property-read Feature|null $feature
  */
 final class FeatureValue extends DataModel
 {
