@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Stopka witryny prowadzi do kanału zgłoszeń sygnalistów polygonu („Zgłoś naruszenie”, etap 10b).
 - Zwroty (etap 10a):
   - Klient zgłasza zwrot z zamówienia w koncie (gość — z linku w mailu o nadaniu): wybiera sztuki, powód, a przy
     pobraniu podaje konto. Termin: 30 dni od złożenia.

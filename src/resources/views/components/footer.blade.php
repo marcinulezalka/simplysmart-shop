@@ -25,7 +25,10 @@ Atrybuty (`class`) przechodzą na <footer>. --}}
             @endif
         </div>
     </div>
-    <div class="sh-wrap mt-10 border-t border-white/10 pt-6 text-[13px] text-ink-400">
-        © {{ now()->year }} {{ text('shop::layout.name') }}. {{ text('shop::layout.footer.rights') }}
+    <div class="sh-wrap mt-10 flex flex-wrap justify-between gap-3 border-t border-white/10 pt-6 text-[13px] text-ink-400">
+        <span>© {{ now()->year }} {{ text('shop::layout.name') }}. {{ text('shop::layout.footer.rights') }}</span>
+        @if (($whistleblowingUrl ?? null) !== null)
+            <a class="text-ink-300 hover:text-white" href="{{ $whistleblowingUrl }}">{{ text('shop::layout.footer.whistleblowing') }}</a>
+        @endif
     </div>
 </footer>

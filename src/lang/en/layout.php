@@ -32,6 +32,7 @@ return [
         'tagline' => 'Online shopping with fast delivery and easy returns.',
         'account' => 'Account',
         'rights' => 'All rights reserved.',
+        'whistleblowing' => 'Report a breach (whistleblowing)',
     ],
     'product' => [
         'no_photo' => 'No product photo',

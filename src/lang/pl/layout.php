@@ -32,6 +32,7 @@ return [
         'tagline' => 'Zakupy online z szybką dostawą i prostymi zwrotami.',
         'account' => 'Konto',
         'rights' => 'Wszelkie prawa zastrzeżone.',
+        'whistleblowing' => 'Zgłoś naruszenie (sygnalista)',
     ],
     'product' => [
         'no_photo' => 'Brak zdjęcia produktu',

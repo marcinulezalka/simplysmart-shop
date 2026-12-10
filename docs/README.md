@@ -17,7 +17,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 7 | płatności Tpay | gotowy (do sprawdzenia na sandboksie Tpay) |
 | 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | gotowy (do sprawdzenia na sandboksach przewoźników) |
 | 9 | faktury przez polygon i Fakturownię | gotowy (do sprawdzenia na koncie testowym Fakturowni) |
-| 10 | zwroty, sygnalista, newsletter, feedy | 10a zwroty gotowe; 10b sygnalista, 10c newsletter, 10d feedy — dalej |
+| 10 | zwroty, sygnalista, newsletter, feedy | 10a zwroty i 10b sygnalista gotowe; 10c newsletter, 10d feedy — dalej |
 
 Rezerwacje: etap 3 daje sam mechanizm (rezerwacja stanu, zwolnienie, wygaśnięcie), a koszyk z etapu 6 jest jego
 pierwszym użytkownikiem. Dzięki temu magazyn nie zależy od koszyka.
@@ -468,4 +468,11 @@ Panel („Zwroty”: podgląd z `orders.view`, kroki z `orders.manage`):
 4. Zamówienie z fakturą dostaje korektę częściową (`IssueInvoice::correctPartially()` polygonu) na zwrócone pozycje.
 
 Każda zmiana idzie do klienta e-mailem (`Mail\ReturnUpdatedMail`).
+
+## Sygnalista (etap 10b)
+
+Kanał zgłoszeń sygnalistów jest w polygonie, wspólny dla organizacji (polygon docs/baza-danych.md §25). Sklep
+pokazuje w stopce witryny odnośnik „Zgłoś naruszenie” do formularza organizacji sklepu
+(`polygon.whistleblowing.create`, `View\Composers\StorefrontFooterComposer`). Rejestr zgłoszeń jest w panelu
+polygonu (`/polygon`) dla kont z rolą `whistleblowing` w tej organizacji.
 

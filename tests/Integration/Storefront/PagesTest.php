@@ -36,7 +36,8 @@ class PagesTest extends StorefrontTestCase
 {
     public function test_without_a_home_page_the_placeholder_is_shown(): void
     {
-        $this->get('/')->assertOk()->assertSee(text('shop::layout.storefront.soon'));
+        $this->get('/')->assertOk()->assertSee(text('shop::layout.storefront.soon'))
+            ->assertSee(route('polygon.whistleblowing.create', ['organization' => $this->shop->token]), false);
     }
 
     public function test_the_home_page_renders_its_visible_sections_in_order(): void
