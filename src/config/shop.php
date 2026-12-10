@@ -66,6 +66,24 @@ return [
     ],
 
     /*
+     * Katalog (etap 2): języki treści (pierwszy — domyślny; tłumaczenia kategorii i produktów, slug per język) i zdjęcia
+     * produktów (Catalog\ProductImages): dysk publiczny, szerokości plików WebP, jakość, limity pliku i wymiarów
+     * sprawdzane przed dekodowaniem (GD trzyma cały obraz w pamięci: 5000 × 5000 px to ok. 100 MB).
+     */
+    'catalog' => [
+        'locales' => array_values(array_filter(array_map(trim(...), explode(',', is_string($locales = env('SHOP_LOCALES', 'pl,en')) ? $locales : 'pl,en')))),
+        'images' => [
+            'disk' => env('SHOP_IMAGES_DISK', 'public'),
+            'directory' => 'shop/products',
+            'widths' => [400, 800, 1600],
+            'quality' => 82,
+            'max_kilobytes' => 10240,
+            'min_dimension' => 200,
+            'max_dimension' => 5000,
+        ],
+    ],
+
+    /*
      * Witryna sklepu na `/` (routes/root.php, po trasach aplikacji) — tylko na środowisku sklepu (SHOP_STOREFRONT=true).
      */
     'storefront' => [

@@ -9,7 +9,7 @@ repozytorium jest dla nich źródłem prawdy.
 | --- | --- | --- |
 | 0 | szkielet, strefy `shop` (Tailwind) i `shop_admin` (`/admiro`, M3 panelu polygonu), deploy `shop` | kod gotowy, czeka wdrożenie |
 | 1 | design system z demo2: fonty, ikony, layout, nagłówek, stopka, karta produktu, ekrany logowania | gotowy |
-| 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | — |
+| 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b ekrany `/admiro`, 2c witryna |
 | 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | — |
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | — |
 | 5 | konta i panel klienta | — |
@@ -34,6 +34,17 @@ pierwszym użytkownikiem. Dzięki temu magazyn nie zależy od koszyka.
   i bez zapytań do API Iconify.
 - **Fonty:** Open Sans (400–800) i Roboto Mono (400, 700) hostowane w paczce (`src/resources/fonts`, OFL 1.1, latin
   i latin-ext), bez CDN.
+- **Katalog per organizacja:** każda tabela katalogu ma `organization_id`; panel pracuje na bieżącej organizacji
+  (`Contracts\CurrentOrganization`), witryna pokaże katalog jednej organizacji z configu (etap 2c).
+- **Ceny:** brutto w groszach (PLN), VAT ze słownika polygonu (`locale_tax_rates`), cena przed obniżką i okresy cen
+  (`shop_variant_prices`) dla dyrektywy Omnibus — najniższa cena z 30 dni przed obniżką (`Queries\LowestRecentPrice`).
+- **Treść wielojęzyczna:** nazwa, slug, opisy i SEO kategorii i produktów w tabelach tłumaczeń (`*_translations`,
+  slug unikalny w organizacji i języku); krótkie nazwy cech, ich wartości i teksty alternatywne zdjęć w `json_i18n`.
+  Języki: `SHOP_LOCALES` (pierwszy domyślny).
+- **Zdjęcia:** `intervention/image` 4 na sterowniku GD (bez Imagicka). Plik jest walidowany przed dekodowaniem (typ,
+  rozmiar, wymiary 200–5000 px — ochrona przed bombami dekompresji), obracany według EXIF i kodowany na nowo do WebP
+  (400, 800, 1600 px, bez powiększania), co usuwa EXIF; oryginał nie jest zapisywany, zdjęć z adresów URL nie ma (SSRF).
+  Dysk `public` wymaga `php artisan storage:link` na serwerze.
 - **Bez Alpine:** interakcje demo2 (mega menu, szuflada koszyka) wejdą z etapami 2 i 6 jako mały JS paczki.
 - **Witryna na `/`** tylko przy `SHOP_STOREFRONT=true` — wszystkie środowiska projektu dostają tę samą paczkę.
 
@@ -56,3 +67,24 @@ Komponenty Blade `<x-shop::…>` w `src/resources/views/components`:
 Layouty: `shop::layouts.base` (dokument, assety), `shop::layouts.storefront` (nagłówek, treść, stopka),
 `shop::layouts.page` (prosta strona z akcjami), `shop::layouts.sign-in` (karta logowania). Ekrany logowania strefy `shop`:
 `shop::auth.*` i `shop::account.unlock`; ekran bezpieczeństwa konta i maile zostają przy polygonie do etapu 5.
+
+## Katalog (etap 2a)
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_categories` | `Models\Category` | drzewo kategorii organizacji (`parent_id`) |
+| `shop_category_translations` | `Models\CategoryTranslation` | nazwa, slug, opis, SEO kategorii w języku |
+| `shop_features` | `Models\Feature` | cecha (`is_filterable` — filtr witryny, `is_variant_axis` — rozróżnia warianty) |
+| `shop_feature_values` | `Models\FeatureValue` | wartość cechy, opcjonalny kolor próbnika |
+| `shop_products` | `Models\Product` | kartoteka: VAT, kategoria główna, stan (`Enums\ProductStatus`) |
+| `shop_product_translations` | `Models\ProductTranslation` | nazwa, slug, krótki opis, opis, SEO w języku |
+| `shop_variants` | `Models\Variant` | SKU, EAN, cena, cena przed obniżką, waga; co najmniej jeden na produkt |
+| `shop_variant_prices` | `Models\VariantPrice` | okresy cen wariantu (Omnibus) |
+| `shop_product_images` | `Models\ProductImage` | zdjęcie: ścieżka plików WebP, wymiary, wariant, kolejność |
+
+Tabele łączące: `shop_category_product` (kategorie produktu), `shop_feature_value_product` (cechy całego produktu),
+`shop_feature_value_variant` (osie wariantów). Wszystkie tabele mają historię.
+
+Logika: `Catalog\VariantPricing` — jedyny zapis ceny (zamyka i otwiera okres), `Queries\LowestRecentPrice` — najniższa
+cena z 30 dni przed obniżką, `Catalog\ProductImages` — reguły walidacji, zapis, adresy (`url()`, `srcset()`) i usuwanie
+zdjęć, `Catalog\CatalogSettings` — config `shop.catalog` z typami.

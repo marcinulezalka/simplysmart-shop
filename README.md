@@ -4,8 +4,8 @@ Sklep internetowy na rdzeniu `simplysmart/polygon`: witryna i panel klienta (str
 (strefa `shop_admin`). Wygląd: strefa `shop` — WebeShop Design System 2.0 „Emerald & Ink” na Tailwindzie; panel
 `/admiro` — Material Design 3 panelu polygonu (tokeny i komponenty M3 polygonu, bez Tailwinda).
 
-Paczka Composer: `simplysmart/shop`, namespace `Simplysmart\Shop\`. Stan: **etap 1** (design system Emerald & Ink:
-fonty, ikony, nagłówek, stopka, karta produktu, ekrany logowania). Plan etapów: [docs/README.md](docs/README.md).
+Paczka Composer: `simplysmart/shop`, namespace `Simplysmart\Shop\`. Stan: **etap 2** w toku (2a: schemat katalogu,
+ceny z Omnibusem, zdjęcia WebP). Plan etapów: [docs/README.md](docs/README.md).
 
 ## Instalacja w projekcie
 
@@ -17,6 +17,7 @@ php artisan migrate          # tabele stref shop i shop_admin
 php artisan polygon:install  # role i uprawnienia panelu z src/database/install/shop.json
 npm run build                # temat Tailwind strefy shop (src/public/build/, commitowany)
 php artisan polygon:assets   # public/vendor/shop
+php artisan storage:link     # raz na serwer: zdjęcia produktów na dysku public (SHOP_IMAGES_DISK)
 php artisan shop_admin:account:create jan@example.com "Jan Kowalski" --role=owner
 ```
 
@@ -27,6 +28,8 @@ php artisan shop_admin:account:create jan@example.com "Jan Kowalski" --role=owne
 | `SHOP_STOREFRONT` | `false` | witryna sklepu na `/` (tylko na środowisku sklepu) |
 | `SHOP_SLUG` | `sklep` | segment URL strefy klientów; pusty (`SHOP_SLUG=`) — bez segmentu (`/signin`) |
 | `SHOP_ADMIN_SLUG` | `admiro` | segment URL panelu sklepu |
+| `SHOP_LOCALES` | `pl,en` | języki treści katalogu, pierwszy domyślny |
+| `SHOP_IMAGES_DISK` | `public` | dysk zdjęć produktów (z publicznymi adresami) |
 
 ## Strefy
 
