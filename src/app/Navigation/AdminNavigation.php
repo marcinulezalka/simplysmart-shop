@@ -20,8 +20,10 @@ use Simplysmart\Polygon\Navigation\NavigationItem;
 use Simplysmart\Polygon\Navigation\VisibleNavigationItem;
 use Simplysmart\Polygon\Navigation\ZoneNavigation;
 use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
+use Simplysmart\Shop\Http\Controllers\Admin\DiscountCodeController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
 use Simplysmart\Shop\Http\Controllers\Admin\FooterController;
+use Simplysmart\Shop\Http\Controllers\Admin\OrderController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
 use Simplysmart\Shop\Http\Controllers\Admin\StockController;
@@ -37,6 +39,12 @@ final readonly class AdminNavigation
 {
     /** Trasa pulpitu panelu (cel po zalogowaniu). */
     public const string DASHBOARD = 'dashboard';
+
+    /** Sekcje sprzedaży (etap 6). */
+    private const array SALES = [
+        OrderController::INDEX => ['orders', 'inbox'],
+        DiscountCodeController::INDEX => ['discount_codes', 'invoice'],
+    ];
 
     /** Sekcje katalogu: krótka nazwa trasy → klucz tekstów `shop::admin.sections.*` i ikona panelu polygonu. */
     private const array CATALOG = [
@@ -78,7 +86,7 @@ final readonly class AdminNavigation
             ),
         ];
 
-        foreach (['catalog' => self::CATALOG, 'inventory' => self::INVENTORY, 'website' => self::WEBSITE] as $group => $sections) {
+        foreach (['sales' => self::SALES, 'catalog' => self::CATALOG, 'inventory' => self::INVENTORY, 'website' => self::WEBSITE] as $group => $sections) {
             foreach ($sections as $route => [$key, $icon]) {
                 $items[] = new NavigationItem(
                     $route,

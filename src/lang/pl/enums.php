@@ -24,6 +24,7 @@ return [
         'transfer_out' => 'Przesunięcie — wydanie',
         'transfer_in' => 'Przesunięcie — przyjęcie',
         'sale' => 'Sprzedaż',
+        'cancellation' => 'Zwrot z anulowanego zamówienia',
     ],
     'section_type' => [
         'hero' => 'Baner główny',
@@ -56,5 +57,16 @@ return [
         'discount' => 'Rabat',
         'star' => 'Gwiazdka',
         'leaf' => 'Ekologia',
+    ],
+    'order_status' => [
+        'placed' => 'Złożone',
+        'processing' => 'W realizacji',
+        'completed' => 'Zrealizowane',
+        'cancelled' => 'Anulowane',
+    ],
+    'discount_type' => [
+        'percent' => 'Procent',
+        'amount' => 'Kwota',
+        'free_shipping' => 'Darmowa dostawa',
     ],
 ];

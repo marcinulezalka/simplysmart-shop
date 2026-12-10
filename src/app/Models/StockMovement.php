@@ -35,6 +35,7 @@ use Simplysmart\Shop\Models\Relations\BelongsToWarehouse;
  * @property string|null $transfer_key
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property-read Warehouse|null $warehouse
+ * @property-read Variant|null $variant
  */
 final class StockMovement extends Model
 {

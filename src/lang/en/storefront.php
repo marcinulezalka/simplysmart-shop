@@ -53,7 +53,7 @@ return [
         'description' => 'Description',
         'features' => 'Features',
         'variant' => 'Choose a variant',
-        'cart_soon' => 'Online ordering coming soon',
+        'add_to_cart' => 'Add to cart',
     ],
     'availability' => [
         'available' => 'In stock',

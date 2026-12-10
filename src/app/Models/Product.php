@@ -41,6 +41,7 @@ use Simplysmart\Shop\Models\Relations\InCategories;
  * @property-read Collection<int, ProductTranslation> $translations
  * @property-read Collection<int, Category> $categories
  * @property-read Category|null $category
+ * @property-read \Simplysmart\Polygon\Models\Dictionaries\TaxRate|null $taxRate
  * @property-read Collection<int, FeatureValue> $featureValues
  * @property-read Collection<int, Variant> $variants
  * @property-read Collection<int, ProductImage> $images

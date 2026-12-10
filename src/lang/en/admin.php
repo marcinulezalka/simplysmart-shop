@@ -13,12 +13,21 @@ declare(strict_types=1);
 
 return [
     'groups' => [
+        'sales' => 'Sales',
         'overview' => 'Overview',
         'catalog' => 'Catalog',
         'inventory' => 'Inventory',
         'website' => 'Website',
     ],
     'sections' => [
+        'orders' => [
+            'label' => 'Orders',
+            'description' => 'Customer orders: status, items, addresses, cancellation.',
+        ],
+        'discount_codes' => [
+            'label' => 'Discount codes',
+            'description' => 'Percentage, amount and free shipping codes with a threshold and validity period.',
+        ],
         'dashboard' => [
             'label' => 'Dashboard',
             'description' => 'Shop panel start.',
@@ -108,6 +117,7 @@ return [
         'value_in_use' => 'This value is assigned to products — remove it first.',
     ],
     'products' => [
+        'safety_stock_hint' => 'Units the storefront will not sell (empty — the shop default buffer).',
         'lead' => 'Product records of the current shop. Every product has at least one variant with a SKU and a gross price; variant features (e.g. size) create further variants.',
         'create' => 'New product',
         'create_hint' => 'Enter the name, SKU and price of the first variant — complete the rest in the product record.',
@@ -176,12 +186,13 @@ return [
         'not_empty' => 'The warehouse holds stock — transfer or issue it first.',
     ],
     'stock' => [
-        'lead' => 'Stock of every variant in each warehouse. Available = sellable warehouses minus cart reservations that have not expired.',
+        'lead' => 'Stock of every variant in each warehouse. Available = sellable warehouses minus cart reservations that have not expired, minus the safety buffer (the variant’s or the default).',
         'search' => 'Search (SKU, EAN, product)',
         'count' => 'Variants: :count',
         'empty' => 'No variants.',
         'variant' => 'Variant',
         'reserved' => 'Reserved',
+        'safety' => 'Safety buffer',
         'available' => 'Available',
         'backorder' => 'backorder',
         'open' => 'Movements',
@@ -277,5 +288,37 @@ return [
         'link_created' => 'Link “:name” added.',
         'link_updated' => 'Link “:name” saved.',
         'link_deleted' => 'Link “:name” deleted.',
+    ],
+    'orders' => [
+        'lead' => 'Orders placed on the storefront. Stock was deducted when the order was placed; cancelling returns it to the same warehouses.',
+        'search' => 'Search (number, e-mail, buyer)',
+        'all_statuses' => 'All statuses',
+        'count' => 'Orders: :count',
+        'empty' => 'No orders.',
+        'items' => 'Items',
+        'open' => 'Open',
+        'back' => 'All orders',
+        'guest' => 'guest',
+        'mark' => 'Mark as: :status',
+        'cancel' => 'Cancel order',
+        'tax_exempt' => 'exempt',
+        'status_changed' => 'Order :number: :status.',
+        'status_invalid' => 'The order cannot move from its current status to the selected one.',
+        'cancelled' => 'Order :number cancelled — the goods returned to the warehouses.',
+        'cancel_invalid' => 'This order can no longer be cancelled.',
+    ],
+    'discounts' => [
+        'lead' => 'Codes entered in the cart: a percentage or amount off the products, or free shipping. No usage limit.',
+        'create' => 'New discount code',
+        'count' => 'Codes: :count',
+        'code_hint' => 'Capital letters, digits and hyphens, e.g. SUMMER-10.',
+        'value_hint' => 'Percentage (1–100) or amount in PLN; leave empty for free shipping.',
+        'from' => 'from :amount',
+        'inactive' => 'disabled',
+        'ends_before_start' => 'The end of validity cannot be before its start.',
+        'amount_positive' => 'The discount amount must be greater than zero.',
+        'created' => 'Code :code added.',
+        'updated' => 'Code :code saved.',
+        'deleted' => 'Code :code deleted.',
     ],
 ];

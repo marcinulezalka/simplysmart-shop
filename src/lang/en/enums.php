@@ -24,6 +24,7 @@ return [
         'transfer_out' => 'Transfer — out',
         'transfer_in' => 'Transfer — in',
         'sale' => 'Sale',
+        'cancellation' => 'Return from a cancelled order',
     ],
     'section_type' => [
         'hero' => 'Main banner',
@@ -56,5 +57,16 @@ return [
         'discount' => 'Discount',
         'star' => 'Star',
         'leaf' => 'Eco',
+    ],
+    'order_status' => [
+        'placed' => 'Placed',
+        'processing' => 'Processing',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+    ],
+    'discount_type' => [
+        'percent' => 'Percentage',
+        'amount' => 'Amount',
+        'free_shipping' => 'Free shipping',
     ],
 ];

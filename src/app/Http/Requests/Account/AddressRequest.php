@@ -19,18 +19,15 @@ use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Http\RequestInput;
 use Simplysmart\Polygon\Models\Dictionaries\Country;
 use Simplysmart\Shop\Customers\AddressData;
-use Simplysmart\Shop\Customers\CountryOptions;
+use Simplysmart\Shop\Customers\AddressRules;
 use Simplysmart\Shop\Models\CustomerAddress;
-use Simplysmart\Shop\Support\TaxId;
 
 /**
- * Adres z książki adresów: odbiorca, firma i NIP (oba albo żadne; w Polsce NIP z sumą kontrolną, poza nią numer VAT
- * z liter i cyfr), ulica z numerem, kod pocztowy (format kraju z CountryOptions::POSTAL_PATTERNS), miasto, kraj (token
- * włączonego kraju słownika), telefon i znaczniki adresu domyślnego.
+ * Adres z książki adresów: pola i sprawdzenia adresu z Customers\AddressRules oraz znaczniki adresu domyślnego.
  */
 final class AddressRequest extends FormRequest
 {
-    public const string COUNTRY = 'country';
+    public const string COUNTRY = AddressRules::COUNTRY;
 
     private ?Country $country = null;
 
@@ -40,14 +37,7 @@ final class AddressRequest extends FormRequest
     public function rules(): array
     {
         return [
-            ColumnNames::NAME => ['required', 'string', 'max:160'],
-            CustomerAddress::COMPANY_NAME => ['nullable', 'string', 'max:255', 'required_with:' . CustomerAddress::TAX_ID],
-            CustomerAddress::TAX_ID => ['nullable', 'string', 'max:' . CustomerAddress::TAX_ID_MAX_LENGTH, 'required_with:' . CustomerAddress::COMPANY_NAME],
-            CustomerAddress::STREET => ['required', 'string', 'max:' . CustomerAddress::STREET_MAX_LENGTH],
-            CustomerAddress::POSTAL_CODE => ['required', 'string', 'max:' . CustomerAddress::POSTAL_CODE_MAX_LENGTH],
-            CustomerAddress::CITY => ['required', 'string', 'max:' . CustomerAddress::CITY_MAX_LENGTH],
-            self::COUNTRY => ['required', 'string', 'max:64'],
-            CustomerAddress::PHONE => ['nullable', 'string', 'max:32', 'regex:' . ProfileRequest::PHONE_PATTERN],
+            ...$this->addressRules()->rules(),
             CustomerAddress::IS_SHIPPING_DEFAULT => ['boolean'],
             CustomerAddress::IS_BILLING_DEFAULT => ['boolean'],
         ];
@@ -58,29 +48,7 @@ final class AddressRequest extends FormRequest
      */
     public function after(): array
     {
-        return [function (Validator $validator): void {
-            $country = $this->country();
-
-            if ($country === null) {
-                $validator->errors()->add(self::COUNTRY, text('shop::account.addresses.country_missing'));
-
-                return;
-            }
-
-            $pattern = CountryOptions::POSTAL_PATTERNS[$country->alpha_code_2] ?? null;
-            $postalCode = RequestInput::text($this, CustomerAddress::POSTAL_CODE);
-
-            if ($pattern !== null && $postalCode !== null && preg_match($pattern, $postalCode) !== 1) {
-                $validator->errors()->add(CustomerAddress::POSTAL_CODE, text('shop::account.addresses.postal_code_invalid'));
-            }
-
-            $taxId = RequestInput::text($this, CustomerAddress::TAX_ID);
-            $validTaxId = $country->alpha_code_2 === 'PL' ? TaxId::isValid((string) $taxId) : preg_match('/^[A-Z0-9]{2,20}$/', TaxId::normalize((string) $taxId)) === 1;
-
-            if ($taxId !== null && ! $validTaxId) {
-                $validator->errors()->add(CustomerAddress::TAX_ID, text('shop::account.addresses.tax_id_invalid'));
-            }
-        }];
+        return [fn(Validator $validator) => $this->addressRules()->check($validator, $this)];
     }
 
     /**
@@ -88,13 +56,7 @@ final class AddressRequest extends FormRequest
      */
     public function attributes(): array
     {
-        $attributes = [self::COUNTRY => text_data('shop::' . CustomerAddress::class, CustomerAddress::COUNTRY_ID)];
-
-        foreach ([ColumnNames::NAME, CustomerAddress::COMPANY_NAME, CustomerAddress::TAX_ID, CustomerAddress::STREET, CustomerAddress::POSTAL_CODE, CustomerAddress::CITY, CustomerAddress::PHONE] as $field) {
-            $attributes[$field] = text_data('shop::' . CustomerAddress::class, $field);
-        }
-
-        return $attributes;
+        return $this->addressRules()->attributes();
     }
 
     /**
@@ -102,19 +64,15 @@ final class AddressRequest extends FormRequest
      */
     public function country(): ?Country
     {
-        $token = RequestInput::text($this, self::COUNTRY);
-
-        return $this->country ??= $token === null ? null : $this->container->make(CountryOptions::class)->find($token);
+        return $this->country ??= $this->addressRules()->country($this);
     }
 
     public function toAddressData(): AddressData
     {
-        $taxId = RequestInput::text($this, CustomerAddress::TAX_ID);
-
         return new AddressData(
             RequestInput::required($this, ColumnNames::NAME),
             RequestInput::text($this, CustomerAddress::COMPANY_NAME),
-            $taxId === null ? null : TaxId::normalize($taxId),
+            $this->addressRules()->taxId($this),
             RequestInput::required($this, CustomerAddress::STREET),
             RequestInput::required($this, CustomerAddress::POSTAL_CODE),
             RequestInput::required($this, CustomerAddress::CITY),
@@ -128,5 +86,10 @@ final class AddressRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    private function addressRules(): AddressRules
+    {
+        return $this->container->make(AddressRules::class);
     }
 }

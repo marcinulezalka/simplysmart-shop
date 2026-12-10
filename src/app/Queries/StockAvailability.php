@@ -16,6 +16,7 @@ namespace Simplysmart\Shop\Queries;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Shop\Inventory\InventorySettings;
 use Simplysmart\Shop\Models\StockLevel;
 use Simplysmart\Shop\Models\StockReservation;
 use Simplysmart\Shop\Models\Variant;
@@ -23,12 +24,17 @@ use Simplysmart\Shop\Models\Warehouse;
 
 /**
  * Dostępność wariantów: stan magazynów sprzedażowych (włączonych, nieusuniętych) minus rezerwacje, które jeszcze nie
- * wygasły (bez rezerwacji posiadacza $exceptHolder — jego własna nie blokuje mu zmiany ilości). Wariant sprzedawany
- * bez stanu można kupić zawsze. Wersja zbiorcza dla list witryny i panelu — dwa zapytania na całą listę.
+ * wygasły (bez rezerwacji posiadacza $exceptHolder — jego własna nie blokuje mu zmiany ilości), minus bufor
+ * bezpieczeństwa (wariantu albo domyślny z `shop.inventory.safety_stock` — tych sztuk koszyk nie zablokuje, choć stan
+ * je ma). Wariant sprzedawany bez stanu można kupić zawsze. Wersja zbiorcza dla list witryny i panelu — trzy zapytania
+ * na całą listę.
  */
 final readonly class StockAvailability
 {
-    public function __construct(private ConnectionInterface $database) {}
+    public function __construct(
+        private ConnectionInterface $database,
+        private InventorySettings $settings,
+    ) {}
 
     public function available(Variant $variant, ?string $exceptHolder = null): int
     {
@@ -101,7 +107,31 @@ final readonly class StockAvailability
     }
 
     /**
-     * Dostępne sztuki (stan minus rezerwacje, nie mniej niż zero).
+     * Bufor bezpieczeństwa wariantów w sztukach (własny albo domyślny).
+     *
+     * @param list<int> $variantIds
+     * @return array<int, int>
+     */
+    public function safetyStock(array $variantIds): array
+    {
+        $default = $this->settings->safetyStock();
+        $totals = array_fill_keys($variantIds, $default);
+        if ($variantIds === []) {
+            return $totals;
+        }
+        $rows = $this->database->table(Variant::TABLE)
+            ->whereIn(ColumnNames::ID, $variantIds)
+            ->whereNotNull(Variant::SAFETY_STOCK)
+            ->get([ColumnNames::ID, Variant::SAFETY_STOCK]);
+        foreach ($rows as $row) {
+            $totals[self::integer($row->id ?? null)] = self::integer($row->safety_stock ?? null);
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Dostępne sztuki (stan minus rezerwacje i bufor bezpieczeństwa, nie mniej niż zero).
      *
      * @param list<int> $variantIds
      * @return array<int, int>
@@ -110,8 +140,9 @@ final readonly class StockAvailability
     {
         $onHand = $this->onHand($variantIds);
         $reserved = $this->reserved($variantIds, $exceptHolder);
+        $safety = $this->safetyStock($variantIds);
 
-        return array_map(static fn(int $id): int => max(0, $onHand[$id] - $reserved[$id]), array_combine($variantIds, $variantIds));
+        return array_map(static fn(int $id): int => max(0, $onHand[$id] - $reserved[$id] - $safety[$id]), array_combine($variantIds, $variantIds));
     }
 
     private static function integer(mixed $value): int

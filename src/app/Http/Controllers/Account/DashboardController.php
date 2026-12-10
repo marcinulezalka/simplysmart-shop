@@ -17,10 +17,11 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Simplysmart\Shop\Customers\AddressBook;
 use Simplysmart\Shop\Customers\CurrentCustomer;
+use Simplysmart\Shop\Queries\OrderList;
 
 /**
- * Pulpit konta klienta (`shop.dashboard`, cel po logowaniu): dane konta i adresy domyślne z odnośnikami do profilu,
- * adresów i bezpieczeństwa.
+ * Pulpit konta klienta (`shop.dashboard`, cel po logowaniu): dane konta, adresy domyślne i ostatnie zamówienia
+ * z odnośnikami do profilu, adresów i zamówień.
  */
 final readonly class DashboardController
 {
@@ -29,7 +30,7 @@ final readonly class DashboardController
         private ViewFactory $views,
     ) {}
 
-    public function __invoke(AddressBook $addresses): View
+    public function __invoke(AddressBook $addresses, OrderList $orders): View
     {
         $account = $this->customer->get();
         $all = $addresses->all($account);
@@ -39,6 +40,7 @@ final readonly class DashboardController
             'shipping' => $all->firstWhere('is_shipping_default', true),
             'billing' => $all->firstWhere('is_billing_default', true),
             'addressCount' => $all->count(),
+            'orders' => $orders->forCustomer($account),
         ]);
     }
 }

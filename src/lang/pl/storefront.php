@@ -53,7 +53,7 @@ return [
         'description' => 'Opis',
         'features' => 'Cechy',
         'variant' => 'Wybierz wariant',
-        'cart_soon' => 'Zamawianie online wkrótce',
+        'add_to_cart' => 'Dodaj do koszyka',
     ],
     'availability' => [
         'available' => 'Dostępny',

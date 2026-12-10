@@ -88,24 +88,34 @@ return [
     ],
 
     /*
-     * Magazyn (etap 3, Inventory\InventorySettings): czas życia rezerwacji stanu w minutach (np. koszyka z etapu 6);
-     * wygasłe usuwa `shop:reservations:prune` co 5 minut.
+     * Magazyn (etap 3, Inventory\InventorySettings): czas życia rezerwacji stanu w minutach (koszyk odnawia ją każdą
+     * wizytą i zmianą); wygasłe usuwa `shop:reservations:prune` co 5 minut. Bufor bezpieczeństwa (etap 6): tyle sztuk
+     * stanu wariantu nie trafia do dostępności witryny (wyrównania integracji, błędy inwentaryzacji); wariant może mieć
+     * własny (`shop_variants.safety_stock`).
      */
     'inventory' => [
         'reservation_minutes' => 30,
+        'safety_stock' => is_numeric($safetyStock = env('SHOP_SAFETY_STOCK', 0)) ? (int) $safetyStock : 0,
+    ],
+
+    /*
+     * Konta klientów (etap 5): slug strony witryny z regulaminem w zgodzie rejestracji i zamówienia (Customers\LegalLinks).
+     */
+    'account' => [
+        'terms_page' => env('SHOP_TERMS_PAGE', 'regulamin'),
+    ],
+
+    /*
+     * Koszyk (etap 6): koszyk bez zmian dłużej niż `lifetime_days` dni usuwa `shop:carts:prune` (codziennie).
+     */
+    'cart' => [
+        'lifetime_days' => 30,
     ],
 
     /*
      * Witryna sklepu na `/` (routes/root.php, po trasach aplikacji) — tylko na środowisku sklepu (SHOP_STOREFRONT=true):
      * katalog organizacji o tokenie SHOP_ORGANIZATION (Storefront\StorefrontContext), produkty na stronie listy.
      */
-    /*
-     * Konta klientów (etap 5): slug strony witryny z regulaminem w zgodzie rejestracji (Customers\LegalLinks).
-     */
-    'account' => [
-        'terms_page' => env('SHOP_TERMS_PAGE', 'regulamin'),
-    ],
-
     'storefront' => [
         'enabled' => (bool) env('SHOP_STOREFRONT', false),
         'organization' => env('SHOP_ORGANIZATION'),

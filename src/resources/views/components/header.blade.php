@@ -1,10 +1,12 @@
 {{-- Nagłówek witryny (demo2: components/header): przyklejony pasek ze znakiem sklepu, wyszukiwarką i linkiem konta
 (zalogowany klient strefy `shop` — do konta, gość — do logowania), pod nim pasek kategorii z mega menu: kolumny to
 podkategorie, w nich ich podkategorie. Mega menu otwiera najechanie albo fokus klawiatury (CSS, bez JavaScriptu).
-Menu i wyszukiwarkę daje View\Composers\StorefrontHeaderComposer tylko na działającej witrynie: $menu (list<Storefront\MenuItem>),
-$searchUrl (?string), $search (?string). Koszyk dochodzi w etapie 6. --}}
+Menu, wyszukiwarkę i koszyk daje View\Composers\StorefrontHeaderComposer tylko na działającej witrynie: $menu
+(list<Storefront\MenuItem>), $searchUrl (?string), $search (?string), $cartUrl (?string), $cartCount (sztuki w koszyku). --}}
 @php($menu ??= [])
 @php($searchUrl ??= null)
+@php($cartUrl ??= null)
+@php($cartCount ??= 0)
 <header class="sticky top-0 z-40 border-b border-line-100 bg-white/90 backdrop-blur">
     <div class="sh-wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-[18px]">
         <x-shop::brand />
@@ -21,6 +23,14 @@ $searchUrl (?string), $search (?string). Koszyk dochodzi w etapie 6. --}}
                 <a class="flex items-center gap-1.5 text-sm font-semibold text-ink-700 hover:text-brand-600" href="{{ route('shop.dashboard') }}"><x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::User" class="sh-icon text-xl" />{{ text('shop::layout.header.account') }}</a>
             @else
                 <a class="flex items-center gap-1.5 text-sm font-semibold text-ink-700 hover:text-brand-600" href="{{ route('shop.auth.login') }}"><x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::User" class="sh-icon text-xl" />{{ text('shop::layout.header.sign_in') }}</a>
+            @endif
+            @if ($cartUrl !== null)
+                <a class="relative flex items-center gap-1.5 text-sm font-semibold text-ink-700 hover:text-brand-600" href="{{ $cartUrl }}">
+                    <x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::Cart" class="sh-icon text-xl" />{{ text('shop::layout.header.cart') }}
+                    @if ($cartCount > 0)
+                        <span class="rounded-pill bg-brand-600 px-2 py-0.5 text-xs font-bold text-white"><span class="sr-only">{{ text('shop::layout.header.cart_count') }} </span>{{ local_number($cartCount) }}</span>
+                    @endif
+                </a>
             @endif
         </nav>
     </div>

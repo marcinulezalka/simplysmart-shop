@@ -16,7 +16,8 @@ namespace Simplysmart\Shop\Enums;
 /**
  * Rodzaj ruchu magazynowego (`shop_stock_movements.type`): przyjęcie (dostawa, zwrot), wydanie (poza sprzedażą —
  * strata, próbka), korekta po inwentaryzacji (ustawia stan, ruch to różnica), przesunięcie między magazynami (para
- * ruchów ze wspólnym `transfer_key`), sprzedaż (zamówienie z etapu 6). Etykiety: `shop::enums.stock_movement_type.*`.
+ * ruchów ze wspólnym `transfer_key`), sprzedaż (złożone zamówienie, numer w `reference`) i zwrot z anulowanego
+ * zamówienia (oddaje sprzedane sztuki do tych samych magazynów). Etykiety: `shop::enums.stock_movement_type.*`.
  */
 enum StockMovementType: string
 {
@@ -26,6 +27,7 @@ enum StockMovementType: string
     case TransferOut = 'transfer_out';
     case TransferIn = 'transfer_in';
     case Sale = 'sale';
+    case Cancellation = 'cancellation';
 
     public function label(): string
     {
@@ -33,7 +35,8 @@ enum StockMovementType: string
     }
 
     /**
-     * Rodzaje, które osoba w panelu zapisuje formularzem ruchu (przesunięcie ma osobny formularz, sprzedaż — zamówienie).
+     * Rodzaje, które osoba w panelu zapisuje formularzem ruchu (przesunięcie ma osobny formularz, sprzedaż i zwrot
+     * z anulowania — zamówienie).
      *
      * @return list<self>
      */

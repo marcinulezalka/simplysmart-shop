@@ -13,7 +13,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | gotowy (3a: schemat, ruchy, dostępność, rezerwacje; 3b: ekrany „Stany” i „Magazyny” w `/admiro`, dostępność na witrynie) |
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | gotowy |
 | 5 | konta i panel klienta | gotowy |
-| 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | — |
+| 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | gotowy |
 | 7 | płatności Tpay | — |
 | 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | — |
 | 9 | faktury przez polygon i Fakturownię | — |
@@ -121,7 +121,7 @@ wracają do całego produktu. Usunięcie produktu jest miękkie. SKU jest unikal
 
 ## Witryna katalogu (etap 2c)
 
-Przy `SHOP_STOREFRONT=true` (`routes/root.php`, grupa `web`) witryna pokazuje katalog organizacji o tokenie
+Przy `SHOP_STOREFRONT=true` (`routes/root.php`, od etapu 6 w grupie middleware strefy `shop`) witryna pokazuje katalog organizacji o tokenie
 `SHOP_ORGANIZATION` (`Storefront\StorefrontContext`; bez niej strony katalogu dają 404, a nagłówek nie ma menu) w języku
 aplikacji, jeśli jest w `SHOP_LOCALES`, inaczej w domyślnym. Wszystko renderuje serwer, bez JavaScriptu.
 
@@ -250,3 +250,68 @@ Książka adresów:
 
 Maile strefy (`shop::mail.*`): layout w kolorach sklepu i szablony maili polygonu (kod logowania, kod bezpieczeństwa,
 zmiana i reset PIN-u, blokada konta, ponowne użycie tokenu i nowe zaufane urządzenie).
+
+## Koszyk, zamówienia i kody rabatowe (etap 6)
+
+Witryna (`routes/root.php`) działa w grupie middleware strefy `shop` (`ZoneMiddlewareRegistrar::group()`), a nie
+w `web`. Dzięki temu koszyk i zamówienie mają tę samą sesję, token CSRF i zalogowanego klienta co ekrany konta.
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_variants.safety_stock` | `Models\Variant` | bufor bezpieczeństwa wariantu (null — `shop.inventory.safety_stock`, env `SHOP_SAFETY_STOCK`) |
+| `shop_discount_codes` | `Models\DiscountCode` | kod organizacji: procent, kwota albo darmowa dostawa, próg wartości produktów, okres ważności |
+| `shop_carts`, `shop_cart_items` | `Models\Cart`, `Models\CartItem` | koszyk (token w sesji, konto klienta, kod) i pozycje (wariant, ilość) |
+| `shop_orders`, `shop_order_items` | `Models\Order`, `Models\OrderItem` | zamówienie z kopią adresów i pozycji z chwili złożenia |
+| `shop_order_counters` | `Models\OrderCounter` | ostatni numer zamówienia organizacji w roku |
+
+Dostępność (`Queries\StockAvailability`) to stan magazynów sprzedażowych minus żywe rezerwacje minus bufor
+bezpieczeństwa. Bufor to sztuki, których witryna nie sprzeda, choć stan je ma: zapas na wyrównania integracji i błędy
+inwentaryzacji. Koszyk i blokady działają na dostępności, a stan magazynu zmieniają tylko ruchy. Panel pokazuje bufor
+na ekranie „Stany” i ustawia go w formularzu wariantu.
+
+Koszyk (`Cart\*`):
+- `Cart\CurrentCart` trzyma token koszyka w sesji strefy. Zalogowany klient dostaje swój ostatni koszyk także w nowej
+  sesji, a koszyk gościa po zalogowaniu przechodzi na jego konto.
+- `Cart\ShoppingCart` zapisuje każdą ilość jako rezerwację pod kluczem `cart:<id>` (`Inventory\Reservations`), od
+  dodania do koszyka. Ilość ponad dostępną wraca z błędem i liczbą dostępnych sztuk.
+- Każda wizyta w koszyku i przejście do zamówienia (`refresh()`) odnawia rezerwacje na 30 minut. Ilości, których już nie
+  ma, zmniejsza do dostępnych, a pozycje wycofane z witryny usuwa.
+- `Cart\CartSummaries` liczy kwoty brutto w groszach z bieżących cen wariantów, razem z wynikiem kodu rabatowego.
+- Porzucone koszyki (bez zmian dłużej niż `shop.cart.lifetime_days`, domyślnie 30 dni) usuwa codziennie
+  `shop:carts:prune`.
+
+Kody rabatowe (`Discounts\DiscountCodes`):
+- Kod działa, gdy jest włączony, mieści się w okresie ważności i wartość produktów osiąga próg.
+- Procent jest zaokrąglany do grosza. Kwota nie przekracza wartości produktów. Darmowa dostawa ustawia
+  `free_shipping` zamówienia (koszt dostawy liczy etap 8).
+- Kod, który teraz nie działa, zostaje w koszyku z powodem (np. „działa od 600,00 zł”).
+- Kody nie mają limitu użyć ani zawężenia do kategorii.
+
+Zamówienie (`Orders\PlaceOrder`):
+1. Rezerwacje są odnawiane poza transakcją. Jeśli ilości się zmieniły, klient wraca do koszyka i widzi poprawione ilości.
+2. W jednej transakcji:
+   - koszyk jest blokowany (podwójne kliknięcie nie złoży dwóch zamówień), a rezerwacje odnawiane ponownie;
+   - zamówienie dostaje kolejny numer `RRRR/NNNNNN` (`Orders\OrderNumbers`, blokada licznika);
+   - pozycje są kopiowane razem z nazwą, SKU, ceną i stawką VAT;
+   - stan schodzi ruchami „Sprzedaż” z numerem zamówienia (`Orders\OrderStock`): z magazynów sprzedażowych, najpierw
+     z domyślnego. Brakujące sztuki wariantu na zamówienie idą w minus.
+   - rezerwacje są zwalniane, a koszyk usuwany.
+3. Potwierdzenie `Mail\OrderPlacedMail` (`shop::mail.order-placed`) trafia do kolejki.
+
+Gość podaje e-mail, a zalogowany klient zamawia na e-mail konta, z adresami domyślnymi z książki adresów. Adres
+sprawdza `Customers\AddressRules`, ten sam co w książce adresów. Dane do faktury są domyślnie takie same jak adres
+dostawy. Dostawa i płatność dochodzą w etapach 7–8.
+
+| Ekran | Trasa | Logika |
+| --- | --- | --- |
+| Koszyk | `shop.storefront.cart*` (`/koszyk`) | `Http\Controllers\Storefront\CartController` |
+| Zamówienie | `shop.storefront.checkout*` (`/zamowienie`) | `CheckoutController`; podziękowanie tylko w sesji zamówienia |
+| Zamówienia klienta | `shop.orders.*` (`/sklep/konto/zamowienia`) | `Http\Controllers\Account\OrderController`, `Queries\OrderList` |
+| Panel: Zamówienia | `shop_admin.orders.*` | podgląd `orders.view`; zmiana stanu i anulowanie `orders.manage` (`Orders\OrderStatuses`) |
+| Panel: Kody rabatowe | `shop_admin.promotions.codes.*` | `promotions.manage`, `Discounts\DiscountCodeManagement` |
+
+Stany zamówienia (`Enums\OrderStatus`):
+- Złożone → w realizacji → zrealizowane.
+- Złożone albo w realizacji można anulować. Anulowanie pod blokadą zamówienia oddaje każdą sprzedaż do tego samego
+  magazynu ruchem „Zwrot z anulowanego zamówienia”, więc towar nie wraca dwa razy.
+

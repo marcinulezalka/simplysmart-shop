@@ -15,8 +15,10 @@ use Illuminate\Support\Facades\Route;
 use Simplysmart\Polygon\Zones\ZonePermission;
 use Simplysmart\Shop\Enums\ShopAdminPermission;
 use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
+use Simplysmart\Shop\Http\Controllers\Admin\DiscountCodeController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
 use Simplysmart\Shop\Http\Controllers\Admin\FooterController;
+use Simplysmart\Shop\Http\Controllers\Admin\OrderController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageSectionController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
@@ -31,6 +33,30 @@ use Simplysmart\Shop\Http\Controllers\Admin\WarehouseController;
  * (Navigation\AdminNavigation) czyta je z tras.
  */
 Route::view('dashboard', 'shop::admin.dashboard')->name('dashboard');
+
+/*
+ * Sprzedaż (etap 6): zamówienia — podgląd z `orders.view` albo `orders.manage`, zmiana stanu i anulowanie tylko
+ * z `orders.manage`; kody rabatowe z `promotions.manage`. Zmiany z limitem żądań.
+ */
+Route::middleware(ZonePermission::middleware(ShopAdminPermission::OrdersView, ShopAdminPermission::OrdersManage))->group(static function (): void {
+    Route::get('orders', [OrderController::class, 'index'])->name(OrderController::INDEX);
+    Route::get('orders/{order}', [OrderController::class, 'show'])->name(OrderController::SHOW);
+});
+
+Route::middleware([ZonePermission::middleware(ShopAdminPermission::OrdersManage), 'throttle:60,1'])->group(static function (): void {
+    Route::put('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
+    Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+});
+
+Route::middleware(ZonePermission::middleware(ShopAdminPermission::PromotionsManage))->group(static function (): void {
+    Route::get('promotions/codes', [DiscountCodeController::class, 'index'])->name(DiscountCodeController::INDEX);
+});
+
+Route::middleware([ZonePermission::middleware(ShopAdminPermission::PromotionsManage), 'throttle:60,1'])->group(static function (): void {
+    Route::post('promotions/codes', [DiscountCodeController::class, 'store'])->name('promotions.codes.store');
+    Route::put('promotions/codes/{code}', [DiscountCodeController::class, 'update'])->name('promotions.codes.update');
+    Route::delete('promotions/codes/{code}', [DiscountCodeController::class, 'destroy'])->name('promotions.codes.destroy');
+});
 
 /*
  * Katalog (etap 2b): podgląd z `catalog.view`, zmiany z `catalog.manage` i limitem żądań.

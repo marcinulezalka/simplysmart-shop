@@ -18,13 +18,19 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Simplysmart\Polygon\Database\History;
+use Simplysmart\Shop\Models\Cart;
+use Simplysmart\Shop\Models\CartItem;
 use Simplysmart\Shop\Models\Category;
 use Simplysmart\Shop\Models\CategoryTranslation;
 use Simplysmart\Shop\Models\Feature;
 use Simplysmart\Shop\Models\CustomerAddress;
+use Simplysmart\Shop\Models\DiscountCode;
 use Simplysmart\Shop\Models\FeatureValue;
 use Simplysmart\Shop\Models\FooterColumn;
 use Simplysmart\Shop\Models\FooterLink;
+use Simplysmart\Shop\Models\Order;
+use Simplysmart\Shop\Models\OrderCounter;
+use Simplysmart\Shop\Models\OrderItem;
 use Simplysmart\Shop\Models\Page;
 use Simplysmart\Shop\Models\PageSection;
 use Simplysmart\Shop\Models\PageTranslation;
@@ -72,6 +78,12 @@ class ModelsTest extends TestCase
             'footer column' => [FooterColumn::class],
             'footer link' => [FooterLink::class],
             'customer address' => [CustomerAddress::class],
+            'discount code' => [DiscountCode::class],
+            'cart' => [Cart::class],
+            'cart item' => [CartItem::class],
+            'order' => [Order::class],
+            'order item' => [OrderItem::class],
+            'order counter' => [OrderCounter::class],
         ];
     }
 

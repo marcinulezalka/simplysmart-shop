@@ -14,6 +14,7 @@ declare(strict_types=1);
 return [
     'save' => 'Zapisz',
     'nav' => [
+        'orders' => 'Zamówienia',
         'label' => 'Menu konta',
         'dashboard' => 'Pulpit',
         'profile' => 'Profil',
@@ -42,7 +43,7 @@ return [
         'no_address' => 'Nie ustawiono adresu.',
         'manage_addresses' => 'Książka adresów (:count)',
         'orders' => 'Zamówienia',
-        'orders_soon' => 'Historia zamówień pojawi się tu po pierwszych zakupach.',
+        'all_orders' => 'Wszystkie zamówienia (:count)',
     ],
     'profile' => [
         'lead' => 'Imię i nazwisko oraz telefon kontaktowy do zamówień.',

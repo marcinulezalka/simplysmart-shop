@@ -1,5 +1,5 @@
-{{-- Pola wariantu (dodanie i zmiana): SKU, EAN, cena brutto, cena przed obniżką, waga, widoczność i po jednej wartości
-każdej cechy rozróżniającej warianty. Po błędzie walidacji wartości wracają tylko do formularza, który go wysłał ($form —
+{{-- Pola wariantu (dodanie i zmiana): SKU, EAN, cena brutto, cena przed obniżką, waga, bufor bezpieczeństwa stanu,
+widoczność, sprzedaż bez stanu i po jednej wartości każdej cechy rozróżniającej warianty. Po błędzie walidacji wartości wracają tylko do formularza, który go wysłał ($form —
 `variant-new` albo token wariantu). $variant: ?Models\Variant, $axes: Collection<Models\Feature> z `values`, $form. --}}
 @php($own = old('_form') === $form)
 @php($id = 'variant-' . $form)
@@ -19,6 +19,11 @@ każdej cechy rozróżniającej warianty. Po błędzie walidacji wartości wraca
     <div @class(['pg-text-field', 'pg-text-field--invalid' => $own && $errors->has('weight')])>
         <input class="pg-text-field__input" id="{{ $id }}-weight" name="weight" type="number" min="0" max="{{ \Simplysmart\Shop\Http\Requests\Admin\AdminFormRequest::WEIGHT_MAX }}" value="{{ $own ? old('weight') : $variant?->weight }}" placeholder=" ">
         <label class="pg-text-field__label" for="{{ $id }}-weight">{{ $label('weight') }}</label>
+    </div>
+    <div @class(['pg-text-field', 'pg-text-field--invalid' => $own && $errors->has('safety_stock')])>
+        <input class="pg-text-field__input" id="{{ $id }}-safety" name="safety_stock" type="number" min="0" max="{{ \Simplysmart\Shop\Models\Variant::SAFETY_STOCK_MAX }}" value="{{ $own ? old('safety_stock') : $variant?->safety_stock }}" placeholder=" " aria-describedby="{{ $id }}-safety-hint">
+        <label class="pg-text-field__label" for="{{ $id }}-safety">{{ $label('safety_stock') }}</label>
+        <p class="pg-text-field__supporting" id="{{ $id }}-safety-hint">{{ text('shop::admin.products.safety_stock_hint') }}</p>
     </div>
 </div>
 <div class="pg-panel__fields pg-panel__fields--row">

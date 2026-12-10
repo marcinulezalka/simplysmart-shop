@@ -6,6 +6,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Koszyk, zamówienia i kody rabatowe (etap 6):
+  - Koszyk `/koszyk` rezerwuje towar od dodania. Rezerwacja trwa 30 minut i odnawia się przy każdej wizycie i zmianie.
+    Ilości, których już nie ma, koszyk poprawia; produkty wycofane z witryny usuwa.
+  - Zamówienie `/zamowienie` jako gość (e-mail) albo z konta (e-mail konta i adresy domyślne), z danymi do faktury
+    i zgodą na regulamin. Stan schodzi z magazynu przy złożeniu. Zamówienie dostaje numer `RRRR/NNNNNN`, a klient
+    e-mail z potwierdzeniem.
+  - Zamówienia w panelu klienta (`/sklep/konto/zamowienia`) i na pulpicie.
+  - Kody rabatowe: procent albo kwota z progiem wartości produktów i okresem ważności, oraz darmowa dostawa (działa
+    od etapu 8). Bez limitu użyć.
+  - Bufor bezpieczeństwa stanu: tylu sztuk witryna nie sprzeda. Domyślny ustawia `SHOP_SAFETY_STOCK`, a wariant może
+    mieć własny; widać go na ekranie „Stany”.
+  - Panel `/admiro`, grupa „Sprzedaż”: „Zamówienia” (stan, karta, anulowanie oddające towar do magazynów) i „Kody
+    rabatowe”.
+  - `shop:carts:prune` codziennie usuwa porzucone koszyki.
 - Konta klientów (etap 5):
   - Rejestracja `/sklep/rejestracja`: imię i nazwisko, e-mail i akceptacja regulaminu z polityką prywatności, potem kod
     z e-maila i ustawienie PIN-u. Zajęty adres dostaje ten sam następny krok, bez zmiany konta.
@@ -71,6 +85,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Changed
 
+- Witryna na `/` działa w sesji strefy `shop` zamiast grupy `web`, więc rozpoznaje zalogowanego klienta.
 - Strefa `shop`: każde logowanie wymaga kodu z e-maila i PIN-u (zaufane urządzenia wyłączone), a pulpit konta jest pod
   `/sklep/konto`.
 - Pasek boczny panelu grupuje sekcje przez `ZoneNavigation::grouped()` polygonu zamiast własnej pętli.

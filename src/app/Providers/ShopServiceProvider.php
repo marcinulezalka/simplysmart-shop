@@ -21,6 +21,7 @@ use Simplysmart\Polygon\Install\InstallFiles;
 use Simplysmart\Polygon\Zones\ZoneServiceProvider;
 use Simplysmart\Shop\Console\Commands\CreateShopAccount;
 use Simplysmart\Shop\Console\Commands\CreateShopAdminAccount;
+use Simplysmart\Shop\Console\Commands\PruneCarts;
 use Simplysmart\Shop\Console\Commands\PruneStockReservations;
 use Simplysmart\Shop\Support\ShopAssets;
 use Simplysmart\Shop\View\Composers\StorefrontFooterComposer;
@@ -62,9 +63,10 @@ final class ShopServiceProvider extends ZoneServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateShopAccount::class, CreateShopAdminAccount::class, PruneStockReservations::class]);
+            $this->commands([CreateShopAccount::class, CreateShopAdminAccount::class, PruneStockReservations::class, PruneCarts::class]);
             $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
                 $schedule->command(PruneStockReservations::class)->everyFiveMinutes();
+                $schedule->command(PruneCarts::class)->daily();
             });
         }
     }

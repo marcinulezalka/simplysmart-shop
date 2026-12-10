@@ -71,7 +71,7 @@ final readonly class StockMovements
     {
         $level = $this->lockedLevel($warehouse, $variant);
         $change = match ($type) {
-            StockMovementType::Receipt, StockMovementType::TransferIn => $quantity,
+            StockMovementType::Receipt, StockMovementType::TransferIn, StockMovementType::Cancellation => $quantity,
             StockMovementType::Issue, StockMovementType::TransferOut, StockMovementType::Sale => -$quantity,
             StockMovementType::Adjustment => $quantity - $level->quantity,
         };

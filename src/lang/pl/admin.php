@@ -13,12 +13,21 @@ declare(strict_types=1);
 
 return [
     'groups' => [
+        'sales' => 'Sprzedaż',
         'overview' => 'Przegląd',
         'catalog' => 'Katalog',
         'inventory' => 'Magazyn',
         'website' => 'Witryna',
     ],
     'sections' => [
+        'orders' => [
+            'label' => 'Zamówienia',
+            'description' => 'Zamówienia klientów: stan, pozycje, adresy, anulowanie.',
+        ],
+        'discount_codes' => [
+            'label' => 'Kody rabatowe',
+            'description' => 'Kody procentowe, kwotowe i darmowej dostawy z progiem i okresem ważności.',
+        ],
         'dashboard' => [
             'label' => 'Pulpit',
             'description' => 'Start panelu sklepu.',
@@ -108,6 +117,7 @@ return [
         'value_in_use' => 'Ta wartość jest przypisana do produktów — najpierw ją zdejmij.',
     ],
     'products' => [
+        'safety_stock_hint' => 'Sztuki, których witryna nie sprzeda (puste — domyślny bufor sklepu).',
         'lead' => 'Kartoteki produktów bieżącego sklepu. Każdy produkt ma co najmniej jeden wariant z SKU i ceną brutto; cechy rozróżniające (np. rozmiar) tworzą kolejne warianty.',
         'create' => 'Nowy produkt',
         'create_hint' => 'Podaj nazwę, SKU i cenę pierwszego wariantu — resztę uzupełnisz w kartotece.',
@@ -176,12 +186,13 @@ return [
         'not_empty' => 'W magazynie jest towar — najpierw go przesuń albo wydaj.',
     ],
     'stock' => [
-        'lead' => 'Stan każdego wariantu w magazynach. Dostępne = stan magazynów sprzedażowych minus rezerwacje koszyków, które jeszcze nie wygasły.',
+        'lead' => 'Stan każdego wariantu w magazynach. Dostępne = stan magazynów sprzedażowych minus rezerwacje koszyków, które jeszcze nie wygasły, minus bufor bezpieczeństwa (wariantu albo domyślny).',
         'search' => 'Szukaj (SKU, EAN, produkt)',
         'count' => 'Warianty: :count',
         'empty' => 'Brak wariantów.',
         'variant' => 'Wariant',
         'reserved' => 'Zarezerwowane',
+        'safety' => 'Bufor bezpieczeństwa',
         'available' => 'Dostępne',
         'backorder' => 'na zamówienie',
         'open' => 'Ruchy',
@@ -277,5 +288,37 @@ return [
         'link_created' => 'Dodano odnośnik „:name”.',
         'link_updated' => 'Zapisano odnośnik „:name”.',
         'link_deleted' => 'Usunięto odnośnik „:name”.',
+    ],
+    'orders' => [
+        'lead' => 'Zamówienia złożone na witrynie. Stan zszedł z magazynu przy złożeniu; anulowanie oddaje towar do tych samych magazynów.',
+        'search' => 'Szukaj (numer, e-mail, kupujący)',
+        'all_statuses' => 'Wszystkie stany',
+        'count' => 'Zamówienia: :count',
+        'empty' => 'Brak zamówień.',
+        'items' => 'Pozycje',
+        'open' => 'Otwórz',
+        'back' => 'Wszystkie zamówienia',
+        'guest' => 'gość',
+        'mark' => 'Oznacz: :status',
+        'cancel' => 'Anuluj zamówienie',
+        'tax_exempt' => 'zw.',
+        'status_changed' => 'Zamówienie :number: :status.',
+        'status_invalid' => 'Z bieżącego stanu nie można przejść do wybranego.',
+        'cancelled' => 'Anulowano zamówienie :number — towar wrócił do magazynów.',
+        'cancel_invalid' => 'Tego zamówienia nie można już anulować.',
+    ],
+    'discounts' => [
+        'lead' => 'Kody wpisywane w koszyku: procent albo kwota od wartości produktów, albo darmowa dostawa. Bez limitu użyć.',
+        'create' => 'Nowy kod rabatowy',
+        'count' => 'Kody: :count',
+        'code_hint' => 'Wielkie litery, cyfry i myślniki, np. LATO-10.',
+        'value_hint' => 'Procent (1–100) albo kwota w złotych; przy darmowej dostawie pomiń.',
+        'from' => 'od :amount',
+        'inactive' => 'wyłączony',
+        'ends_before_start' => 'Koniec ważności nie może być przed początkiem.',
+        'amount_positive' => 'Kwota rabatu musi być większa od zera.',
+        'created' => 'Dodano kod :code.',
+        'updated' => 'Zapisano kod :code.',
+        'deleted' => 'Usunięto kod :code.',
     ],
 ];

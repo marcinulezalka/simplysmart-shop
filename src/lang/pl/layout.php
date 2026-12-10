@@ -14,6 +14,8 @@ declare(strict_types=1);
 return [
     'name' => 'Sklep',
     'header' => [
+        'cart' => 'Koszyk',
+        'cart_count' => 'Sztuk w koszyku:',
         'nav' => 'Konto klienta',
         'account' => 'Twoje konto',
         'sign_in' => 'Zaloguj się',

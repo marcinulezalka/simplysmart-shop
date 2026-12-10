@@ -1,6 +1,7 @@
-{{-- Karta stanu wariantu (Http\Controllers\Admin\StockController::show): stan w magazynach, rezerwacje i dostępność,
+{{-- Karta stanu wariantu (Http\Controllers\Admin\StockController::show): stan w magazynach, rezerwacje, bufor
+bezpieczeństwa i dostępność,
 z `inventory.manage` ruch (przyjęcie, wydanie, korekta) i przesunięcie, oraz dziennik ostatnich ruchów. $variant
-(z `product`), $warehouses, $levels (magazyn → sztuki), $reserved, $available, $movements, $types, $canManage. --}}
+(z `product`), $warehouses, $levels (magazyn → sztuki), $reserved, $safety, $available, $movements, $types, $canManage. --}}
 @extends('shop::admin.layouts.panel')
 
 @section('title', $variant->sku)
@@ -24,6 +25,10 @@ z `inventory.manage` ruch (przyjęcie, wydanie, korekta) i przesunięcie, oraz d
                 <tr>
                     <th scope="row">{{ text('shop::admin.stock.reserved') }}</th>
                     <td class="pg-table__number">{{ local_number($reserved) }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">{{ text('shop::admin.stock.safety') }}</th>
+                    <td class="pg-table__number">{{ local_number($safety) }}</td>
                 </tr>
                 <tr>
                     <th scope="row"><strong>{{ text('shop::admin.stock.available') }}</strong></th>

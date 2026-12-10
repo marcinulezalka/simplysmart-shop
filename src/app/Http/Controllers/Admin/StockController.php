@@ -71,6 +71,7 @@ final readonly class StockController
             'warehouses' => $this->warehouses->all($organization),
             'levels' => $this->stock->levels($ids),
             'reserved' => $this->availability->reserved($ids),
+            'safety' => $this->availability->safetyStock($ids),
             'available' => $this->availability->forVariants($ids),
         ]);
     }
@@ -84,6 +85,7 @@ final readonly class StockController
             'warehouses' => $this->warehouses->all($this->context->organization()),
             'levels' => $this->stock->levels([$record->id])[$record->id] ?? [],
             'reserved' => $this->availability->reserved([$record->id])[$record->id],
+            'safety' => $this->availability->safetyStock([$record->id])[$record->id],
             'available' => $this->availability->available($record),
             'movements' => $this->stock->movements($record),
             'types' => StockMovementType::manual(),

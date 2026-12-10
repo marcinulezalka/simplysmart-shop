@@ -191,6 +191,7 @@ abstract class AdminFormRequest extends FormRequest
             Variant::COMPARE_AT_PRICE => ['nullable', 'string', 'regex:' . Money::PATTERN],
             Variant::WEIGHT => ['nullable', 'integer', 'min:0', 'max:' . self::WEIGHT_MAX],
             Variant::ALLOW_BACKORDER => ['boolean'],
+            Variant::SAFETY_STOCK => ['nullable', 'integer', 'min:0', 'max:' . Variant::SAFETY_STOCK_MAX],
             self::VALUES => ['nullable', 'array'],
             self::VALUES . '.*' => ['string', 'max:64'],
         ];
@@ -239,6 +240,7 @@ abstract class AdminFormRequest extends FormRequest
             $active,
             $axisValueIds,
             $this->boolean(Variant::ALLOW_BACKORDER),
+            $this->filled(Variant::SAFETY_STOCK) ? $this->integer(Variant::SAFETY_STOCK) : null,
         );
     }
 

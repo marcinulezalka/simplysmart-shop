@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of simplysmart/shop.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+return [
+    'title' => 'Checkout',
+    'contact' => 'Contact',
+    'as_customer' => 'You are ordering from the account :email — we will send the confirmation there.',
+    'guest' => 'You are ordering as a guest. Have an account?',
+    'email' => 'E-mail address',
+    'phone' => 'Phone',
+    'shipping' => 'Shipping address',
+    'billing' => 'Billing details',
+    'billing_same' => 'Same as the shipping address',
+    'billing_hint' => 'Untick to enter different billing details (e.g. a company with a tax ID).',
+    'notes' => 'Order notes',
+    'place' => 'Place order and pay :total',
+    'payment_later' => 'Choosing shipping and payment is coming soon — we will contact you about the payment.',
+    'placed' => 'Order :number placed.',
+    'thanks_title' => 'Thank you for your order',
+    'thanks_lead' => 'Order number: :number. We sent the confirmation to :email.',
+    'create_account' => 'Create an account',
+];

@@ -16,8 +16,8 @@ namespace Simplysmart\Shop\Inventory;
 use Illuminate\Config\Repository;
 
 /**
- * Config magazynu `shop.inventory` z typami: czas życia rezerwacji w minutach i kod oraz nazwa magazynu domyślnego
- * tworzonego przy pierwszym użyciu.
+ * Config magazynu `shop.inventory` z typami: czas życia rezerwacji w minutach i domyślny bufor bezpieczeństwa
+ * stanu w sztukach.
  */
 final readonly class InventorySettings
 {
@@ -28,5 +28,13 @@ final readonly class InventorySettings
     public function reservationMinutes(): int
     {
         return max(1, $this->config->integer('shop.inventory.reservation_minutes', self::DEFAULT_RESERVATION_MINUTES));
+    }
+
+    /**
+     * Domyślny bufor bezpieczeństwa w sztukach dla wariantów bez własnego (`shop_variants.safety_stock`).
+     */
+    public function safetyStock(): int
+    {
+        return max(0, $this->config->integer('shop.inventory.safety_stock', 0));
     }
 }

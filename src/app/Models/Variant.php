@@ -34,6 +34,7 @@ use Simplysmart\Shop\Models\Relations\HasVariantPrices;
  * @property int|null $compare_at_price
  * @property int|null $weight
  * @property bool $allow_backorder
+ * @property int|null $safety_stock
  * @property-read Product|null $product
  * @property-read Collection<int, FeatureValue> $featureValues
  */
@@ -64,6 +65,11 @@ final class Variant extends DataModel
     /** Sprzedaż bez dostępnego stanu (towar na zamówienie) — rezerwacja i witryna nie sprawdzają stanu. */
     public const string ALLOW_BACKORDER = 'allow_backorder';
 
+    /** Bufor bezpieczeństwa w sztukach: tyle stanu nie trafia do dostępności witryny; null — wartość z `shop.inventory.safety_stock`. */
+    public const string SAFETY_STOCK = 'safety_stock';
+
+    public const int SAFETY_STOCK_MAX = 100_000;
+
     protected $table = self::TABLE;
 
     /**
@@ -85,6 +91,7 @@ final class Variant extends DataModel
             self::COMPARE_AT_PRICE => 'integer',
             self::WEIGHT => 'integer',
             self::ALLOW_BACKORDER => 'boolean',
+            self::SAFETY_STOCK => 'integer',
         ];
     }
 }

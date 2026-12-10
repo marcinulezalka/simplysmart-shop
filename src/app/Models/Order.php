@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of simplysmart/shop.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+namespace Simplysmart\Shop\Models;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Models\DataModel;
+use Simplysmart\Polygon\Models\Organization;
+use Simplysmart\Polygon\Models\Relations\BelongsToOrganization;
+use Simplysmart\Shop\Enums\OrderStatus;
+use Simplysmart\Shop\Orders\OrderAddress;
+
+/**
+ * Zamówienie (`shop_orders`): numer `RRRR/NNNNNN` kolejny w organizacji i roku, `status` (Enums\OrderStatus), `name` —
+ * kupujący, kontakt (e-mail, telefon), konto klienta (gość — null), kwoty brutto w groszach (produkty, rabat, dostawa —
+ * od etapu 8, razem), kod rabatowy jako tekst z chwili złożenia (kod może później zniknąć), darmowa dostawa z kodu,
+ * adres dostawy i do faktury jako kopia (Orders\OrderAddress), uwagi, język witryny, czas złożenia i anulowania.
+ * Tworzy je tylko Orders\PlaceOrder.
+ *
+ * @property int $organization_id
+ * @property int|null $shop_account_id
+ * @property string $number
+ * @property OrderStatus $status
+ * @property string $email
+ * @property string|null $phone
+ * @property int $subtotal
+ * @property int $discount_total
+ * @property int $shipping_total
+ * @property int $total
+ * @property int|null $discount_code_id
+ * @property string|null $discount_code
+ * @property bool $free_shipping
+ * @property array<string, string|null> $shipping_address
+ * @property array<string, string|null> $billing_address
+ * @property string|null $notes
+ * @property string $locale
+ * @property CarbonImmutable $placed_at
+ * @property CarbonImmutable|null $cancelled_at
+ * @property-read Collection<int, OrderItem> $items
+ * @property-read ShopAccount|null $account
+ */
+final class Order extends DataModel
+{
+    use BelongsToOrganization;
+
+    public const string TABLE = 'shop_orders';
+
+    public const string FOREIGN_KEY = 'order_id';
+
+    public const string NUMBER = 'number';
+
+    public const int NUMBER_MAX_LENGTH = 20;
+
+    public const string EMAIL = 'email';
+
+    public const string PHONE = 'phone';
+
+    /** Wartość produktów brutto w groszach. */
+    public const string SUBTOTAL = 'subtotal';
+
+    public const string DISCOUNT_TOTAL = 'discount_total';
+
+    public const string SHIPPING_TOTAL = 'shipping_total';
+
+    /** Do zapłaty brutto w groszach: produkty − rabat + dostawa. */
+    public const string TOTAL = 'total';
+
+    /** Wpisany kod rabatowy (tekst z chwili złożenia). */
+    public const string DISCOUNT_CODE = 'discount_code';
+
+    public const string FREE_SHIPPING = 'free_shipping';
+
+    public const string SHIPPING_ADDRESS = 'shipping_address';
+
+    public const string BILLING_ADDRESS = 'billing_address';
+
+    public const string NOTES = 'notes';
+
+    public const int NOTES_MAX_LENGTH = 1000;
+
+    public const string LOCALE = 'locale';
+
+    public const string PLACED_AT = 'placed_at';
+
+    public const string CANCELLED_AT = 'cancelled_at';
+
+    protected $table = self::TABLE;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [ColumnNames::STATUS => 'placed', ColumnNames::IS_ACTIVE => true, self::DISCOUNT_TOTAL => 0, self::SHIPPING_TOTAL => 0, self::FREE_SHIPPING => false];
+
+    /**
+     * @return HasMany<OrderItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class, self::FOREIGN_KEY);
+    }
+
+    /**
+     * @return BelongsTo<ShopAccount, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(ShopAccount::class, ShopAccount::FOREIGN_KEY);
+    }
+
+    public function shippingAddress(): OrderAddress
+    {
+        return OrderAddress::fromArray($this->shipping_address);
+    }
+
+    public function billingAddress(): OrderAddress
+    {
+        return OrderAddress::fromArray($this->billing_address);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            Organization::FOREIGN_KEY => 'integer',
+            ShopAccount::FOREIGN_KEY => 'integer',
+            self::NUMBER => 'string',
+            ColumnNames::STATUS => OrderStatus::class,
+            self::EMAIL => 'string',
+            self::PHONE => 'string',
+            self::SUBTOTAL => 'integer',
+            self::DISCOUNT_TOTAL => 'integer',
+            self::SHIPPING_TOTAL => 'integer',
+            self::TOTAL => 'integer',
+            DiscountCode::FOREIGN_KEY => 'integer',
+            self::DISCOUNT_CODE => 'string',
+            self::FREE_SHIPPING => 'boolean',
+            self::SHIPPING_ADDRESS => 'array',
+            self::BILLING_ADDRESS => 'array',
+            self::NOTES => 'string',
+            self::LOCALE => 'string',
+            self::PLACED_AT => 'immutable_datetime',
+            self::CANCELLED_AT => 'immutable_datetime',
+        ];
+    }
+}

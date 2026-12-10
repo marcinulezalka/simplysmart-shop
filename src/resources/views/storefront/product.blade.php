@@ -1,7 +1,8 @@
 {{-- Strona produktu (Http\Controllers\Storefront\CatalogController::product; demo2: pages/product, układ klasyczny):
 okruszki, galeria (zdjęcia całego produktu i wybranego wariantu, srcset WebP), nazwa, kod, cena z ceną przed obniżką
 i najniższą ceną z 30 dni (Omnibus), wybór wariantu odnośnikami (Storefront\VariantOptions — bez JavaScriptu), krótki
-opis, opis (Markdown jako bezpieczny HTML — View\RichText polygonu) i cechy. Koszyk dochodzi w etapie 6. $product,
+opis, dodanie do koszyka (ilość; wariant niedostępny — przycisk wyłączony), opis (Markdown jako bezpieczny HTML —
+View\RichText polygonu) i cechy. $product,
 $translation, $variant, $axes, $availability (available, backorder, unavailable), $lowestPrice, $badge, $gallery, $features, $description, $trail, $canonical, $locale. --}}
 @extends('shop::layouts.storefront')
 
@@ -94,7 +95,17 @@ $translation, $variant, $axes, $availability (available, backorder, unavailable)
                 </fieldset>
             @endforeach
 
-            <p class="mt-7"><x-shop::button variant="primary" size="lg" :block="true" disabled>{{ text('shop::storefront.product.cart_soon') }}</x-shop::button></p>
+            <form class="mt-7 flex flex-col gap-3" method="POST" action="{{ route(\Simplysmart\Shop\Http\Controllers\Storefront\CartController::ADD) }}">
+                @csrf
+                <input type="hidden" name="variant" value="{{ $variant->token }}">
+                <x-shop::messages :fields="['quantity']" />
+                <div class="flex items-end gap-3">
+                    <div class="w-24">
+                        <x-shop::field id="product-quantity" name="quantity" type="number" :label="text('shop::cart.quantity')" value="{{ old('quantity', 1) }}" min="1" max="{{ \Simplysmart\Shop\Models\CartItem::MAX_QUANTITY }}" inputmode="numeric" required />
+                    </div>
+                    <x-shop::button class="flex-1" variant="primary" size="lg" :icon="\Simplysmart\Shop\Enums\Icon::Cart" :disabled="$availability === 'unavailable'">{{ text('shop::storefront.product.add_to_cart') }}</x-shop::button>
+                </div>
+            </form>
 
             @if ($features !== [])
                 <section class="mt-8" aria-labelledby="product-features">

@@ -15,7 +15,8 @@ namespace Simplysmart\Shop\Catalog;
 
 /**
  * Wariant produktu z formularza panelu: SKU, EAN, cena brutto i cena przed obniżką w groszach, waga w gramach,
- * widoczność, wartości cech rozróżniających warianty i sprzedaż bez stanu (towar na zamówienie) (identyfikatory już sprawdzone w organizacji).
+ * widoczność, wartości cech rozróżniających warianty (identyfikatory już sprawdzone w organizacji), sprzedaż bez stanu
+ * (towar na zamówienie) i bufor bezpieczeństwa stanu w sztukach (null — domyślny z `shop.inventory.safety_stock`).
  */
 final readonly class VariantData
 {
@@ -31,5 +32,6 @@ final readonly class VariantData
         public bool $active,
         public array $axisValueIds = [],
         public bool $allowBackorder = false,
+        public ?int $safetyStock = null,
     ) {}
 }

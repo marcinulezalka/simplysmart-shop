@@ -1,6 +1,6 @@
 {{-- Pulpit konta klienta (Http\Controllers\Account\DashboardController): dane konta i adresy domyślne do dostawy i do
-faktury z odnośnikami; zamówienia dojdą w etapie 6. $account (Models\ShopAccount), $shipping, $billing
-(?Models\CustomerAddress), $addressCount. --}}
+faktury z odnośnikami; ostatnie zamówienia z odnośnikiem do wszystkich. $account (Models\ShopAccount), $shipping, $billing
+(?Models\CustomerAddress), $addressCount, $orders (LengthAwarePaginator<Models\Order>). --}}
 @extends('shop::layouts.account')
 
 @section('title', text('shop::account.dashboard.title', ['name' => $account->name]))
@@ -31,8 +31,11 @@ faktury z odnośnikami; zamówienia dojdą w etapie 6. $account (Models\ShopAcco
             </section>
         @endforeach
     </div>
-    <section class="rounded-2xl bg-surface-2 p-6" aria-labelledby="dashboard-orders">
-        <h2 class="m-0 text-lg font-extrabold" id="dashboard-orders">{{ text('shop::account.dashboard.orders') }}</h2>
-        <p class="m-0 mt-1.5 text-sm text-ink-500">{{ text('shop::account.dashboard.orders_soon') }}</p>
+    <section class="flex flex-col gap-3" aria-labelledby="dashboard-orders">
+        <h2 class="m-0 flex items-center gap-2 text-lg font-extrabold" id="dashboard-orders"><x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::Orders" />{{ text('shop::account.dashboard.orders') }}</h2>
+        @include('shop::account.order-list', ['orders' => array_slice($orders->items(), 0, 3)])
+        @if ($orders->total() > 0)
+            <a class="text-sm font-bold text-brand-600" href="{{ route(\Simplysmart\Shop\Http\Controllers\Account\OrderController::INDEX) }}">{{ text('shop::account.dashboard.all_orders', ['count' => local_number($orders->total())]) }}</a>
+        @endif
     </section>
 @endsection

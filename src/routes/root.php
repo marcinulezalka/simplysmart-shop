@@ -12,18 +12,37 @@ declare(strict_types=1);
  */
 
 use Illuminate\Support\Facades\Route;
+use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Zones\ZoneMiddlewareRegistrar;
+use Simplysmart\Shop\Http\Controllers\Storefront\CartController;
 use Simplysmart\Shop\Http\Controllers\Storefront\CatalogController;
+use Simplysmart\Shop\Http\Controllers\Storefront\CheckoutController;
 use Simplysmart\Shop\Http\Controllers\Storefront\PageController;
+use Simplysmart\Shop\Providers\ShopServiceProvider;
 
 /*
  * Witryna sklepu na `/` (ładowana po trasach aplikacji przy `shop.storefront.enabled`, więc zastępuje `/` projektu),
- * w grupie `web` (sesja — nagłówek rozpoznaje zalogowanego klienta): strony z sekcji (etap 4 — strona główna i strony
- * pod `/strona/{slug}`) i katalog (etap 2c): kategoria, produkt i wyszukiwanie.
+ * w grupie middleware strefy `shop` (etap 6): sesja, token CSRF i zalogowany klient są te same co na ekranach konta, więc
+ * koszyk i zamówienie widzą klienta. Strony z sekcji (etap 4 — strona główna i strony pod `/strona/{slug}`), katalog
+ * (etap 2c): kategoria, produkt i wyszukiwanie, oraz koszyk i zamówienie (etap 6, zmiany z limitem żądań).
  */
-Route::middleware('web')->group(static function (): void {
+Route::middleware(ZoneMiddlewareRegistrar::group(app(ZoneRegistry::class)->get(ShopServiceProvider::ZONE)))->group(static function (): void {
     Route::get('/', [PageController::class, 'home'])->name(PageController::HOME);
     Route::get('strona/{slug}', [PageController::class, 'show'])->name(PageController::PAGE);
     Route::get('kategoria/{slug}', [CatalogController::class, 'category'])->name(CatalogController::CATEGORY);
     Route::get('produkt/{slug}', [CatalogController::class, 'product'])->name(CatalogController::PRODUCT);
     Route::get('szukaj', [CatalogController::class, 'search'])->name(CatalogController::SEARCH);
+
+    Route::get('koszyk', [CartController::class, 'show'])->name(CartController::SHOW);
+    Route::get('zamowienie', [CheckoutController::class, 'show'])->name(CheckoutController::SHOW);
+    Route::get('zamowienie/{order}/dziekujemy', [CheckoutController::class, 'thanks'])->name(CheckoutController::THANKS);
+
+    Route::middleware('throttle:60,1')->group(static function (): void {
+        Route::post('koszyk', [CartController::class, 'add'])->name(CartController::ADD);
+        Route::post('koszyk/kod', [CartController::class, 'applyCode'])->name(CartController::CODE);
+        Route::delete('koszyk/kod', [CartController::class, 'removeCode'])->name(CartController::CODE_REMOVE);
+        Route::put('koszyk/{variant}', [CartController::class, 'update'])->name(CartController::UPDATE);
+        Route::delete('koszyk/{variant}', [CartController::class, 'remove'])->name(CartController::REMOVE);
+    });
+    Route::post('zamowienie', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name(CheckoutController::STORE);
 });

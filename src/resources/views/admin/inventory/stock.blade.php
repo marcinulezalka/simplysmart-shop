@@ -1,6 +1,6 @@
 {{-- Sekcja „Stany” (Http\Controllers\Admin\StockController::index): warianty organizacji ze stanem w każdym magazynie,
-rezerwacjami i dostępnością, z wyszukiwaniem i odnośnikiem do karty wariantu (ruchy). $variants: LengthAwarePaginator
-<Models\Variant> z `product`, $search, $warehouses, $levels (wariant → magazyn → sztuki), $reserved, $available. --}}
+rezerwacjami, buforem bezpieczeństwa i dostępnością, z wyszukiwaniem i odnośnikiem do karty wariantu (ruchy). $variants: LengthAwarePaginator
+<Models\Variant> z `product`, $search, $warehouses, $levels (wariant → magazyn → sztuki), $reserved, $safety, $available. --}}
 @extends('shop::admin.layouts.panel')
 
 @section('title', text('shop::admin.sections.stock.label'))
@@ -29,6 +29,7 @@ rezerwacjami i dostępnością, z wyszukiwaniem i odnośnikiem do karty wariantu
                             <th scope="col" class="pg-table__number">{{ $warehouse->code }}</th>
                         @endforeach
                         <th scope="col" class="pg-table__number">{{ text('shop::admin.stock.reserved') }}</th>
+                        <th scope="col" class="pg-table__number">{{ text('shop::admin.stock.safety') }}</th>
                         <th scope="col" class="pg-table__number">{{ text('shop::admin.stock.available') }}</th>
                         <th scope="col"><span class="pg-visually-hidden">{{ text('shop::admin.stock.open') }}</span></th>
                     </tr>
@@ -41,6 +42,7 @@ rezerwacjami i dostępnością, z wyszukiwaniem i odnośnikiem do karty wariantu
                                 <td class="pg-table__number">{{ local_number($levels[$variant->id][$warehouse->id] ?? 0) }}</td>
                             @endforeach
                             <td class="pg-table__number">{{ local_number($reserved[$variant->id] ?? 0) }}</td>
+                            <td class="pg-table__number">{{ local_number($safety[$variant->id] ?? 0) }}</td>
                             <td class="pg-table__number"><strong>{{ local_number($available[$variant->id] ?? 0) }}</strong>@if ($variant->allow_backorder) <span class="pg-badge">{{ text('shop::admin.stock.backorder') }}</span>@endif</td>
                             <td class="pg-panel__actions-cell">
                                 <a class="pg-button pg-button--text" href="{{ route('shop_admin.inventory.stock.show', ['variant' => $variant->token]) }}">{{ text('shop::admin.stock.open') }}<span class="pg-visually-hidden">: {{ $variant->sku }}</span><x-polygon::icon name="chevron-right" /></a>

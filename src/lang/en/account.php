@@ -14,6 +14,7 @@ declare(strict_types=1);
 return [
     'save' => 'Save',
     'nav' => [
+        'orders' => 'Orders',
         'label' => 'Account menu',
         'dashboard' => 'Dashboard',
         'profile' => 'Profile',
@@ -42,7 +43,7 @@ return [
         'no_address' => 'No address set.',
         'manage_addresses' => 'Address book (:count)',
         'orders' => 'Orders',
-        'orders_soon' => 'Your order history will appear here after your first purchase.',
+        'all_orders' => 'All orders (:count)',
     ],
     'profile' => [
         'lead' => 'Your full name and a contact phone for orders.',

@@ -54,6 +54,9 @@ enum Icon: string
     case Delete = 'trash';
     case Add = 'plus';
     case Device = 'device-desktop';
+    case Cart = 'shopping-cart';
+    case Orders = 'receipt';
+    case Minus = 'minus';
 
     /** Prefiks zestawu Iconify. */
     public const string SET = 'tabler';
