@@ -17,7 +17,7 @@ php artisan migrate          # tabele stref shop i shop_admin
 php artisan polygon:install  # role i uprawnienia panelu z src/database/install/shop.json
 npm run build                # temat Tailwind strefy shop (src/public/build/, commitowany)
 php artisan polygon:assets   # public/vendor/shop
-php artisan storage:link     # raz na serwer: zdjęcia produktów na dysku public (SHOP_IMAGES_DISK)
+php artisan storage:link     # lokalnie raz: zdjęcia produktów na dysku public (na serwerze robi to deploy)
 php artisan shop_admin:account:create jan@example.com "Jan Kowalski" --role=owner
 ```
 

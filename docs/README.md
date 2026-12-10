@@ -44,7 +44,7 @@ pierwszym użytkownikiem. Dzięki temu magazyn nie zależy od koszyka.
 - **Zdjęcia:** `intervention/image` 4 na sterowniku GD (bez Imagicka). Plik jest walidowany przed dekodowaniem (typ,
   rozmiar, wymiary 200–5000 px — ochrona przed bombami dekompresji), obracany według EXIF i kodowany na nowo do WebP
   (400, 800, 1600 px, bez powiększania), co usuwa EXIF; oryginał nie jest zapisywany, zdjęć z adresów URL nie ma (SSRF).
-  Dysk `public` wymaga `php artisan storage:link` na serwerze.
+  Link `public/storage` dysku `public` tworzy deploy polygonu (`storage:link`).
 - **Bez Alpine:** interakcje demo2 (mega menu, szuflada koszyka) wejdą z etapami 2 i 6 jako mały JS paczki.
 - **Witryna na `/`** tylko przy `SHOP_STOREFRONT=true` — wszystkie środowiska projektu dostają tę samą paczkę.
 

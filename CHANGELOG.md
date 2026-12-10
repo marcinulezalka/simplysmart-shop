@@ -12,7 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 - Ceny z dyrektywą Omnibus: zmiana ceny wariantu zapisuje okres ceny, a przy obniżce dostępna jest najniższa cena
   z 30 dni przed nią.
 - Zdjęcia produktów przez `intervention/image` (GD): walidacja typu, rozmiaru i wymiarów przed dekodowaniem, zapis jako
-  WebP w trzech szerokościach bez EXIF, na dysku `SHOP_IMAGES_DISK` (wymaga `php artisan storage:link`).
+  WebP w trzech szerokościach bez EXIF, na dysku `SHOP_IMAGES_DISK` (link `public/storage` tworzy deploy polygonu).
 - Design system strefy `shop` z demo2 (etap 1): fonty Open Sans i Roboto Mono hostowane w paczce (latin i latin-ext),
   ikony Tabler jako SVG z serwera (`Enums\Icon`, `Support\ShopIcons`, wycinek `resources/icons/tabler.json`),
   komponenty `<x-shop::…>` (`icon`, `brand`, `button`, `badge`, `field`, `messages`, `product-card`, `header`, `footer`),
