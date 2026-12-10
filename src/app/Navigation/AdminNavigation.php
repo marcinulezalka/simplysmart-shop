@@ -19,6 +19,8 @@ use Simplysmart\Polygon\Contracts\CurrentZone;
 use Simplysmart\Polygon\Navigation\NavigationItem;
 use Simplysmart\Polygon\Navigation\VisibleNavigationItem;
 use Simplysmart\Polygon\Navigation\ZoneNavigation;
+use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
+use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
 
 /**
  * Szuflada nawigacji panelu `/admiro` (strefa `shop_admin`, layout `shop::admin.layouts.panel`): sekcje panelu sklepu
@@ -30,6 +32,12 @@ final readonly class AdminNavigation
 {
     /** Trasa pulpitu panelu (cel po zalogowaniu). */
     public const string DASHBOARD = 'dashboard';
+
+    /** Sekcje katalogu: krótka nazwa trasy → klucz tekstów `shop::admin.sections.*` i ikona panelu polygonu. */
+    private const array CATALOG = [
+        CategoryController::INDEX => ['categories', 'list-bulleted'],
+        FeatureController::INDEX => ['features', 'grid'],
+    ];
 
     public function __construct(
         private CurrentZone $zone,
@@ -44,7 +52,7 @@ final readonly class AdminNavigation
      */
     public function items(): array
     {
-        return [
+        $items = [
             new NavigationItem(
                 self::DASHBOARD,
                 text('shop::admin.sections.dashboard.label'),
@@ -53,6 +61,18 @@ final readonly class AdminNavigation
                 text('shop::admin.sections.dashboard.description'),
             ),
         ];
+
+        foreach (self::CATALOG as $route => [$key, $icon]) {
+            $items[] = new NavigationItem(
+                $route,
+                text("shop::admin.sections.{$key}.label"),
+                $icon,
+                text('shop::admin.groups.catalog'),
+                text("shop::admin.sections.{$key}.description"),
+            );
+        }
+
+        return $items;
     }
 
     /**

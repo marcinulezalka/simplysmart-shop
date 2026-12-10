@@ -2,7 +2,8 @@
 arkusze i skrypt panelu polygonu (Panel\PanelAssets: panel.scss, motyw M3, panel.js) i jego klasy `.pg-*` (polygon
 docs/panel.md → „Layout”). Górny pasek: przycisk szuflady, nazwa panelu, tryb koloru i rozmiar tekstu (zapis na koncie
 przez `shop_admin.account.appearance`), bezpieczeństwo konta, awatar z profilem (gdy strefa ma ekran profilu)
-i wylogowanie. Szuflada: sekcje panelu sklepu z Navigation\AdminNavigation (bez sekcji panelu polygonu). Sekcje widoku:
+i wylogowanie. Szuflada: sekcje panelu sklepu z Navigation\AdminNavigation (bez sekcji panelu polygonu). Pod tytułem
+organizacja, której katalog pokazuje panel, z przełączeniem (partials.organization). Sekcje widoku:
 `title` (h1 i <title>), `content`; komunikat wyniku (Http\StatusMessage) i pierwszy błąd walidacji nad treścią. --}}
 @inject('themePreference', \Simplysmart\Polygon\View\ColorThemePreference::class)
 @inject('fontSizePreference', \Simplysmart\Polygon\View\FontSizePreference::class)
@@ -68,6 +69,7 @@ i wylogowanie. Szuflada: sekcje panelu sklepu z Navigation\AdminNavigation (bez 
         </nav>
         <main class="pg-panel__main" id="pg-panel-content" tabindex="-1">
             <h1 class="pg-panel__title pg-headline-medium">@yield('title')</h1>
+            @include('shop::admin.partials.organization')
             @if (session(\Simplysmart\Polygon\Http\StatusMessage::KEY))
                 <div class="pg-panel__message pg-alert pg-alert--success" role="status"><x-polygon::icon name="check" /><p>{{ session(\Simplysmart\Polygon\Http\StatusMessage::KEY) }}</p></div>
             @endif

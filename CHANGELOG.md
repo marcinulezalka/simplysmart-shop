@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Panel katalogu w `/admiro` (etap 2b-1): kategorie (drzewo, treść, slug i SEO w językach sklepu) i cechy z wartościami
+  (kod z nazwy, kolor próbnika, filtr, oś wariantów) w bieżącej organizacji konta z przełącznikiem organizacji; podgląd
+  dla `catalog.view`, zmiany dla `catalog.manage`; ochrona przed cyklem kategorii, usunięciem gałęzi i wartości w użyciu.
 - Schemat katalogu (etap 2a) per organizacja: drzewo kategorii, cechy z wartościami (filtry, osie wariantów), produkty
   z treścią i SEO w językach sklepu (`SHOP_LOCALES`), warianty z SKU, EAN, ceną brutto, ceną przed obniżką i wagą,
   zdjęcia; wszystkie tabele z historią.

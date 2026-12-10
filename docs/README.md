@@ -9,7 +9,7 @@ repozytorium jest dla nich źródłem prawdy.
 | --- | --- | --- |
 | 0 | szkielet, strefy `shop` (Tailwind) i `shop_admin` (`/admiro`, M3 panelu polygonu), deploy `shop` | kod gotowy, czeka wdrożenie |
 | 1 | design system z demo2: fonty, ikony, layout, nagłówek, stopka, karta produktu, ekrany logowania | gotowy |
-| 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b ekrany `/admiro`, 2c witryna |
+| 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b-1 gotowy (kategorie, cechy w `/admiro`); 2b-2 produkty, warianty, zdjęcia; 2c witryna |
 | 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | — |
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | — |
 | 5 | konta i panel klienta | — |
@@ -88,3 +88,20 @@ Tabele łączące: `shop_category_product` (kategorie produktu), `shop_feature_v
 Logika: `Catalog\VariantPricing` — jedyny zapis ceny (zamyka i otwiera okres), `Queries\LowestRecentPrice` — najniższa
 cena z 30 dni przed obniżką, `Catalog\ProductImages` — reguły walidacji, zapis, adresy (`url()`, `srcset()`) i usuwanie
 zdjęć, `Catalog\CatalogSettings` — config `shop.catalog` z typami.
+
+## Panel katalogu (etap 2b)
+
+Sekcja „Katalog” panelu `/admiro` działa w bieżącej organizacji konta (`Support\AdminContext`, przełącznik
+organizacji pod tytułem ekranu); rekord innej organizacji daje 404. Podgląd wymaga `catalog.view` lub `catalog.manage`,
+zmiany — `catalog.manage` (limit 60 żądań na minutę).
+
+| Ekran | Trasa | Logika |
+| --- | --- | --- |
+| Kategorie | `shop_admin.catalog.categories.*` | `Catalog\CategoryManagement`, drzewo `Queries\CategoryTree` |
+| Cechy i wartości | `shop_admin.catalog.features.*`, `shop_admin.catalog.features.values.*` | `Catalog\FeatureManagement`, `Queries\FeatureList` |
+
+Treść w językach sklepu: nazwa robocza jest tylko w panelu, a nazwa, slug i SEO w każdym języku (`Catalog\Slugs` —
+slug unikalny w organizacji i języku, z sufiksem `-2`, `-3`…; pusta nazwa języka usuwa jego tłumaczenie). Kategorii nie
+da się przenieść pod własną podkategorię ani usunąć, gdy ma podkategorie; usunięcie odpina ją od produktów. Kod cechy
+i wartości powstaje z nazwy, jeśli go nie podano; wartości użytej w produkcie lub wariancie (i cechy z taką wartością)
+nie da się usunąć. Kwoty w formularzach: `Support\Money` (złote z przecinkiem ↔ grosze).

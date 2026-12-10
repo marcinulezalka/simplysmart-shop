@@ -16,6 +16,7 @@ namespace Simplysmart\Shop\Models;
 use Simplysmart\Polygon\Models\DataModel;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Models\Relations\BelongsToOrganization;
+use Simplysmart\Shop\Models\Relations\HasCategoryProducts;
 use Simplysmart\Shop\Models\Relations\HasCategoryTranslations;
 use Simplysmart\Shop\Models\Relations\HasChildCategories;
 
@@ -29,6 +30,7 @@ use Simplysmart\Shop\Models\Relations\HasChildCategories;
 final class Category extends DataModel
 {
     use BelongsToOrganization;
+    use HasCategoryProducts;
     use HasCategoryTranslations;
     use HasChildCategories;
 
