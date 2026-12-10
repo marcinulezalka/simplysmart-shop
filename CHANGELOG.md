@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 
 - Feedy produktowe (etap 10d): Google Merchant i katalog Meta w każdym języku sklepu oraz Ceneo — oferta na wariant
