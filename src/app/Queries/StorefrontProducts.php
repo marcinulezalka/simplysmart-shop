@@ -44,6 +44,29 @@ final readonly class StorefrontProducts
      */
     public function page(Organization $organization, ProductFilter $filter, int $perPage): LengthAwarePaginator
     {
+        return $this->listing($organization, $filter)->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * Pierwsze produkty zawężenia bez stronicowania (sekcje stron witryny).
+     *
+     * @return Collection<int, Product>
+     */
+    public function first(Organization $organization, ProductFilter $filter, int $limit): Collection
+    {
+        $query = $this->listing($organization, $filter);
+        $query->limit($limit);
+
+        return $query->get();
+    }
+
+    /**
+     * Zapytanie listy: zawężenie, filtry cech, relacje karty i sortowanie.
+     *
+     * @return Builder<Product>
+     */
+    private function listing(Organization $organization, ProductFilter $filter): Builder
+    {
         $query = $this->scoped($organization, $filter);
 
         foreach ($filter->valueIds as $valueIds) {
@@ -61,7 +84,7 @@ final readonly class StorefrontProducts
         ]);
         $this->sort($query, $filter->sort);
 
-        return $query->paginate($perPage)->withQueryString();
+        return $query;
     }
 
     /**

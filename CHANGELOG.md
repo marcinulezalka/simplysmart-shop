@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Witryna z sekcji (etap 4):
+  - Strony witryny w organizacji: strona główna na `/` (bez niej — strona zastępcza) i pozostałe pod `/strona/{slug}`,
+    z tytułem, wstępem, slugiem i SEO w językach sklepu.
+  - Sekcje strony: baner główny, kafle kategorii, siatka produktów z kategorii albo całego katalogu, promocja, pasek
+    wyróżników z ikonami i tekst w Markdown. Teksty w językach sklepu z językiem domyślnym w zapasie; ukryte i puste
+    sekcje znikają.
+  - Stopka z kolumnami odnośników do stron witryny albo adresów (`/ścieżka`, `https://…`).
+  - Panel `/admiro`, grupa „Witryna” (`website.manage`): „Strony” z edytorem sekcji (dodanie, zmiana, przesuwanie,
+    usuwanie) i „Stopka”.
 - Magazyn w panelu `/admiro` (etap 3b):
   - „Stany”: stan wariantów w magazynach, rezerwacje i dostępność, dziennik ruchów. Ruchy i przesunięcia zapisują
     role z `inventory.manage`.

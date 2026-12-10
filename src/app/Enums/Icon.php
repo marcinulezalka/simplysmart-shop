@@ -37,7 +37,34 @@ enum Icon: string
     case ChevronRight = 'chevron-right';
     case Info = 'info-circle';
     case Filters = 'adjustments-horizontal';
+    case Returns = 'arrow-back-up';
+    case Secure = 'shield-check';
+    case Support = 'headset';
+    case Payment = 'credit-card';
+    case Gift = 'gift';
+    case Discount = 'discount';
+    case Star = 'star';
+    case Leaf = 'leaf';
+    case Category = 'category';
 
     /** Prefiks zestawu Iconify. */
     public const string SET = 'tabler';
+
+    /**
+     * Ikony do wyboru przy wyróżnikach paska sekcji (Enums\SectionType::TrustBar).
+     *
+     * @return list<self>
+     */
+    public static function sectionItems(): array
+    {
+        return [self::Delivery, self::Returns, self::Secure, self::Support, self::Payment, self::Gift, self::Discount, self::Star, self::Leaf];
+    }
+
+    /**
+     * Etykieta ikony w panelu (`shop::enums.icon.*`).
+     */
+    public function label(): string
+    {
+        return text('shop::enums.icon.' . $this->value);
+    }
 }

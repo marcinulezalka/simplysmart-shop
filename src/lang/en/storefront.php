@@ -60,4 +60,7 @@ return [
         'backorder' => 'On backorder',
         'unavailable' => 'Out of stock',
     ],
+    'sections' => [
+        'trust' => 'Why us',
+    ],
 ];

@@ -60,4 +60,7 @@ return [
         'backorder' => 'Na zamówienie',
         'unavailable' => 'Niedostępny',
     ],
+    'sections' => [
+        'trust' => 'Dlaczego my',
+    ],
 ];

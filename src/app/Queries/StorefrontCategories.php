@@ -44,6 +44,24 @@ final readonly class StorefrontCategories
         return $this->items($this->visible($organization, $locale, $defaultLocale), 0, $locale, $defaultLocale, 1);
     }
 
+    /**
+     * Widoczne podkategorie kategorii $parentId (null — kategorie główne), jeden poziom (kafle sekcji stron).
+     *
+     * @return list<MenuItem>
+     */
+    public function children(Organization $organization, ?int $parentId, string $locale, string $defaultLocale): array
+    {
+        return $this->items($this->visible($organization, $locale, $defaultLocale), $parentId ?? 0, $locale, $defaultLocale, self::MENU_DEPTH);
+    }
+
+    /**
+     * Widoczna kategoria po id (null — ukryta, bez treści albo z innej organizacji).
+     */
+    public function visibleById(Organization $organization, int $id, string $locale, string $defaultLocale): ?Category
+    {
+        return $this->visible($organization, $locale, $defaultLocale)->firstWhere(ColumnNames::ID, $id);
+    }
+
     public function find(Organization $organization, string $slug, string $locale, string $defaultLocale): ?Category
     {
         return $this->visible($organization, $locale, $defaultLocale)->first(

@@ -21,6 +21,8 @@ use Simplysmart\Polygon\Navigation\VisibleNavigationItem;
 use Simplysmart\Polygon\Navigation\ZoneNavigation;
 use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
+use Simplysmart\Shop\Http\Controllers\Admin\FooterController;
+use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
 use Simplysmart\Shop\Http\Controllers\Admin\StockController;
 use Simplysmart\Shop\Http\Controllers\Admin\WarehouseController;
@@ -48,6 +50,11 @@ final readonly class AdminNavigation
         WarehouseController::INDEX => ['warehouses', 'building'],
     ];
 
+    private const array WEBSITE = [
+        PageController::INDEX => ['pages', 'document'],
+        FooterController::INDEX => ['footer', 'menu'],
+    ];
+
     public function __construct(
         private CurrentZone $zone,
         private CurrentAccount $account,
@@ -71,7 +78,7 @@ final readonly class AdminNavigation
             ),
         ];
 
-        foreach (['catalog' => self::CATALOG, 'inventory' => self::INVENTORY] as $group => $sections) {
+        foreach (['catalog' => self::CATALOG, 'inventory' => self::INVENTORY, 'website' => self::WEBSITE] as $group => $sections) {
             foreach ($sections as $route => [$key, $icon]) {
                 $items[] = new NavigationItem(
                     $route,

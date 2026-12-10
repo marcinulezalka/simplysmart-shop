@@ -11,7 +11,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 1 | design system z demo2: fonty, ikony, layout, nagłówek, stopka, karta produktu, ekrany logowania | gotowy |
 | 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b gotowy (kategorie, cechy, produkty z wariantami, cenami i zdjęciami w `/admiro`); 2c gotowy (witryna: kategorie, produkt, wyszukiwarka, mega menu) |
 | 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | gotowy (3a: schemat, ruchy, dostępność, rezerwacje; 3b: ekrany „Stany” i „Magazyny” w `/admiro`, dostępność na witrynie) |
-| 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | — |
+| 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | gotowy |
 | 5 | konta i panel klienta | — |
 | 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | — |
 | 7 | płatności Tpay | — |
@@ -65,7 +65,7 @@ Komponenty Blade `<x-shop::…>` w `src/resources/views/components`:
 | `messages` | komunikat statusu i błędy spoza pól | — |
 | `product-card` | zdjęcie 4:5 (albo zastępcze), odznaka, nazwa, opis, cena i cena przekreślona | `product-card` |
 | `header` | przyklejony nagłówek: znak, link konta | `header` (bez wyszukiwarki, mega menu i koszyka) |
-| `footer` | znak z opisem, kolumna konta, prawa autorskie | `footer` (kolumny sklepu i pomocy w etapie 4) |
+| `footer` | znak z opisem, kolumny odnośników z panelu (etap 4), kolumna konta, prawa autorskie | `footer` |
 
 Layouty: `shop::layouts.base` (dokument, assety), `shop::layouts.storefront` (nagłówek, treść, stopka),
 `shop::layouts.page` (prosta strona z akcjami), `shop::layouts.sign-in` (karta logowania). Ekrany logowania strefy `shop`:
@@ -173,3 +173,43 @@ Na witrynie:
   który można kupić.
 - Strona produktu startuje od najtańszego wariantu, który można kupić, i pokazuje „Dostępny”, „Na zamówienie” albo
   „Niedostępny”. Niedostępne wartości cech są przekreślone.
+
+## Witryna z sekcji (etap 4)
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_pages` | `Models\Page` | strona witryny: nazwa robocza, publikacja (`is_active`), strona główna (`is_default`, jedna w organizacji) |
+| `shop_page_translations` | `Models\PageTranslation` | tytuł, slug (unikalny w organizacji i języku), wstęp, SEO w języku |
+| `shop_page_sections` | `Models\PageSection` | sekcja: rodzaj, wygląd, kategoria, liczba pozycji, sortowanie, adres przycisku, teksty w `content`, wyróżniki w `items` |
+| `shop_footer_columns` | `Models\FooterColumn` | kolumna stopki z nagłówkiem w `json_i18n` |
+| `shop_footer_links` | `Models\FooterLink` | odnośnik kolumny: etykieta w `json_i18n`, strona witryny albo adres |
+
+Rodzaje sekcji (`Enums\SectionType`, widok `shop::storefront.sections.<rodzaj>`):
+
+| Rodzaj | Pokazuje | Znika, gdy |
+| --- | --- | --- |
+| `hero`, `promo` | nagłówek, tekst, przycisk na tle według `Enums\SectionStyle` | brak nagłówka |
+| `category-tiles` | podkategorie wybranej kategorii albo kategorie główne | kategoria ukryta albo brak kafli |
+| `product-grid` | karty produktów kategorii (z podkategoriami) albo katalogu, sortowanie domyślnie „nowości” | kategoria ukryta albo brak produktów |
+| `trust-bar` | wyróżniki: ikona (`Icon::sectionItems()`), tytuł, podpis | brak wyróżnika z tytułem |
+| `rich-text` | nagłówek i tekst z Markdown (`View\RichText` polygonu) | brak nagłówka i tekstu |
+
+Logika:
+- `Website\PageManagement` — zapis strony z treścią (`Catalog\TranslationSync`, jak kategorie) i jedną stroną główną.
+  Strony głównej nie da się usunąć; usunięcie strony zabiera jej odnośniki stopki.
+- `Website\SectionManagement` — sekcja trafia na koniec strony, przesunięcie zamienia ją z sąsiadem.
+- `Website\FooterManagement` — kolumny i odnośniki (odnośnik ze stroną nie zapisuje adresu).
+- Witryna: `Http\Controllers\Storefront\PageController` (`shop.storefront.home`, `shop.storefront.page`),
+  `Queries\StorefrontPages` (tylko opublikowane strony z treścią), `Storefront\SectionBlocks` (sekcje do widoku),
+  `Queries\StorefrontFooter` z `View\Composers\StorefrontFooterComposer`.
+- Teksty sekcji, kolumn i odnośników są w języku witryny, a bez niego w domyślnym. Adres przycisku i odnośnika to ścieżka
+  w sklepie (bez `//`) albo `http(s)://…` (`AdminFormRequest::LINK_PATTERN`) — bez `javascript:`. Przycisk kafli
+  i produktów bez adresu prowadzi do kategorii.
+
+Panel `/admiro`, grupa „Witryna” — tylko `website.manage` (role `content`, `manager`, `owner`):
+- **Strony** (`shop_admin.website.pages.*`): lista i dodanie strony, ekran strony z ustawieniami, treścią w językach
+  i sekcjami (`shop_admin.website.pages.sections.*`: dodanie, zmiana, „W górę” / „W dół”, usunięcie). Formularz sekcji
+  jest wspólny dla rodzajów; podpowiedź pod rodzajem mówi, których pól używa. Baner i promocja wymagają nagłówka
+  w języku domyślnym.
+- **Stopka** (`shop_admin.website.footer.*`): kolumny z odnośnikami do stron witryny albo adresów. Kolumna konta
+  klienta i prawa autorskie są stałe.

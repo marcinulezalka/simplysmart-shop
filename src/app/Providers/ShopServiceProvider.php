@@ -23,6 +23,7 @@ use Simplysmart\Shop\Console\Commands\CreateShopAccount;
 use Simplysmart\Shop\Console\Commands\CreateShopAdminAccount;
 use Simplysmart\Shop\Console\Commands\PruneStockReservations;
 use Simplysmart\Shop\Support\ShopAssets;
+use Simplysmart\Shop\View\Composers\StorefrontFooterComposer;
 use Simplysmart\Shop\View\Composers\StorefrontHeaderComposer;
 
 /**
@@ -38,7 +39,7 @@ final class ShopServiceProvider extends ZoneServiceProvider
 
     public const string ROOT = __DIR__ . '/../..';
 
-    /** Trasy witryny na `/` (strona główna i katalog), ładowane przy `shop.storefront.enabled`. */
+    /** Trasy witryny na `/` (strony z sekcji i katalog), ładowane przy `shop.storefront.enabled`. */
     public const string STOREFRONT_ROUTES = self::ROOT . '/routes/root.php';
 
     public function register(): void
@@ -48,7 +49,10 @@ final class ShopServiceProvider extends ZoneServiceProvider
         $this->loadViewsFrom(self::ROOT . '/resources/views', self::ZONE);
         $this->loadTranslationsFrom(self::ROOT . '/lang', self::ZONE);
         $this->callAfterResolving(InstallFiles::class, static fn(InstallFiles $files) => $files->add(self::ROOT . '/database/install/shop.json'));
-        $this->callAfterResolving(ViewFactory::class, static fn(ViewFactory $views) => $views->composer('shop::components.header', StorefrontHeaderComposer::class));
+        $this->callAfterResolving(ViewFactory::class, static function (ViewFactory $views): void {
+            $views->composer('shop::components.header', StorefrontHeaderComposer::class);
+            $views->composer('shop::components.footer', StorefrontFooterComposer::class);
+        });
         $this->callAfterResolving(PackageAssets::class, static fn(PackageAssets $assets) => $assets->add(self::ZONE, ShopAssets::PUBLIC_PATH));
 
         $this->app->booted(function (): void {

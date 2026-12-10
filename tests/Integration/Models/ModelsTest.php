@@ -22,6 +22,11 @@ use Simplysmart\Shop\Models\Category;
 use Simplysmart\Shop\Models\CategoryTranslation;
 use Simplysmart\Shop\Models\Feature;
 use Simplysmart\Shop\Models\FeatureValue;
+use Simplysmart\Shop\Models\FooterColumn;
+use Simplysmart\Shop\Models\FooterLink;
+use Simplysmart\Shop\Models\Page;
+use Simplysmart\Shop\Models\PageSection;
+use Simplysmart\Shop\Models\PageTranslation;
 use Simplysmart\Shop\Models\Product;
 use Simplysmart\Shop\Models\ProductImage;
 use Simplysmart\Shop\Models\ProductTranslation;
@@ -60,6 +65,11 @@ class ModelsTest extends TestCase
             'stock level' => [StockLevel::class],
             'stock movement' => [StockMovement::class],
             'stock reservation' => [StockReservation::class],
+            'page' => [Page::class],
+            'page translation' => [PageTranslation::class],
+            'page section' => [PageSection::class],
+            'footer column' => [FooterColumn::class],
+            'footer link' => [FooterLink::class],
         ];
     }
 

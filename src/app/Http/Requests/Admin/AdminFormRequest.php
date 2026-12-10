@@ -53,6 +53,9 @@ abstract class AdminFormRequest extends FormRequest
     /** Najcięższy wariant w gramach. */
     public const int WEIGHT_MAX = 1_000_000;
 
+    /** Adres odnośnika witryny: ścieżka w sklepie (`/kategoria/buty`, bez `//`) albo pełny adres http(s). */
+    public const string LINK_PATTERN = '#^(/(?!/)\S*|https?://\S+)$#';
+
     /** Najdłuższy opis (Markdown) w znakach. */
     public const int DESCRIPTION_MAX_LENGTH = 20000;
 

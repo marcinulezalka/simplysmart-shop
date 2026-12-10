@@ -16,6 +16,9 @@ use Simplysmart\Polygon\Zones\ZonePermission;
 use Simplysmart\Shop\Enums\ShopAdminPermission;
 use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
+use Simplysmart\Shop\Http\Controllers\Admin\FooterController;
+use Simplysmart\Shop\Http\Controllers\Admin\PageController;
+use Simplysmart\Shop\Http\Controllers\Admin\PageSectionController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductImageController;
 use Simplysmart\Shop\Http\Controllers\Admin\StockController;
@@ -76,4 +79,30 @@ Route::middleware([ZonePermission::middleware(ShopAdminPermission::InventoryMana
     Route::post('inventory/warehouses', [WarehouseController::class, 'store'])->name('inventory.warehouses.store');
     Route::put('inventory/warehouses/{warehouse}', [WarehouseController::class, 'update'])->name('inventory.warehouses.update');
     Route::delete('inventory/warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->name('inventory.warehouses.destroy');
+});
+
+/*
+ * Witryna (etap 4): strony z sekcjami i stopka — tylko z `website.manage`, zmiany z limitem żądań.
+ */
+Route::middleware(ZonePermission::middleware(ShopAdminPermission::WebsiteManage))->group(static function (): void {
+    Route::get('website/pages', [PageController::class, 'index'])->name(PageController::INDEX);
+    Route::get('website/pages/{page}', [PageController::class, 'edit'])->name(PageController::EDIT);
+    Route::get('website/footer', [FooterController::class, 'index'])->name(FooterController::INDEX);
+});
+
+Route::middleware([ZonePermission::middleware(ShopAdminPermission::WebsiteManage), 'throttle:60,1'])->group(static function (): void {
+    Route::post('website/pages', [PageController::class, 'store'])->name('website.pages.store');
+    Route::put('website/pages/{page}', [PageController::class, 'update'])->name('website.pages.update');
+    Route::delete('website/pages/{page}', [PageController::class, 'destroy'])->name('website.pages.destroy');
+    Route::post('website/pages/{page}/sections', [PageSectionController::class, 'store'])->name('website.pages.sections.store');
+    Route::put('website/sections/{section}', [PageSectionController::class, 'update'])->name('website.pages.sections.update');
+    Route::post('website/sections/{section}/move', [PageSectionController::class, 'move'])->name('website.pages.sections.move');
+    Route::delete('website/sections/{section}', [PageSectionController::class, 'destroy'])->name('website.pages.sections.destroy');
+
+    Route::post('website/footer/columns', [FooterController::class, 'storeColumn'])->name('website.footer.columns.store');
+    Route::put('website/footer/columns/{column}', [FooterController::class, 'updateColumn'])->name('website.footer.columns.update');
+    Route::delete('website/footer/columns/{column}', [FooterController::class, 'destroyColumn'])->name('website.footer.columns.destroy');
+    Route::post('website/footer/columns/{column}/links', [FooterController::class, 'storeLink'])->name('website.footer.links.store');
+    Route::put('website/footer/links/{link}', [FooterController::class, 'updateLink'])->name('website.footer.links.update');
+    Route::delete('website/footer/links/{link}', [FooterController::class, 'destroyLink'])->name('website.footer.links.destroy');
 });
