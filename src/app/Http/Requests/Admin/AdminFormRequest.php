@@ -14,11 +14,19 @@ declare(strict_types=1);
 namespace Simplysmart\Shop\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Http\RequestInput;
+use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Shop\Catalog\CatalogSettings;
 use Simplysmart\Shop\Catalog\LocaleContent;
+use Simplysmart\Shop\Catalog\VariantData;
 use Simplysmart\Shop\Models\CatalogColumns;
 use Simplysmart\Shop\Models\ProductTranslation;
+use Simplysmart\Shop\Models\Variant;
+use Simplysmart\Shop\Support\AdminContext;
+use Simplysmart\Shop\Support\Money;
 
 /**
  * Formularz panelu `/admiro`: treść w językach sklepu w polach `content[<język>][<pole>]` (nazwa w języku domyślnym
@@ -36,7 +44,16 @@ abstract class AdminFormRequest extends FormRequest
     /** Kod cechy i wartości: małe litery, cyfry i myślniki. */
     public const string CODE_PATTERN = '/^[a-z0-9][a-z0-9-]*$/';
 
-    /** Najdłuższy opis (HTML) w znakach. */
+    /** Wartości cech rozróżniających wariant (tokeny). */
+    public const string VALUES = 'values';
+
+    /** SKU: litery, cyfry, kropki, myślniki, podkreślenia i ukośniki, od litery albo cyfry. */
+    public const string SKU_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/';
+
+    /** Najcięższy wariant w gramach. */
+    public const int WEIGHT_MAX = 1_000_000;
+
+    /** Najdłuższy opis (Markdown) w znakach. */
     public const int DESCRIPTION_MAX_LENGTH = 20000;
 
     /**
@@ -152,6 +169,89 @@ abstract class AdminFormRequest extends FormRequest
         }
 
         return $attributes;
+    }
+
+    /**
+     * Reguły pól wariantu: SKU unikalne w organizacji (bez wariantu $ignoreToken), EAN, kwoty w złotych, waga
+     * w gramach, widoczność i wartości cech rozróżniających.
+     *
+     * @return array<string, mixed>
+     */
+    protected function variantRules(?string $ignoreToken = null): array
+    {
+        $unique = Rule::unique(Variant::TABLE, Variant::SKU)->where(Organization::FOREIGN_KEY, $this->organization()->id);
+
+        return [
+            Variant::SKU => ['required', 'string', 'max:' . Variant::SKU_MAX_LENGTH, 'regex:' . self::SKU_PATTERN, $ignoreToken === null ? $unique : $unique->ignore($ignoreToken, ColumnNames::TOKEN)],
+            Variant::EAN => ['nullable', 'string', 'regex:/^\d{8,14}$/'],
+            CatalogColumns::PRICE => ['required', 'string', 'regex:' . Money::PATTERN],
+            Variant::COMPARE_AT_PRICE => ['nullable', 'string', 'regex:' . Money::PATTERN],
+            Variant::WEIGHT => ['nullable', 'integer', 'min:0', 'max:' . self::WEIGHT_MAX],
+            self::VALUES => ['nullable', 'array'],
+            self::VALUES . '.*' => ['string', 'max:64'],
+        ];
+    }
+
+    /**
+     * Cena przed obniżką musi być wyższa od ceny (inaczej witryna pokazałaby fałszywą promocję).
+     */
+    protected function checkCompareAtPrice(Validator $validator): void
+    {
+        $price = Money::parse(RequestInput::text($this, CatalogColumns::PRICE));
+        $compareAt = Money::parse(RequestInput::text($this, Variant::COMPARE_AT_PRICE));
+
+        if ($price !== null && $compareAt !== null && $compareAt <= $price) {
+            $validator->errors()->add(Variant::COMPARE_AT_PRICE, text('shop::admin.products.compare_at_too_low'));
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function variantAttributes(): array
+    {
+        $attributes = [];
+
+        foreach ([Variant::SKU, Variant::EAN, CatalogColumns::PRICE, Variant::COMPARE_AT_PRICE, Variant::WEIGHT] as $field) {
+            $attributes[$field] = text_data('shop::' . Variant::class, $field);
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * Wariant z pól formularza (zwalidowanych variantRules()).
+     *
+     * @param list<int> $axisValueIds
+     */
+    protected function variantData(bool $active, array $axisValueIds = []): VariantData
+    {
+        return new VariantData(
+            RequestInput::required($this, Variant::SKU),
+            RequestInput::text($this, Variant::EAN),
+            Money::parse(RequestInput::text($this, CatalogColumns::PRICE)) ?? 0,
+            Money::parse(RequestInput::text($this, Variant::COMPARE_AT_PRICE)),
+            $this->filled(Variant::WEIGHT) ? $this->integer(Variant::WEIGHT) : null,
+            $active,
+            $axisValueIds,
+        );
+    }
+
+    /**
+     * Tokeny z pola tablicowego (puste i nie-tekstowe pomija).
+     *
+     * @return list<string>
+     */
+    public function tokens(string $field): array
+    {
+        $values = $this->input($field);
+
+        return is_array($values) ? array_values(array_filter($values, static fn(mixed $value): bool => is_string($value) && $value !== '')) : [];
+    }
+
+    protected function organization(): Organization
+    {
+        return $this->container->make(AdminContext::class)->organization();
     }
 
     public function authorize(): bool

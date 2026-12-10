@@ -71,6 +71,24 @@ final readonly class CategoryTree
     }
 
     /**
+     * Identyfikatory kategorii organizacji o podanych tokenach (obce i nieznane pomija).
+     *
+     * @param list<string> $tokens
+     * @return list<int>
+     */
+    public function ids(Organization $organization, array $tokens): array
+    {
+        if ($tokens === []) {
+            return [];
+        }
+
+        $query = Category::query();
+        $query->where(Organization::FOREIGN_KEY, $organization->id)->whereIn(ColumnNames::TOKEN, $tokens);
+
+        return array_values($query->get()->map(static fn(Category $category): int => $category->id)->all());
+    }
+
+    /**
      * @return Collection<int, Category>
      */
     private function all(Organization $organization): Collection

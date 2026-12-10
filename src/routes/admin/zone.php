@@ -16,6 +16,9 @@ use Simplysmart\Polygon\Zones\ZonePermission;
 use Simplysmart\Shop\Enums\ShopAdminPermission;
 use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
+use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
+use Simplysmart\Shop\Http\Controllers\Admin\ProductImageController;
+use Simplysmart\Shop\Http\Controllers\Admin\VariantController;
 
 /*
  * Panel sklepu po zalogowaniu (strefa `shop_admin`): `dashboard` to cel po logowaniu. Sekcje dostają uprawnienie trasy
@@ -30,6 +33,8 @@ Route::view('dashboard', 'shop::admin.dashboard')->name('dashboard');
 Route::middleware(ZonePermission::middleware(ShopAdminPermission::CatalogView, ShopAdminPermission::CatalogManage))->group(static function (): void {
     Route::get('catalog/categories', [CategoryController::class, 'index'])->name(CategoryController::INDEX);
     Route::get('catalog/features', [FeatureController::class, 'index'])->name(FeatureController::INDEX);
+    Route::get('catalog/products', [ProductController::class, 'index'])->name(ProductController::INDEX);
+    Route::get('catalog/products/{product}', [ProductController::class, 'edit'])->name(ProductController::EDIT);
 });
 
 Route::middleware([ZonePermission::middleware(ShopAdminPermission::CatalogManage), 'throttle:60,1'])->group(static function (): void {
@@ -43,4 +48,13 @@ Route::middleware([ZonePermission::middleware(ShopAdminPermission::CatalogManage
     Route::post('catalog/features/{feature}/values', [FeatureController::class, 'storeValue'])->name('catalog.features.values.store');
     Route::put('catalog/feature-values/{value}', [FeatureController::class, 'updateValue'])->name('catalog.features.values.update');
     Route::delete('catalog/feature-values/{value}', [FeatureController::class, 'destroyValue'])->name('catalog.features.values.destroy');
+
+    Route::post('catalog/products', [ProductController::class, 'store'])->name('catalog.products.store');
+    Route::put('catalog/products/{product}', [ProductController::class, 'update'])->name('catalog.products.update');
+    Route::delete('catalog/products/{product}', [ProductController::class, 'destroy'])->name('catalog.products.destroy');
+    Route::post('catalog/products/{product}/variants', [VariantController::class, 'store'])->name('catalog.products.variants.store');
+    Route::put('catalog/variants/{variant}', [VariantController::class, 'update'])->name('catalog.products.variants.update');
+    Route::delete('catalog/variants/{variant}', [VariantController::class, 'destroy'])->name('catalog.products.variants.destroy');
+    Route::post('catalog/products/{product}/images', [ProductImageController::class, 'store'])->name('catalog.products.images.store');
+    Route::delete('catalog/images/{image}', [ProductImageController::class, 'destroy'])->name('catalog.products.images.destroy');
 });

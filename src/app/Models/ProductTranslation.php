@@ -19,8 +19,8 @@ use Simplysmart\Shop\Models\Relations\BelongsToProduct;
 
 /**
  * Treść produktu w jednym języku (`shop_product_translations`): `name` — nazwa na witrynie, slug unikalny w organizacji
- * i języku (stąd zdublowane `organization_id`), krótki opis (lista, karta), opis (strona produktu, HTML z edytora
- * polygonu) i SEO.
+ * i języku (stąd zdublowane `organization_id`), krótki opis (lista, karta), opis (strona produktu, Markdown z edytora
+ * polygonu `<x-polygon::rich-text>`, na witrynie przez View\RichText) i SEO.
  *
  * @property int $product_id
  * @property int $organization_id

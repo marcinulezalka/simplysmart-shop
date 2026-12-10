@@ -54,4 +54,29 @@ final readonly class FeatureList
 
         return $query->first();
     }
+
+    /**
+     * Identyfikatory wartości cech organizacji o podanych tokenach: tylko cech rozróżniających warianty ($axis true)
+     * albo tylko pozostałych ($axis false); obce, nieznane i z drugiej grupy pomija, a z jednej cechy bierze pierwszą.
+     *
+     * @param list<string> $tokens
+     * @return list<int>
+     */
+    public function valueIds(Organization $organization, array $tokens, bool $axis): array
+    {
+        if ($tokens === []) {
+            return [];
+        }
+
+        $query = FeatureValue::query();
+        $query->whereIn(ColumnNames::TOKEN, $tokens);
+        $query->whereHas('feature', static fn($feature) => $feature->where(Organization::FOREIGN_KEY, $organization->id)->where(Feature::IS_VARIANT_AXIS, $axis));
+        $ids = [];
+
+        foreach ($query->get() as $value) {
+            $ids[$value->feature_id] ??= $value->id;
+        }
+
+        return array_values($ids);
+    }
 }

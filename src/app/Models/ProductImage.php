@@ -29,6 +29,7 @@ use Simplysmart\Shop\Models\Relations\BelongsToVariant;
  * @property string $path
  * @property int $width
  * @property int $height
+ * @property-read Product|null $product
  */
 final class ProductImage extends DataModel
 {

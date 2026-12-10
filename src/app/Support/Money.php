@@ -47,4 +47,12 @@ final class Money
     {
         return $cents === null ? '' : number_format($cents / self::CENTS, 2, ',', '');
     }
+
+    /**
+     * Kwota z groszy do pokazania w walucie sklepu (`local_money` polygonu).
+     */
+    public static function display(int $cents): string
+    {
+        return local_money($cents / self::CENTS);
+    }
 }

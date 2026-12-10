@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Shop\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Models\DataModel;
 use Simplysmart\Polygon\Models\Organization;
@@ -37,6 +38,12 @@ use Simplysmart\Shop\Models\Relations\InCategories;
  * @property int $tax_rate_id
  * @property int|null $category_id
  * @property ProductStatus $status
+ * @property-read Collection<int, ProductTranslation> $translations
+ * @property-read Collection<int, Category> $categories
+ * @property-read Category|null $category
+ * @property-read Collection<int, FeatureValue> $featureValues
+ * @property-read Collection<int, Variant> $variants
+ * @property-read Collection<int, ProductImage> $images
  */
 final class Product extends DataModel
 {

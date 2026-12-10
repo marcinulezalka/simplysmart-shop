@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Shop\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Simplysmart\Polygon\Models\DataModel;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Shop\Models\Relations\BelongsToProduct;
@@ -32,6 +33,8 @@ use Simplysmart\Shop\Models\Relations\HasVariantPrices;
  * @property int $price
  * @property int|null $compare_at_price
  * @property int|null $weight
+ * @property-read Product|null $product
+ * @property-read Collection<int, FeatureValue> $featureValues
  */
 final class Variant extends DataModel
 {

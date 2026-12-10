@@ -21,6 +21,7 @@ use Simplysmart\Polygon\Navigation\VisibleNavigationItem;
 use Simplysmart\Polygon\Navigation\ZoneNavigation;
 use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
+use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
 
 /**
  * Szuflada nawigacji panelu `/admiro` (strefa `shop_admin`, layout `shop::admin.layouts.panel`): sekcje panelu sklepu
@@ -35,6 +36,7 @@ final readonly class AdminNavigation
 
     /** Sekcje katalogu: krótka nazwa trasy → klucz tekstów `shop::admin.sections.*` i ikona panelu polygonu. */
     private const array CATALOG = [
+        ProductController::INDEX => ['products', 'clipboard'],
         CategoryController::INDEX => ['categories', 'list-bulleted'],
         FeatureController::INDEX => ['features', 'grid'],
     ];

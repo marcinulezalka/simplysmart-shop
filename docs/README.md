@@ -9,7 +9,7 @@ repozytorium jest dla nich źródłem prawdy.
 | --- | --- | --- |
 | 0 | szkielet, strefy `shop` (Tailwind) i `shop_admin` (`/admiro`, M3 panelu polygonu), deploy `shop` | kod gotowy, czeka wdrożenie |
 | 1 | design system z demo2: fonty, ikony, layout, nagłówek, stopka, karta produktu, ekrany logowania | gotowy |
-| 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b-1 gotowy (kategorie, cechy w `/admiro`); 2b-2 produkty, warianty, zdjęcia; 2c witryna |
+| 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b gotowy (kategorie, cechy, produkty z wariantami, cenami i zdjęciami w `/admiro`); 2c witryna |
 | 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | — |
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | — |
 | 5 | konta i panel klienta | — |
@@ -99,9 +99,19 @@ zmiany — `catalog.manage` (limit 60 żądań na minutę).
 | --- | --- | --- |
 | Kategorie | `shop_admin.catalog.categories.*` | `Catalog\CategoryManagement`, drzewo `Queries\CategoryTree` |
 | Cechy i wartości | `shop_admin.catalog.features.*`, `shop_admin.catalog.features.values.*` | `Catalog\FeatureManagement`, `Queries\FeatureList` |
+| Produkty (lista, kartoteka) | `shop_admin.catalog.products.index`, `.edit`, `.store`, `.update`, `.destroy` | `Catalog\ProductManagement`, `Queries\ProductList` |
+| Warianty | `shop_admin.catalog.products.variants.*` | `Catalog\VariantManagement` (cena przez `Catalog\VariantPricing`) |
+| Zdjęcia | `shop_admin.catalog.products.images.*` | `Catalog\ProductImages` |
 
 Treść w językach sklepu: nazwa robocza jest tylko w panelu, a nazwa, slug i SEO w każdym języku (`Catalog\Slugs` —
 slug unikalny w organizacji i języku, z sufiksem `-2`, `-3`…; pusta nazwa języka usuwa jego tłumaczenie). Kategorii nie
 da się przenieść pod własną podkategorię ani usunąć, gdy ma podkategorie; usunięcie odpina ją od produktów. Kod cechy
 i wartości powstaje z nazwy, jeśli go nie podano; wartości użytej w produkcie lub wariancie (i cechy z taką wartością)
 nie da się usunąć. Kwoty w formularzach: `Support\Money` (złote z przecinkiem ↔ grosze).
+
+Produkt powstaje od razu z pierwszym wariantem (SKU i cena); w kartotece dochodzą stawka VAT (`Catalog\TaxRateOptions` —
+obowiązujące w kraju domyślnym plus dotychczasowa), kategoria główna (zawsze też w `shop_category_product`) i dodatkowe,
+wartości cech opisujących cały produkt, stan (`Enums\ProductStatus`) i treść z opisem w Markdown. Wariant ma po jednej
+wartości każdej cechy rozróżniającej (nazwa robocza z wartości, np. „M / czarny”), cenę przed obniżką wyższą od ceny,
+a panel pokazuje przy obniżce najniższą cenę z 30 dni. Ostatniego wariantu nie da się usunąć; zdjęcia usuniętego wariantu
+wracają do całego produktu. Usunięcie produktu jest miękkie. SKU jest unikalne w organizacji także wśród usuniętych.

@@ -17,7 +17,6 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Models\Organization;
-use Simplysmart\Shop\Models\CatalogColumns;
 use Simplysmart\Shop\Models\Category;
 use Simplysmart\Shop\Models\CategoryTranslation;
 use Simplysmart\Shop\Models\Product;
@@ -82,22 +81,6 @@ final readonly class CategoryManagement
             ColumnNames::SORT_ORDER => $data->sortOrder,
         ])->save();
 
-        foreach ($data->contents as $locale => $content) {
-            $translation = $category->translations()->where(CatalogColumns::LOCALE, $locale)->first() ?? new CategoryTranslation();
-            $translation->forceFill([
-                Category::FOREIGN_KEY => $category->id,
-                Organization::FOREIGN_KEY => $category->organization_id,
-                CatalogColumns::LOCALE => $locale,
-                ColumnNames::NAME => $content->name,
-                CatalogColumns::SLUG => Slugs::unique(CategoryTranslation::class, $category->organization_id, $locale, $content->slug ?? $content->name, $translation->exists ? $translation->id : null),
-                CatalogColumns::DESCRIPTION => $content->description,
-                CatalogColumns::SEO_TITLE => $content->seoTitle,
-                CatalogColumns::SEO_DESCRIPTION => $content->seoDescription,
-            ])->save();
-        }
-
-        $stale = $category->translations();
-        $stale->whereNotIn(CatalogColumns::LOCALE, array_keys($data->contents));
-        $stale->forceDelete();
+        TranslationSync::sync(CategoryTranslation::class, Category::FOREIGN_KEY, $category->id, $category->organization_id, $data->contents);
     }
 }
