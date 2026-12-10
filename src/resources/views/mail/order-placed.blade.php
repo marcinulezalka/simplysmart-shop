@@ -1,9 +1,11 @@
 {{-- Potwierdzenie zamówienia strefy `shop` (Mail\OrderPlacedMail): numer, pozycje, kwoty, adres dostawy i dane do
-faktury; klient z kontem dostaje odnośnik do zamówienia w panelu. $order (Models\Order). --}}
+faktury, przycisk płatności online (etap 7 — podpisany adres do terminu płatności, gdy zamówienie można opłacić); klient
+z kontem dostaje odnośnik do zamówienia w panelu. $order (Models\Order). --}}
 @extends('shop::mail.layout')
 
 @php($money = \Simplysmart\Shop\Support\Money::class)
 @php($cell = 'padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px;')
+@php($payUrl = \Illuminate\Support\Facades\Route::has(\Simplysmart\Shop\Http\Controllers\Storefront\PaymentController::PAY) && app(\Simplysmart\Shop\Payments\OrderPayments::class)->payable($order) ? \Simplysmart\Shop\Http\Controllers\Storefront\PaymentController::url(app('url'), $order) : null)
 
 @section('content')
     <p style="margin:0 0 16px;">{{ text_email('shop::order_placed.greeting', ['name' => $order->name]) }}</p>
@@ -29,7 +31,12 @@ faktury; klient z kontem dostaje odnośnik do zamówienia w panelu. $order (Mode
             {{ $address->street }}<br>{{ $address->postalCode }} {{ $address->city }}, {{ $address->countryName }}
         </p>
     @endforeach
-    <p style="margin:0 0 20px;font-size:14px;">{{ text_email('shop::order_placed.payment_later') }}</p>
+    @if ($payUrl !== null)
+        <p style="margin:0 0 12px;font-size:14px;">{{ text_email('shop::order_placed.pay_until', ['date' => local_date($order->payment_due_at ?? $order->placed_at, 'L LT')]) }}</p>
+        <p style="margin:0 0 20px;"><a href="{{ $payUrl }}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#059669;color:#ffffff;font-weight:700;text-decoration:none;">{{ text_email('shop::order_placed.pay') }}</a></p>
+    @elseif ($order->payment_due_at === null)
+        <p style="margin:0 0 20px;font-size:14px;">{{ text_email('shop::order_placed.payment_later') }}</p>
+    @endif
     @if ($order->shop_account_id !== null)
         <a href="{{ route('shop.orders.show', ['order' => $order->token]) }}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#059669;color:#ffffff;font-weight:700;text-decoration:none;">{{ text_email('shop::order_placed.open') }}</a>
     @endif

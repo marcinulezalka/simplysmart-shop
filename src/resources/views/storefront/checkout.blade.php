@@ -1,8 +1,8 @@
 {{-- Zamówienie (Http\Controllers\Storefront\CheckoutController::show; demo2: pages/zamowienie): kontakt (gość — e-mail;
 zalogowany klient zamawia na e-mail konta), adres dostawy, dane do faktury (domyślnie te same), uwagi, zgoda na
-regulamin i podsumowanie koszyka. Dostawa i płatność dochodzą w etapach 7–8. $summary (Cart\CartSummary), $customer
+regulamin i podsumowanie koszyka. Płatność online — etap 7, dostawa — etap 8. $summary (Cart\CartSummary), $customer
 (?Models\ShopAccount), $shipping, $billing (?Models\CustomerAddress — domyślne z książki adresów), $countries,
-$defaultCountry, $termsUrl, $privacyUrl. --}}
+$defaultCountry, $termsUrl, $privacyUrl, $onlinePayment (po złożeniu — płatność u operatora, etap 7). --}}
 @extends('shop::layouts.storefront')
 
 @php($addressFields = ['name', 'phone', 'company_name', 'tax_id', 'street', 'postal_code', 'city', 'country'])
@@ -80,7 +80,7 @@ $defaultCountry, $termsUrl, $privacyUrl. --}}
                     <p class="m-0 text-[13px] font-semibold text-danger-600">{{ $message }}</p>
                 @enderror
                 <x-shop::button size="lg" :block="true">{{ text('shop::checkout.place', ['total' => \Simplysmart\Shop\Support\Money::display($summary->total())]) }}</x-shop::button>
-                <p class="m-0 text-[13px] text-ink-400">{{ text('shop::checkout.payment_later') }}</p>
+                <p class="m-0 text-[13px] text-ink-400">{{ text($onlinePayment ? 'shop::checkout.payment_next' : 'shop::checkout.payment_later') }}</p>
             </aside>
         </form>
     </div>

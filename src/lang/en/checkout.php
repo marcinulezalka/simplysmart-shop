@@ -25,6 +25,7 @@ return [
     'notes' => 'Order notes',
     'place' => 'Place order and pay :total',
     'payment_later' => 'Choosing shipping and payment is coming soon — we will contact you about the payment.',
+    'payment_next' => 'After placing the order you will go to the Tpay payment page (transfer, BLIK, card).',
     'placed' => 'Order :number placed.',
     'thanks_title' => 'Thank you for your order',
     'thanks_lead' => 'Order number: :number. We sent the confirmation to :email.',

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use Simplysmart\Shop\Models\ShopAccount;
 use Simplysmart\Shop\Models\ShopAdminAccount;
+use Simplysmart\Shop\Payments\PaymentEnvironment;
 
 /*
  * Strefy paczki shop na mechanizmie stref polygon (docs/strefy.md paczki polygon). Strefa klientów `shop` ma własne ekrany
@@ -22,6 +23,8 @@ use Simplysmart\Shop\Models\ShopAdminAccount;
  * bez segmentu URL (`/signin`, `/konto`), tylko na środowisku sklepu; domyślnie `sklep`, żeby inne środowiska projektu nie
  * zajmowały ścieżek w katalogu głównym.
  */
+$payments = PaymentEnvironment::load(base_path(), is_string($paymentsFile = env('SHOP_PAYMENTS_ENV', PaymentEnvironment::DEFAULT_FILE)) ? $paymentsFile : PaymentEnvironment::DEFAULT_FILE);
+
 return [
 
     'zone' => [
@@ -110,6 +113,22 @@ return [
      */
     'cart' => [
         'lifetime_days' => 30,
+    ],
+
+    /*
+     * Płatności (etap 7, Payments\PaymentSettings): klucze Tpay tylko z osobnego pliku `.env.payments` (Payments\
+     * PaymentEnvironment; `TPAY_CLIENT_ID`, `TPAY_CLIENT_SECRET`, `TPAY_SECURITY_CODE` — kod bezpieczeństwa powiadomień,
+     * `TPAY_SANDBOX`). Bez kluczy zamówienia nie mają płatności online. Nieopłacone zamówienie anuluje
+     * `shop:orders:cancel-unpaid` po `cancel_after_hours` godzinach.
+     */
+    'payments' => [
+        'cancel_after_hours' => 24,
+        'tpay' => [
+            'client_id' => $payments['TPAY_CLIENT_ID'] ?? null,
+            'client_secret' => $payments['TPAY_CLIENT_SECRET'] ?? null,
+            'security_code' => $payments['TPAY_SECURITY_CODE'] ?? null,
+            'sandbox' => in_array(strtolower($payments['TPAY_SANDBOX'] ?? 'false'), ['1', 'true', 'yes', 'on'], true),
+        ],
     ],
 
     /*

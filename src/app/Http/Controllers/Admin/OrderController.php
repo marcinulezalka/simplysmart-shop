@@ -33,7 +33,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Sekcja „Zamówienia” panelu (`orders.view`): lista zamówień organizacji z filtrem stanu i wyszukiwaniem, karta
  * zamówienia z pozycjami, kwotami i adresami, a z `orders.manage` zmiana stanu (dalej według OrderStatus::next())
- * i anulowanie, które oddaje towar do magazynów (Orders\OrderStatuses).
+ * i anulowanie, które oddaje towar do magazynów i zwraca płatność u operatora (Orders\OrderStatuses).
  */
 final readonly class OrderController
 {
@@ -98,12 +98,12 @@ final readonly class OrderController
     {
         $record = $this->find($order);
         try {
-            $this->statuses->cancel($record);
+            $refunded = $this->statuses->cancel($record);
         } catch (\DomainException) {
             throw ValidationException::withMessages([self::STATUS => text('shop::admin.orders.cancel_invalid')]);
         }
 
-        return $this->back($record, text('shop::admin.orders.cancelled', ['number' => $record->number]));
+        return $this->back($record, text($refunded ? 'shop::admin.orders.cancelled' : 'shop::admin.orders.cancelled_refund_failed', ['number' => $record->number]));
     }
 
     private function find(string $token): Order

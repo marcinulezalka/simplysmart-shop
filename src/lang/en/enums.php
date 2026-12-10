@@ -69,4 +69,11 @@ return [
         'amount' => 'Amount',
         'free_shipping' => 'Free shipping',
     ],
+    'payment_status' => [
+        'pending' => 'Started',
+        'paid' => 'Paid',
+        'failed' => 'Failed',
+        'refunded' => 'Refunded',
+        'refund_failed' => 'Refund failed — refund manually in the Tpay panel',
+    ],
 ];

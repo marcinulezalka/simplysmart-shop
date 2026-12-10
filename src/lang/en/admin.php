@@ -290,7 +290,7 @@ return [
         'link_deleted' => 'Link “:name” deleted.',
     ],
     'orders' => [
-        'lead' => 'Orders placed on the storefront. Stock was deducted when the order was placed; cancelling returns it to the same warehouses.',
+        'lead' => 'Orders placed on the storefront. Stock was deducted when the order was placed; cancelling returns it to the same warehouses and refunds the payment in Tpay.',
         'search' => 'Search (number, e-mail, buyer)',
         'all_statuses' => 'All statuses',
         'count' => 'Orders: :count',
@@ -306,6 +306,11 @@ return [
         'status_invalid' => 'The order cannot move from its current status to the selected one.',
         'cancelled' => 'Order :number cancelled — the goods returned to the warehouses.',
         'cancel_invalid' => 'This order can no longer be cancelled.',
+        'cancelled_refund_failed' => 'Order :number cancelled, but Tpay rejected the refund — refund the payment manually in the Tpay panel.',
+        'paid' => 'paid :date',
+        'paid_short' => 'paid',
+        'unpaid' => 'unpaid, due :date',
+        'payments' => 'Payments',
     ],
     'discounts' => [
         'lead' => 'Codes entered in the cart: a percentage or amount off the products, or free shipping. No usage limit.',

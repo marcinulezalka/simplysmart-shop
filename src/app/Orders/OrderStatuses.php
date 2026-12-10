@@ -18,17 +18,21 @@ use Illuminate\Database\ConnectionInterface;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Shop\Enums\OrderStatus;
 use Simplysmart\Shop\Models\Order;
+use Simplysmart\Shop\Payments\OrderPayments;
 
 /**
- * Zmiany stanu zamówienia w panelu: przejście dalej według OrderStatus::next() i anulowanie (złożone albo w realizacji)
- * — w jednej transakcji z blokadą zamówienia stan wraca do magazynów (Orders\OrderStock::return), więc podwójne
- * anulowanie nie odda towaru dwa razy.
+ * Zmiany stanu zamówienia: przejście dalej według OrderStatus::next() i anulowanie (złożone albo w realizacji) —
+ * w jednej transakcji z blokadą zamówienia stan wraca do magazynów (Orders\OrderStock::return), więc podwójne
+ * anulowanie nie odda towaru dwa razy; opłacone zamówienie dostaje potem pełny zwrot u operatora
+ * (Payments\OrderPayments). cancelUnpaid() anuluje zamówienie po terminie płatności, jeśli pod blokadą nadal jest
+ * nieopłacone.
  */
 final readonly class OrderStatuses
 {
     public function __construct(
         private ConnectionInterface $database,
         private OrderStock $stock,
+        private OrderPayments $payments,
     ) {}
 
     /**
@@ -43,20 +47,53 @@ final readonly class OrderStatuses
     }
 
     /**
+     * @return bool false — zwrot płatności się nie udał (do ręcznego zwrotu u operatora)
+     *
      * @throws \DomainException gdy zamówienia nie można już anulować
      */
-    public function cancel(Order $order): void
+    public function cancel(Order $order): bool
     {
         $this->database->transaction(function () use ($order): void {
-            $query = Order::query();
-            $query->whereKey($order->id)->lockForUpdate();
-            $locked = $query->firstOrFail();
+            $locked = $this->locked($order);
             if (! $locked->status->isCancellable()) {
                 throw new \DomainException('Zamówienia nie można już anulować.');
             }
-            $this->stock->return($locked);
-            $locked->forceFill([ColumnNames::STATUS => OrderStatus::Cancelled, Order::CANCELLED_AT => CarbonImmutable::now()])->save();
-            $order->setRawAttributes($locked->getAttributes(), true);
+            $this->apply($order, $locked);
         });
+
+        return ! $order->isPaid() || $this->payments->refund($order);
+    }
+
+    /**
+     * Anuluje zamówienie po terminie płatności, jeśli nadal nie jest opłacone.
+     *
+     * @return bool true — zamówienie zostało anulowane
+     */
+    public function cancelUnpaid(Order $order, CarbonImmutable $now): bool
+    {
+        return $this->database->transaction(function () use ($order, $now): bool {
+            $locked = $this->locked($order);
+            if ($locked->isPaid() || ! $locked->status->isCancellable() || $locked->payment_due_at === null || $locked->payment_due_at->greaterThan($now)) {
+                return false;
+            }
+            $this->apply($order, $locked);
+
+            return true;
+        });
+    }
+
+    private function locked(Order $order): Order
+    {
+        $query = Order::query();
+        $query->whereKey($order->id)->lockForUpdate();
+
+        return $query->firstOrFail();
+    }
+
+    private function apply(Order $order, Order $locked): void
+    {
+        $this->stock->return($locked);
+        $locked->forceFill([ColumnNames::STATUS => OrderStatus::Cancelled, Order::CANCELLED_AT => CarbonImmutable::now()])->save();
+        $order->setRawAttributes($locked->getAttributes(), true);
     }
 }

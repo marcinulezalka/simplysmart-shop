@@ -32,6 +32,7 @@ use Simplysmart\Shop\Models\Order;
 use Simplysmart\Shop\Models\OrderCounter;
 use Simplysmart\Shop\Models\OrderItem;
 use Simplysmart\Shop\Models\Page;
+use Simplysmart\Shop\Models\Payment;
 use Simplysmart\Shop\Models\PageSection;
 use Simplysmart\Shop\Models\PageTranslation;
 use Simplysmart\Shop\Models\Product;
@@ -84,6 +85,7 @@ class ModelsTest extends TestCase
             'order' => [Order::class],
             'order item' => [OrderItem::class],
             'order counter' => [OrderCounter::class],
+            'payment' => [Payment::class],
         ];
     }
 

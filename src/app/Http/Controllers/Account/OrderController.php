@@ -14,14 +14,19 @@ declare(strict_types=1);
 namespace Simplysmart\Shop\Http\Controllers\Account;
 
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Routing\Router;
 use Simplysmart\Shop\Customers\CurrentCustomer;
+use Simplysmart\Shop\Http\Controllers\Storefront\PaymentController;
+use Simplysmart\Shop\Payments\OrderPayments;
 use Simplysmart\Shop\Queries\OrderList;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Zamówienia w panelu klienta (etap 6): lista zamówień konta (numer, data, stan, kwota) i karta zamówienia z pozycjami,
- * kwotami i adresami. Zamówienia złożone jako gość (bez konta) tu nie trafiają.
+ * kwotami i adresami oraz przyciskiem płatności,
+ * dopóki zamówienie można opłacić (etap 7). Zamówienia złożone jako gość (bez konta) tu nie trafiają.
  */
 final readonly class OrderController
 {
@@ -40,10 +45,13 @@ final readonly class OrderController
         return $this->views->make('shop::account.orders', ['orders' => $this->orders->forCustomer($this->customer->get())]);
     }
 
-    public function show(string $order): View
+    public function show(string $order, OrderPayments $payments, Router $router, UrlGenerator $urls): View
     {
         $record = $this->orders->findForCustomer($this->customer->get(), $order) ?? throw new NotFoundHttpException();
 
-        return $this->views->make('shop::account.order', ['order' => $record]);
+        return $this->views->make('shop::account.order', [
+            'order' => $record,
+            'payUrl' => $router->has(PaymentController::PAY) && $payments->payable($record) ? PaymentController::url($urls, $record) : null,
+        ]);
     }
 }

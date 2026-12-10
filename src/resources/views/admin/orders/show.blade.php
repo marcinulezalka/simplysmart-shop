@@ -1,6 +1,6 @@
 {{-- Karta zamówienia w panelu (Http\Controllers\Admin\OrderController::show): stan, kontakt, pozycje z kwotami, adresy
-i uwagi; z `orders.manage` zmiana stanu (dalej według OrderStatus::next()) i anulowanie, które oddaje towar do
-magazynów. $order (Models\Order z `items`), $canManage. --}}
+i uwagi, płatności u operatora (etap 7); z `orders.manage` zmiana stanu (dalej według OrderStatus::next()) i anulowanie,
+które oddaje towar do magazynów i zwraca płatność. $order (Models\Order z `items` i `payments`), $canManage. --}}
 @extends('shop::admin.layouts.panel')
 
 @php($money = \Simplysmart\Shop\Support\Money::class)
@@ -15,6 +15,11 @@ magazynów. $order (Models\Order z `items`), $canManage. --}}
         <span @class(['pg-badge', 'pg-badge--info' => $order->status !== \Simplysmart\Shop\Enums\OrderStatus::Cancelled])>{{ $order->status->label() }}</span>
         {{ local_date($order->placed_at) }} · {{ $order->name }} · {{ $order->email }}@if ($order->phone !== null) · {{ $order->phone }}@endif
         @if ($order->shop_account_id === null) <span class="pg-badge">{{ text('shop::admin.orders.guest') }}</span>@endif
+        @if ($order->isPaid())
+            <span class="pg-badge pg-badge--info">{{ text('shop::admin.orders.paid', ['date' => local_date($order->paid_at)]) }}</span>
+        @elseif ($order->payment_due_at !== null && $order->status !== \Simplysmart\Shop\Enums\OrderStatus::Cancelled)
+            <span class="pg-badge">{{ text('shop::admin.orders.unpaid', ['date' => local_date($order->payment_due_at, 'L LT')]) }}</span>
+        @endif
     </p>
 
     @if ($canManage && ($order->status->next() !== [] || $order->status->isCancellable()))
@@ -80,6 +85,34 @@ magazynów. $order (Models\Order z `items`), $canManage. --}}
             </section>
         @endforeach
     </div>
+    @if ($order->payments->isNotEmpty())
+        @php($paymentLabel = fn (string $field) => text_data('shop::' . \Simplysmart\Shop\Models\Payment::class, $field))
+        <h2 class="pg-panel__heading">{{ text('shop::admin.orders.payments') }}</h2>
+        <div class="pg-table-wrap" tabindex="0" role="region" aria-label="{{ text('shop::admin.orders.payments') }}">
+            <table class="pg-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ $paymentLabel('created_at') }}</th>
+                        <th scope="col">{{ $paymentLabel('provider') }}</th>
+                        <th scope="col">{{ $paymentLabel('title') }}</th>
+                        <th scope="col">{{ $paymentLabel('status') }}</th>
+                        <th scope="col" class="pg-table__number">{{ $paymentLabel('amount') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($order->payments->sortBy('id') as $payment)
+                        <tr>
+                            <th scope="row">{{ $payment->created_at === null ? '' : local_date($payment->created_at, 'L LT') }}</th>
+                            <td>{{ $payment->provider }}</td>
+                            <td><code>{{ $payment->title ?? $payment->external_id ?? '—' }}</code></td>
+                            <td><span @class(['pg-badge', 'pg-badge--info' => $payment->status === \Simplysmart\Shop\Enums\PaymentStatus::Paid])>{{ $payment->status->label() }}</span></td>
+                            <td class="pg-table__number">{{ $money::display($payment->amount) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
     @if ($order->notes !== null)
         <h2 class="pg-panel__heading">{{ $label('notes') }}</h2>
         <p>{!! nl2br(e($order->notes)) !!}</p>

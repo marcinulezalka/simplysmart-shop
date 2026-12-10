@@ -290,7 +290,7 @@ return [
         'link_deleted' => 'Usunięto odnośnik „:name”.',
     ],
     'orders' => [
-        'lead' => 'Zamówienia złożone na witrynie. Stan zszedł z magazynu przy złożeniu; anulowanie oddaje towar do tych samych magazynów.',
+        'lead' => 'Zamówienia złożone na witrynie. Stan zszedł z magazynu przy złożeniu; anulowanie oddaje towar do tych samych magazynów i zwraca płatność w Tpay.',
         'search' => 'Szukaj (numer, e-mail, kupujący)',
         'all_statuses' => 'Wszystkie stany',
         'count' => 'Zamówienia: :count',
@@ -306,6 +306,11 @@ return [
         'status_invalid' => 'Z bieżącego stanu nie można przejść do wybranego.',
         'cancelled' => 'Anulowano zamówienie :number — towar wrócił do magazynów.',
         'cancel_invalid' => 'Tego zamówienia nie można już anulować.',
+        'cancelled_refund_failed' => 'Anulowano zamówienie :number, ale Tpay odrzucił zwrot — zwróć płatność ręcznie w panelu Tpay.',
+        'paid' => 'opłacone :date',
+        'paid_short' => 'opłacone',
+        'unpaid' => 'nieopłacone, termin :date',
+        'payments' => 'Płatności',
     ],
     'discounts' => [
         'lead' => 'Kody wpisywane w koszyku: procent albo kwota od wartości produktów, albo darmowa dostawa. Bez limitu użyć.',

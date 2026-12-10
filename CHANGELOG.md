@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Płatności Tpay (etap 7):
+  - Po złożeniu zamówienia klient przechodzi na stronę płatności Tpay. Przycisk „Zapłać” jest też na podziękowaniu,
+    w panelu klienta i w mailu.
+  - Powiadomienia Tpay są sprawdzane podpisem JWS i sumą kontrolną; opłacone zamówienie ma czas opłacenia w panelu.
+  - Nieopłacone zamówienie jest anulowane po 24 godzinach (`shop:orders:cancel-unpaid`): towar wraca do magazynów,
+    a klient dostaje e-mail.
+  - Anulowanie opłaconego zamówienia zleca pełny zwrot w Tpay.
+  - Klucze Tpay w osobnym pliku `.env.payments` (`TPAY_CLIENT_ID`, `TPAY_CLIENT_SECRET`, `TPAY_SECURITY_CODE`,
+    `TPAY_SANDBOX`); bez nich zamówienia są jak dotąd bez płatności online.
 - Koszyk, zamówienia i kody rabatowe (etap 6):
   - Koszyk `/koszyk` rezerwuje towar od dodania. Rezerwacja trwa 30 minut i odnawia się przy każdej wizycie i zmianie.
     Ilości, których już nie ma, koszyk poprawia; produkty wycofane z witryny usuwa.

@@ -28,7 +28,8 @@ use Simplysmart\Shop\Orders\OrderAddress;
  * Zamówienie (`shop_orders`): numer `RRRR/NNNNNN` kolejny w organizacji i roku, `status` (Enums\OrderStatus), `name` —
  * kupujący, kontakt (e-mail, telefon), konto klienta (gość — null), kwoty brutto w groszach (produkty, rabat, dostawa —
  * od etapu 8, razem), kod rabatowy jako tekst z chwili złożenia (kod może później zniknąć), darmowa dostawa z kodu,
- * adres dostawy i do faktury jako kopia (Orders\OrderAddress), uwagi, język witryny, czas złożenia i anulowania.
+ * adres dostawy i do faktury jako kopia (Orders\OrderAddress), uwagi, język witryny, czas złożenia, anulowania i opłacenia
+ * oraz termin płatności (płatności — Models\Payment, etap 7).
  * Tworzy je tylko Orders\PlaceOrder.
  *
  * @property int $organization_id
@@ -50,6 +51,9 @@ use Simplysmart\Shop\Orders\OrderAddress;
  * @property string $locale
  * @property CarbonImmutable $placed_at
  * @property CarbonImmutable|null $cancelled_at
+ * @property CarbonImmutable|null $paid_at
+ * @property CarbonImmutable|null $payment_due_at
+ * @property-read Collection<int, Payment> $payments
  * @property-read Collection<int, OrderItem> $items
  * @property-read ShopAccount|null $account
  */
@@ -98,6 +102,12 @@ final class Order extends DataModel
 
     public const string CANCELLED_AT = 'cancelled_at';
 
+    /** Czas opłacenia (etap 7); null — nieopłacone. */
+    public const string PAID_AT = 'paid_at';
+
+    /** Termin płatności; po nim nieopłacone zamówienie jest anulowane. Null — bez płatności online. */
+    public const string PAYMENT_DUE_AT = 'payment_due_at';
+
     protected $table = self::TABLE;
 
     /**
@@ -119,6 +129,19 @@ final class Order extends DataModel
     public function account(): BelongsTo
     {
         return $this->belongsTo(ShopAccount::class, ShopAccount::FOREIGN_KEY);
+    }
+
+    /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class, self::FOREIGN_KEY);
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->paid_at !== null;
     }
 
     public function shippingAddress(): OrderAddress
@@ -156,6 +179,8 @@ final class Order extends DataModel
             self::LOCALE => 'string',
             self::PLACED_AT => 'immutable_datetime',
             self::CANCELLED_AT => 'immutable_datetime',
+            self::PAID_AT => 'immutable_datetime',
+            self::PAYMENT_DUE_AT => 'immutable_datetime',
         ];
     }
 }

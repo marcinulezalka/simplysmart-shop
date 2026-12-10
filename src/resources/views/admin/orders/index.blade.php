@@ -50,7 +50,7 @@ $orders (LengthAwarePaginator<Models\Order> z `items_count`), $status (?Enums\Or
                             <th scope="row"><code>{{ $order->number }}</code></th>
                             <td>{{ local_date($order->placed_at) }}</td>
                             <td>{{ $order->name }}<br><span class="pg-panel__muted pg-body-small">{{ $order->email }}</span>@if ($order->shop_account_id === null) <span class="pg-badge">{{ text('shop::admin.orders.guest') }}</span>@endif</td>
-                            <td><span @class(['pg-badge', 'pg-badge--info' => $order->status !== \Simplysmart\Shop\Enums\OrderStatus::Cancelled])>{{ $order->status->label() }}</span></td>
+                            <td><span @class(['pg-badge', 'pg-badge--info' => $order->status !== \Simplysmart\Shop\Enums\OrderStatus::Cancelled])>{{ $order->status->label() }}</span>@if ($order->isPaid()) <span class="pg-badge">{{ text('shop::admin.orders.paid_short') }}</span>@endif</td>
                             <td class="pg-table__number">{{ local_number($order->items_count ?? 0) }}</td>
                             <td class="pg-table__number">{{ $money::display($order->total) }}</td>
                             <td class="pg-panel__actions-cell">

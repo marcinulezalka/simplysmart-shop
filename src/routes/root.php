@@ -18,13 +18,15 @@ use Simplysmart\Shop\Http\Controllers\Storefront\CartController;
 use Simplysmart\Shop\Http\Controllers\Storefront\CatalogController;
 use Simplysmart\Shop\Http\Controllers\Storefront\CheckoutController;
 use Simplysmart\Shop\Http\Controllers\Storefront\PageController;
+use Simplysmart\Shop\Http\Controllers\Storefront\PaymentController;
 use Simplysmart\Shop\Providers\ShopServiceProvider;
 
 /*
  * Witryna sklepu na `/` (ładowana po trasach aplikacji przy `shop.storefront.enabled`, więc zastępuje `/` projektu),
  * w grupie middleware strefy `shop` (etap 6): sesja, token CSRF i zalogowany klient są te same co na ekranach konta, więc
  * koszyk i zamówienie widzą klienta. Strony z sekcji (etap 4 — strona główna i strony pod `/strona/{slug}`), katalog
- * (etap 2c): kategoria, produkt i wyszukiwanie, oraz koszyk i zamówienie (etap 6, zmiany z limitem żądań).
+ * (etap 2c): kategoria, produkt i wyszukiwanie, koszyk i zamówienie (etap 6, zmiany z limitem żądań) oraz płatność
+ * zamówienia pod podpisanym adresem (etap 7).
  */
 Route::middleware(ZoneMiddlewareRegistrar::group(app(ZoneRegistry::class)->get(ShopServiceProvider::ZONE)))->group(static function (): void {
     Route::get('/', [PageController::class, 'home'])->name(PageController::HOME);
@@ -36,6 +38,7 @@ Route::middleware(ZoneMiddlewareRegistrar::group(app(ZoneRegistry::class)->get(S
     Route::get('koszyk', [CartController::class, 'show'])->name(CartController::SHOW);
     Route::get('zamowienie', [CheckoutController::class, 'show'])->name(CheckoutController::SHOW);
     Route::get('zamowienie/{order}/dziekujemy', [CheckoutController::class, 'thanks'])->name(CheckoutController::THANKS);
+    Route::get('zamowienie/{order}/platnosc', [PaymentController::class, 'pay'])->middleware(['signed', 'throttle:20,1'])->name(PaymentController::PAY);
 
     Route::middleware('throttle:60,1')->group(static function (): void {
         Route::post('koszyk', [CartController::class, 'add'])->name(CartController::ADD);
@@ -46,3 +49,9 @@ Route::middleware(ZoneMiddlewareRegistrar::group(app(ZoneRegistry::class)->get(S
     });
     Route::post('zamowienie', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name(CheckoutController::STORE);
 });
+
+/*
+ * Powiadomienie operatora płatności (etap 7): serwer–serwer, bez sesji, ciasteczek i CSRF — autentyczność sprawdza
+ * podpis i suma kontrolna (Payments\PaymentGateway::notification()).
+ */
+Route::post('platnosci/tpay', [PaymentController::class, 'notify'])->middleware('throttle:120,1')->name(PaymentController::NOTIFY);

@@ -1,5 +1,5 @@
 {{-- Karta zamówienia klienta (Http\Controllers\Account\OrderController::show): stan, data i szczegóły zamówienia.
-$order (Models\Order z `items`). --}}
+stan płatności z przyciskiem płatności (etap 7). $order (Models\Order z `items`), $payUrl (?string). --}}
 @extends('shop::layouts.account')
 
 @section('title', text('shop::orders.number', ['number' => $order->number]))
@@ -7,5 +7,6 @@ $order (Models\Order z `items`). --}}
 
 @section('account')
     <p class="m-0"><a class="text-sm font-bold text-brand-600" href="{{ route(\Simplysmart\Shop\Http\Controllers\Account\OrderController::INDEX) }}">{{ text('shop::orders.back') }}</a></p>
+    @include('shop::storefront.order-payment', ['order' => $order, 'payUrl' => $payUrl])
     @include('shop::storefront.order-details', ['order' => $order])
 @endsection

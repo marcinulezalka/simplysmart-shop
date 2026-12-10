@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Shop\Http\Controllers\Storefront;
 
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,8 @@ use Simplysmart\Shop\Models\Cart;
 use Simplysmart\Shop\Models\CustomerAddress;
 use Simplysmart\Shop\Orders\CartChanged;
 use Simplysmart\Shop\Orders\PlaceOrder;
+use Simplysmart\Shop\Payments\OrderPayments;
+use Simplysmart\Shop\Payments\PaymentSettings;
 use Simplysmart\Shop\Queries\OrderList;
 use Simplysmart\Shop\Storefront\StorefrontContext;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -37,7 +40,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Zamówienie na witrynie (`routes/root.php`): formularz (gość podaje e-mail, zalogowany klient zamawia na e-mail konta
  * z adresami domyślnymi z książki adresów), złożenie (Orders\PlaceOrder; zmieniony koszyk wraca do koszyka z
- * komunikatem) i podziękowanie z numerem — tylko w sesji, w której zamówienie złożono.
+ * komunikatem; przy płatnościach online — dalej na stronę operatora, etap 7) i podziękowanie z numerem i stanem płatności —
+w sesji, w której zamówienie złożono, albo pod podpisanym adresem (powrót od operatora, e-mail).
  */
 final readonly class CheckoutController
 {
@@ -46,6 +50,9 @@ final readonly class CheckoutController
     public const string STORE = 'shop.storefront.checkout.store';
 
     public const string THANKS = 'shop.storefront.checkout.thanks';
+
+    /** Ważność podpisanego adresu podziękowania (powrót od operatora płatności, e-mail) w dniach. */
+    public const int THANKS_LINK_DAYS = 30;
 
     /** Token ostatniego zamówienia złożonego w tej sesji (strona podziękowania). */
     public const string PLACED_SESSION_KEY = 'shop.order.placed';
@@ -59,7 +66,7 @@ final readonly class CheckoutController
         private Redirector $redirect,
     ) {}
 
-    public function show(Request $request, AddressBook $addresses, CountryOptions $countries, LegalLinks $legal): View|RedirectResponse
+    public function show(Request $request, AddressBook $addresses, CountryOptions $countries, LegalLinks $legal, PaymentSettings $payments): View|RedirectResponse
     {
         $cart = $this->current->find($request);
         if ($cart instanceof Cart && $this->carts->refresh($cart) > 0) {
@@ -81,10 +88,11 @@ final readonly class CheckoutController
             'defaultCountry' => $countries->default(),
             'termsUrl' => $legal->terms(),
             'privacyUrl' => $legal->privacy(),
+            'onlinePayment' => $payments->enabled(),
         ]);
     }
 
-    public function store(CheckoutRequest $request, PlaceOrder $orders): RedirectResponse
+    public function store(CheckoutRequest $request, PlaceOrder $orders, OrderPayments $payments, UrlGenerator $urls): RedirectResponse
     {
         $cart = $this->current->find($request) ?? throw new NotFoundHttpException();
         try {
@@ -94,17 +102,24 @@ final readonly class CheckoutController
         }
         $this->current->forget($request);
         $request->session()->put(self::PLACED_SESSION_KEY, $order->token);
+        if ($payments->payable($order)) {
+            return $this->redirect->to(PaymentController::url($urls, $order));
+        }
 
         return $this->redirect->route(self::THANKS, ['order' => $order->token])->with(StatusMessage::KEY, text('shop::checkout.placed', ['number' => $order->number]));
     }
 
-    public function thanks(Request $request, OrderList $orders, string $order): View
+    public function thanks(Request $request, OrderList $orders, OrderPayments $payments, UrlGenerator $urls, string $order): View
     {
-        if ($request->session()->get(self::PLACED_SESSION_KEY) !== $order) {
+        if ($request->session()->get(self::PLACED_SESSION_KEY) !== $order && ! $request->hasValidSignature()) {
             throw new NotFoundHttpException();
         }
         $record = $orders->find($this->context->organization(), $order) ?? throw new NotFoundHttpException();
 
-        return $this->views->make('shop::storefront.thanks', ['order' => $record, 'customer' => $this->current->customer()]);
+        return $this->views->make('shop::storefront.thanks', [
+            'order' => $record,
+            'customer' => $this->current->customer(),
+            'payUrl' => $payments->payable($record) ? PaymentController::url($urls, $record) : null,
+        ]);
     }
 }

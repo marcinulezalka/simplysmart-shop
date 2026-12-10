@@ -19,10 +19,13 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Simplysmart\Polygon\Assets\PackageAssets;
 use Simplysmart\Polygon\Install\InstallFiles;
 use Simplysmart\Polygon\Zones\ZoneServiceProvider;
+use Simplysmart\Shop\Console\Commands\CancelUnpaidOrders;
 use Simplysmart\Shop\Console\Commands\CreateShopAccount;
 use Simplysmart\Shop\Console\Commands\CreateShopAdminAccount;
 use Simplysmart\Shop\Console\Commands\PruneCarts;
 use Simplysmart\Shop\Console\Commands\PruneStockReservations;
+use Simplysmart\Shop\Payments\PaymentGateway;
+use Simplysmart\Shop\Payments\Tpay\TpayGateway;
 use Simplysmart\Shop\Support\ShopAssets;
 use Simplysmart\Shop\View\Composers\StorefrontFooterComposer;
 use Simplysmart\Shop\View\Composers\StorefrontHeaderComposer;
@@ -30,7 +33,8 @@ use Simplysmart\Shop\View\Composers\StorefrontHeaderComposer;
 /**
  * Provider paczki shop (auto-discovery) i strefy klientów `shop` na mechanizmie stref polygon: config `shop.*`
  * (także strefy panelu — Providers\ShopAdminServiceProvider), migracje, widoki i teksty `shop::`, plik instalacji ról
- * i uprawnień, katalog `public/` z buildem (Assets\PackageAssets polygonu) i komendy kont obu stref. Witryna na `/`
+ * i uprawnień, katalog `public/` z buildem (Assets\PackageAssets polygonu) i komendy kont obu stref oraz
+ * sprzątania; operator płatności Payments\PaymentGateway to Tpay. Witryna na `/`
  * (routes/root.php) ładuje się po trasach aplikacji tylko przy `shop.storefront.enabled` (SHOP_STOREFRONT), bo wszystkie
  * środowiska projektu dostają tę samą paczkę.
  */
@@ -46,6 +50,7 @@ final class ShopServiceProvider extends ZoneServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(self::ROOT . '/config/shop.php', self::ZONE);
+        $this->app->bind(PaymentGateway::class, TpayGateway::class);
         $this->loadMigrationsFrom(self::ROOT . '/database/migrations');
         $this->loadViewsFrom(self::ROOT . '/resources/views', self::ZONE);
         $this->loadTranslationsFrom(self::ROOT . '/lang', self::ZONE);
@@ -63,10 +68,11 @@ final class ShopServiceProvider extends ZoneServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateShopAccount::class, CreateShopAdminAccount::class, PruneStockReservations::class, PruneCarts::class]);
+            $this->commands([CreateShopAccount::class, CreateShopAdminAccount::class, PruneStockReservations::class, PruneCarts::class, CancelUnpaidOrders::class]);
             $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
                 $schedule->command(PruneStockReservations::class)->everyFiveMinutes();
                 $schedule->command(PruneCarts::class)->daily();
+                $schedule->command(CancelUnpaidOrders::class)->everyFifteenMinutes();
             });
         }
     }

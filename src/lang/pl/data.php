@@ -233,6 +233,8 @@ return [
         'locale' => 'Język',
         'placed_at' => 'Złożono',
         'cancelled_at' => 'Anulowano',
+        'paid_at' => 'Opłacono',
+        'payment_due_at' => 'Termin płatności',
     ],
     'order_item' => [
         'id' => 'Identyfikator',
@@ -255,5 +257,19 @@ return [
         'last_number' => 'Ostatni numer',
         'created_at' => 'Utworzono',
         'updated_at' => 'Zmieniono',
+    ],
+    'payment' => [
+        'name' => 'Zamówienie',
+        'organization_id' => 'Organizacja',
+        'order_id' => 'Zamówienie',
+        'status' => 'Stan',
+        'provider' => 'Operator',
+        'external_id' => 'Identyfikator transakcji',
+        'title' => 'Tytuł transakcji',
+        'amount' => 'Kwota',
+        'payment_url' => 'Adres płatności',
+        'paid_at' => 'Opłacono',
+        'refunded_at' => 'Zwrócono',
+        'created_at' => 'Rozpoczęto',
     ],
 ];

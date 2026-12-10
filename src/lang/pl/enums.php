@@ -69,4 +69,11 @@ return [
         'amount' => 'Kwota',
         'free_shipping' => 'Darmowa dostawa',
     ],
+    'payment_status' => [
+        'pending' => 'Rozpoczęta',
+        'paid' => 'Opłacona',
+        'failed' => 'Nieudana',
+        'refunded' => 'Zwrócona',
+        'refund_failed' => 'Zwrot nieudany — zwróć ręcznie w panelu Tpay',
+    ],
 ];

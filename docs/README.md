@@ -14,7 +14,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | gotowy |
 | 5 | konta i panel klienta | gotowy |
 | 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | gotowy |
-| 7 | płatności Tpay | — |
+| 7 | płatności Tpay | gotowy (do sprawdzenia na sandboksie Tpay) |
 | 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | — |
 | 9 | faktury przez polygon i Fakturownię | — |
 | 10 | zwroty, sygnalista, newsletter, feedy | — |
@@ -314,4 +314,50 @@ Stany zamówienia (`Enums\OrderStatus`):
 - Złożone → w realizacji → zrealizowane.
 - Złożone albo w realizacji można anulować. Anulowanie pod blokadą zamówienia oddaje każdą sprzedaż do tego samego
   magazynu ruchem „Zwrot z anulowanego zamówienia”, więc towar nie wraca dwa razy.
+
+## Płatności Tpay (etap 7)
+
+Klucze Tpay są w osobnym pliku `.env.payments` obok `.env` (nazwa w `SHOP_PAYMENTS_ENV`). Plik nie trafia do
+repozytorium (`.gitignore` projektu: `.env.*`), a na serwer kopiuje się go ręcznie, tak jak `.env`.
+`Payments\PaymentEnvironment` czyta go do tablicy, więc wartości nie trafiają do zmiennych procesu. Bez kompletu kluczy
+zamówienia nie mają płatności online (jak w etapie 6).
+
+```dotenv
+TPAY_CLIENT_ID=...
+TPAY_CLIENT_SECRET=...
+# Kod bezpieczeństwa powiadomień (panel Tpay → Ustawienia → Powiadomienia)
+TPAY_SECURITY_CODE=...
+# true — sandbox (openapi.sandbox.tpay.com), false — produkcja (api.tpay.com)
+TPAY_SANDBOX=false
+```
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_payments` | `Models\Payment` | próba zapłaty: `token` (w Tpay `hiddenDescription`, w powiadomieniu `tr_crc`), stan, id i tytuł transakcji, kwota, adres płatności, czas opłacenia i zwrotu |
+| `shop_orders.paid_at`, `payment_due_at` | `Models\Order` | czas opłacenia i termin płatności (`shop.payments.cancel_after_hours`, domyślnie 24 h) |
+
+Przebieg:
+1. Złożenie zamówienia przekierowuje na podpisany adres `shop.storefront.payment` (`/zamowienie/{token}/platnosc`,
+   ważny do terminu płatności). `Payments\OrderPayments::start()` tworzy płatność i transakcję Tpay
+   (`Payments\Tpay\TpayGateway`), a klient trafia na stronę płatności Tpay, gdzie wybiera przelew, BLIK albo kartę.
+2. Tpay wraca na podpisane podziękowanie (`shop.storefront.checkout.thanks`, ważne 30 dni). Przycisk „Zapłać” widać
+   tam, w panelu klienta i w mailu z potwierdzeniem, dopóki zamówienie można opłacić.
+3. Powiadomienie `POST /platnosci/tpay` (`shop.storefront.payment.notify`, bez sesji i CSRF) przechodzi dwie kontrole:
+   - podpis JWS z nagłówka `X-JWS-Signature`, sprawdzany przez `Payments\Tpay\TpaySignature`: certyfikat tylko
+     z domeny `secure.tpay.com` / `secure.sandbox.tpay.com`, podpisany certyfikatem głównym `tpay-jws-root.pem`, RS256;
+   - sumę `md5sum` z kodem bezpieczeństwa.
+4. Gdy kwota się zgadza, zamówienie dostaje `paid_at`. Powtórzone powiadomienie niczego nie zmienia, a złe dostaje 400
+   i wpis w logu.
+
+Anulowanie (`Orders\OrderStatuses`):
+- `shop:orders:cancel-unpaid` co 15 minut anuluje nieopłacone zamówienia po terminie. Towar wraca do magazynów,
+  a kupujący dostaje `Mail\OrderCancelledMail`.
+- Anulowanie opłaconego zamówienia w panelu zleca pełny zwrot w Tpay (`POST /transactions/{id}/refunds`). Odmowa
+  Tpay zostawia płatność w stanie „zwrot nieudany”, a panel prosi o ręczny zwrot w Tpay.
+- Płatność, która przyjdzie za zamówienie już anulowane, jest od razu zwracana.
+
+Do potwierdzenia na sandboksie Tpay: dokumentacja API (docs-api.tpay.com) jest niedostępna dla narzędzi automatycznych,
+więc pola API pochodzą z oficjalnego SDK `tpay-com/tpay-openapi-php`. Do sprawdzenia:
+- czy odpowiedź `POST /transactions` zawiera `transactionId` i `title` (pewne jest tylko `transactionPaymentUrl`);
+- czy zwrot przyjmuje `transactionId`.
 

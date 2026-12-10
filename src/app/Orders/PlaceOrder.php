@@ -31,6 +31,7 @@ use Simplysmart\Shop\Models\OrderItem;
 use Simplysmart\Shop\Models\Product;
 use Simplysmart\Shop\Models\ShopAccount;
 use Simplysmart\Shop\Models\Variant;
+use Simplysmart\Shop\Payments\PaymentSettings;
 use Simplysmart\Shop\Providers\ShopServiceProvider;
 
 /**
@@ -39,7 +40,8 @@ use Simplysmart\Shop\Providers\ShopServiceProvider;
  * złoży dwóch zamówień), ponowne odnowienie, numer (Orders\OrderNumbers),
  * zamówienie z kopią pozycji (nazwy, SKU, cena, stawka VAT) i kwotami z Cart\CartSummaries, ruchy sprzedaży
  * (Orders\OrderStock — stan schodzi przy złożeniu), zwolnienie rezerwacji i usunięcie koszyka. Kod rabatowy, który
- * w chwili złożenia nie działa, nie trafia do zamówienia. Po zatwierdzeniu idzie potwierdzenie na e-mail zamówienia.
+ * w chwili złożenia nie działa, nie trafia do zamówienia. Przy włączonych płatnościach zamówienie dostaje termin
+ * płatności (`shop.payments.cancel_after_hours`). Po zatwierdzeniu idzie potwierdzenie na e-mail zamówienia.
  */
 final readonly class PlaceOrder
 {
@@ -50,6 +52,7 @@ final readonly class PlaceOrder
         private OrderNumbers $numbers,
         private OrderStock $stock,
         private Mailer $mailer,
+        private PaymentSettings $payments,
     ) {}
 
     /**
@@ -105,6 +108,7 @@ final readonly class PlaceOrder
             Order::NOTES => $data->notes,
             Order::LOCALE => $data->locale,
             Order::PLACED_AT => $now,
+            Order::PAYMENT_DUE_AT => $this->payments->enabled() ? $now->addHours($this->payments->cancelAfterHours()) : null,
         ]);
         $order->save();
 

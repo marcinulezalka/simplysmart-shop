@@ -23,5 +23,13 @@ return [
         'billing' => 'Billing details',
         'payment_later' => 'We will contact you about payment and delivery.',
         'open' => 'View order',
+        'pay' => 'Pay for the order',
+        'pay_until' => 'The order awaits payment until :date — after that it will be cancelled.',
+    ],
+    'order_cancelled' => [
+        'subject' => 'Order :number cancelled',
+        'greeting' => 'Hello :name,',
+        'lead' => 'we did not receive the payment for order :number in time, so it has been cancelled.',
+        'again' => 'If you still want these products, please place the order again.',
     ],
 ];

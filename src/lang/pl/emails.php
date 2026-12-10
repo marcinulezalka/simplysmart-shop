@@ -23,5 +23,13 @@ return [
         'billing' => 'Dane do faktury',
         'payment_later' => 'Skontaktujemy się w sprawie zapłaty i dostawy.',
         'open' => 'Zobacz zamówienie',
+        'pay' => 'Zapłać za zamówienie',
+        'pay_until' => 'Zamówienie czeka na płatność do :date — potem zostanie anulowane.',
+    ],
+    'order_cancelled' => [
+        'subject' => 'Zamówienie :number anulowane',
+        'greeting' => 'Dzień dobry :name,',
+        'lead' => 'nie otrzymaliśmy płatności za zamówienie :number w terminie, więc zostało anulowane.',
+        'again' => 'Jeśli nadal chcesz te produkty, złóż zamówienie ponownie.',
     ],
 ];

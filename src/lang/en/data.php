@@ -233,6 +233,8 @@ return [
         'locale' => 'Language',
         'placed_at' => 'Placed',
         'cancelled_at' => 'Cancelled',
+        'paid_at' => 'Paid',
+        'payment_due_at' => 'Payment due',
     ],
     'order_item' => [
         'id' => 'Identifier',
@@ -255,5 +257,19 @@ return [
         'last_number' => 'Last number',
         'created_at' => 'Created',
         'updated_at' => 'Updated',
+    ],
+    'payment' => [
+        'name' => 'Order',
+        'organization_id' => 'Organization',
+        'order_id' => 'Order',
+        'status' => 'Status',
+        'provider' => 'Provider',
+        'external_id' => 'Transaction ID',
+        'title' => 'Transaction title',
+        'amount' => 'Amount',
+        'payment_url' => 'Payment URL',
+        'paid_at' => 'Paid',
+        'refunded_at' => 'Refunded',
+        'created_at' => 'Started',
     ],
 ];

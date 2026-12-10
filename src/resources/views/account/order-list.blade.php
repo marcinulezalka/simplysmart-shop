@@ -12,6 +12,9 @@
                 </span>
                 <span class="flex items-center gap-3">
                     <x-shop::badge :tone="$order->status === \Simplysmart\Shop\Enums\OrderStatus::Cancelled ? 'accent' : 'brand'">{{ $order->status->label() }}</x-shop::badge>
+                    @if ($order->isPaid())
+                        <x-shop::badge tone="neutral">{{ text('shop::payments.paid_badge') }}</x-shop::badge>
+                    @endif
                     <span class="font-mono font-bold">{{ \Simplysmart\Shop\Support\Money::display($order->total) }}</span>
                 </span>
             </li>
