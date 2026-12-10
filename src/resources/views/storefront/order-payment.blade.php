@@ -3,6 +3,8 @@ do operatora z terminem) albo płatność uzgadniana ze sklepem (bez płatności
 (?string — podpisany adres płatności, gdy zamówienie można opłacić). --}}
 @if ($order->isPaid())
     <p class="m-0 flex items-center gap-2 text-sm font-bold text-brand-700"><x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::Success" />{{ text('shop::payments.status_paid', ['date' => local_date($order->paid_at)]) }}</p>
+@elseif ($order->cash_on_delivery && $order->status !== \Simplysmart\Shop\Enums\OrderStatus::Cancelled)
+    <p class="m-0 text-sm font-semibold text-ink-900">{{ text('shop::orders.cash_on_delivery_total', ['total' => \Simplysmart\Shop\Support\Money::display($order->total)]) }}</p>
 @elseif ($order->status === \Simplysmart\Shop\Enums\OrderStatus::Cancelled)
     <p class="m-0 text-sm font-semibold text-accent-600">{{ text('shop::payments.status_cancelled') }}</p>
 @elseif ($payUrl !== null)

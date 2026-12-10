@@ -76,4 +76,16 @@ return [
         'refunded' => 'Zwrócona',
         'refund_failed' => 'Zwrot nieudany — zwróć ręcznie w panelu Tpay',
     ],
+    'shipping_carrier' => [
+        'manual' => 'Bez integracji',
+        'inpost_locker' => 'InPost Paczkomat',
+        'inpost_courier' => 'InPost Kurier',
+        'polkurier' => 'Polkurier',
+        'apaczka' => 'Apaczka',
+    ],
+    'shipment_status' => [
+        'created' => 'Utworzona',
+        'confirmed' => 'Potwierdzona',
+        'cancelled' => 'Anulowana',
+    ],
 ];

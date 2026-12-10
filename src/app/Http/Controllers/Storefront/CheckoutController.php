@@ -31,15 +31,19 @@ use Simplysmart\Shop\Models\Cart;
 use Simplysmart\Shop\Models\CustomerAddress;
 use Simplysmart\Shop\Orders\CartChanged;
 use Simplysmart\Shop\Orders\PlaceOrder;
+use Simplysmart\Shop\Orders\ShippingUnavailable;
 use Simplysmart\Shop\Payments\OrderPayments;
 use Simplysmart\Shop\Payments\PaymentSettings;
 use Simplysmart\Shop\Queries\OrderList;
+use Simplysmart\Shop\Shipping\ShippingQuotes;
+use Simplysmart\Shop\Shipping\ShippingSettings;
 use Simplysmart\Shop\Storefront\StorefrontContext;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Zamówienie na witrynie (`routes/root.php`): formularz (gość podaje e-mail, zalogowany klient zamawia na e-mail konta
- * z adresami domyślnymi z książki adresów), złożenie (Orders\PlaceOrder; zmieniony koszyk wraca do koszyka z
+ * z adresami domyślnymi z książki adresów; metody dostawy z cenami dla kraju dostawy, pobranie i punkt odbioru na mapie
+ * InPost — etap 8), złożenie (Orders\PlaceOrder; zmieniony koszyk wraca do koszyka z
  * komunikatem; przy płatnościach online — dalej na stronę operatora, etap 7) i podziękowanie z numerem i stanem płatności —
 w sesji, w której zamówienie złożono, albo pod podpisanym adresem (powrót od operatora, e-mail).
  */
@@ -66,7 +70,7 @@ final readonly class CheckoutController
         private Redirector $redirect,
     ) {}
 
-    public function show(Request $request, AddressBook $addresses, CountryOptions $countries, LegalLinks $legal, PaymentSettings $payments): View|RedirectResponse
+    public function show(Request $request, AddressBook $addresses, CountryOptions $countries, LegalLinks $legal, PaymentSettings $payments, ShippingQuotes $quotes, ShippingSettings $shipping): View|RedirectResponse
     {
         $cart = $this->current->find($request);
         if ($cart instanceof Cart && $this->carts->refresh($cart) > 0) {
@@ -78,17 +82,27 @@ final readonly class CheckoutController
         }
         $customer = $this->current->customer();
         $book = $customer === null ? null : $addresses->all($customer);
+        $shippingAddress = $book?->first(static fn(CustomerAddress $address): bool => $address->is_shipping_default);
+        $oldCountry = $request->old('shipping.country');
+        $country = is_string($oldCountry) ? $countries->find($oldCountry) : null;
+        $country ??= $shippingAddress->country ?? $countries->default();
+        $organization = $this->context->organization();
 
         return $this->views->make('shop::storefront.checkout', [
             'summary' => $summary,
             'customer' => $customer,
-            'shipping' => $book?->first(static fn(CustomerAddress $address): bool => $address->is_shipping_default),
+            'shipping' => $shippingAddress,
             'billing' => $book?->first(static fn(CustomerAddress $address): bool => $address->is_billing_default),
             'countries' => $countries->all(),
             'defaultCountry' => $countries->default(),
             'termsUrl' => $legal->terms(),
             'privacyUrl' => $legal->privacy(),
             'onlinePayment' => $payments->enabled(),
+            'hasShipping' => $quotes->hasMethods($organization),
+            'shippingOptions' => $quotes->options($organization, $country?->id, $summary->weight(), $summary->subtotal(), $summary->freeShipping()),
+            'shippingCountry' => $country,
+            'geowidgetToken' => $shipping->geowidgetToken(),
+            'geowidgetSandbox' => $shipping->flag('inpost.sandbox'),
         ]);
     }
 
@@ -99,6 +113,8 @@ final readonly class CheckoutController
             $order = $orders->handle($cart, $request->toCheckoutData(), $this->current->customer());
         } catch (CartChanged) {
             return $this->redirect->route(CartController::SHOW)->withErrors(['cart' => text('shop::cart.changed')]);
+        } catch (ShippingUnavailable) {
+            return $this->redirect->route(self::SHOW)->withInput()->withErrors([CheckoutRequest::SHIPPING_METHOD => text('shop::checkout.shipping_unavailable')]);
         }
         $this->current->forget($request);
         $request->session()->put(self::PLACED_SESSION_KEY, $order->token);

@@ -15,7 +15,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 5 | konta i panel klienta | gotowy |
 | 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | gotowy |
 | 7 | płatności Tpay | gotowy (do sprawdzenia na sandboksie Tpay) |
-| 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | — |
+| 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | gotowy (do sprawdzenia na sandboksach przewoźników) |
 | 9 | faktury przez polygon i Fakturownię | — |
 | 10 | zwroty, sygnalista, newsletter, feedy | — |
 
@@ -360,4 +360,51 @@ Do potwierdzenia na sandboksie Tpay: dokumentacja API (docs-api.tpay.com) jest n
 więc pola API pochodzą z oficjalnego SDK `tpay-com/tpay-openapi-php`. Do sprawdzenia:
 - czy odpowiedź `POST /transactions` zawiera `transactionId` i `title` (pewne jest tylko `transactionPaymentUrl`);
 - czy zwrot przyjmuje `transactionId`.
+
+## Dostawy (etap 8)
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_shipping_methods` | `Models\ShippingMethod` | metoda: nazwa w językach, przewoźnik (`Enums\ShippingCarrier`) i usługa, punkt odbioru, pobranie z dopłatą, darmowa od kwoty, domyślna paczka |
+| `shop_shipping_rates` | `Models\ShippingRate` | cena metody w kraju z progiem wagowym (gramy; null — bez górnej granicy) |
+| `shop_shipments` | `Models\Shipment` | przesyłka u przewoźnika: identyfikator, numer i adres śledzenia, stan, etykieta PDF |
+| `shop_orders` (nowe kolumny) | `Models\Order` | metoda (kopia nazwy i przewoźnika), punkt odbioru, pobranie, dopłata, waga |
+
+Cena dostawy (`Shipping\ShippingQuotes`):
+- Cena to najniższy próg wagowy kraju dostawy, który mieści paczkę. Waga to suma wag wariantów; wariant bez wagi liczy
+  się jako 0.
+- Metoda bez takiego progu w kraju nie jest dostępna.
+- Dostawa jest darmowa od progu wartości produktów metody albo z kodu rabatowego „darmowa dostawa”.
+- Pobranie dodaje dopłatę metody. Zamówienie za pobraniem nie ma płatności Tpay ani terminu płatności.
+- Organizacja bez metod przyjmuje zamówienia bez dostawy (jak w etapie 6).
+
+W zamówieniu:
+- Klient wybiera metodę z ceną dla kraju dostawy, pobranie i paczkomat. Metoda z punktem odbioru pokazuje mapę InPost
+  Geowidget v5 (`<inpost-geowidget>`, skrypt `resources/js/checkout.js`, publiczny token `INPOST_GEOWIDGET_TOKEN`).
+  Bez JavaScriptu klient wpisuje kod paczkomatu.
+- `Orders\PlaceOrder` sprawdza metodę jeszcze raz: kraj, wagę, pobranie i punkt. Jeśli coś się nie zgadza, rzuca
+  `Orders\ShippingUnavailable`, a klient dostaje błąd przy sposobie dostawy.
+
+Nadawanie (`Shipping\Shipments`, karta zamówienia w `/admiro` z `orders.manage`):
+- Przycisk „Nadaj u przewoźnika” działa dla zamówienia opłaconego albo za pobraniem i nieanulowanego. Formularz
+  podpowiada wagę zamówienia i paczkę metody.
+- Przycisk „Odśwież” pobiera stan i numer przesyłki.
+- „Etykieta PDF” zapisuje etykietę na dysku `SHOP_LABELS_DISK` (domyślnie `local`) przy pierwszym pobraniu.
+- Gdy numer przesyłki jest znany, kupujący dostaje raz `Mail\ShipmentSentMail`.
+
+| Przewoźnik | Klient | Uwagi |
+| --- | --- | --- |
+| InPost paczkomat / kurier | `Shipping\Carriers\InpostClient` | ShipX `POST /v1/organizations/{id}/shipments`. Zakup przesyłki idzie w tle, więc numer i etykieta są dostępne dopiero po „Odśwież”. Etykieta: `POST …/shipments/labels`, PDF A6. Przy pobraniu dochodzi ubezpieczenie. |
+| Polkurier | `Shipping\Carriers\PolkurierClient` | `create_order`: kod przewoźnika w usłudze metody, punkt w `recipient.point_id`, pobranie na `COD_BANK_ACCOUNT`. Odbiór (`nocourierorder`) zamawia się w panelu Polkurier. Etykieta: `get_label`. |
+| Apaczka | `Shipping\Carriers\ApaczkaClient` | `order_send/` z podpisem HMAC: numer usługi w usłudze metody, nadanie `SELF`. Etykieta: `waybill/{id}/`. |
+
+Klucze przewoźników są w tym samym pliku co klucze Tpay (`.env.payments`): `INPOST_API_TOKEN`,
+`INPOST_ORGANIZATION_ID`, `INPOST_GEOWIDGET_TOKEN`, `INPOST_SANDBOX`, `POLKURIER_LOGIN`, `POLKURIER_TOKEN`,
+`POLKURIER_SANDBOX`, `APACZKA_APP_ID`, `APACZKA_APP_SECRET`, `COD_BANK_ACCOUNT`. Nadawca to zmienne `SHOP_SENDER_*`
+w `.env`: `NAME`, `PERSON`, `STREET`, `BUILDING`, `POSTAL_CODE`, `CITY`, `COUNTRY`, `PHONE`, `EMAIL`.
+
+Do potwierdzenia na sandboksach przewoźników (pola z dokumentacji i SDK, bez próbnych przesyłek):
+- InPost: adres skryptu Geowidget na sandboksie i nazwa pola zdarzenia `onpointselect` (`detail` albo `details`).
+- Polkurier: nazwa pola PDF w `get_label` i kody stanów `get_status`.
+- Apaczka: kształt pól pobrania (`cod`) i punktu (`foreign_address_id`) w `order_send/`.
 

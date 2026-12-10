@@ -25,6 +25,14 @@ return [
         'open' => 'View order',
         'pay' => 'Pay for the order',
         'pay_until' => 'The order awaits payment until :date — after that it will be cancelled.',
+        'cash_on_delivery' => 'cash on delivery',
+        'cod_info' => 'You will pay for the order on delivery.',
+    ],
+    'shipment_sent' => [
+        'subject' => 'Order :number shipped',
+        'greeting' => 'Hello :name,',
+        'lead' => 'order :number is on its way (:method). Tracking number:',
+        'track' => 'Track the parcel',
     ],
     'order_cancelled' => [
         'subject' => 'Order :number cancelled',

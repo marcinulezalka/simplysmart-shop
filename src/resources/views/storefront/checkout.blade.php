@@ -2,13 +2,26 @@
 zalogowany klient zamawia na e-mail konta), adres dostawy, dane do faktury (domyślnie te same), uwagi, zgoda na
 regulamin i podsumowanie koszyka. Płatność online — etap 7, dostawa — etap 8. $summary (Cart\CartSummary), $customer
 (?Models\ShopAccount), $shipping, $billing (?Models\CustomerAddress — domyślne z książki adresów), $countries,
-$defaultCountry, $termsUrl, $privacyUrl, $onlinePayment (po złożeniu — płatność u operatora, etap 7). --}}
+$defaultCountry, $termsUrl, $privacyUrl, $onlinePayment (po złożeniu — płatność u operatora, etap 7), $hasShipping,
+$shippingOptions (list<Shipping\ShippingQuote> dla $shippingCountry), $geowidgetToken, $geowidgetSandbox (etap 8). --}}
 @extends('shop::layouts.storefront')
 
 @php($addressFields = ['name', 'phone', 'company_name', 'tax_id', 'street', 'postal_code', 'city', 'country'])
-@php($inlineFields = ['email', 'phone', 'notes', 'terms', ...array_map(fn (string $field) => 'shipping.' . $field, $addressFields), ...array_map(fn (string $field) => 'billing.' . $field, $addressFields)])
+@php($inlineFields = ['email', 'phone', 'notes', 'terms', 'shipping_method', 'shipping_point', ...array_map(fn (string $field) => 'shipping.' . $field, $addressFields), ...array_map(fn (string $field) => 'billing.' . $field, $addressFields)])
 
 @section('title', text('shop::checkout.title'))
+
+@php($needsPoint = collect($shippingOptions)->contains(fn ($option) => $option->method->requires_point))
+@php($codMethods = collect($shippingOptions)->filter(fn ($option) => $option->method->cod_allowed))
+@php($geowidgetHost = $geowidgetSandbox ? 'https://sandbox-easy-geowidget-sdk.easypack24.net' : 'https://geowidget.inpost.pl')
+
+@push('head')
+    @if ($needsPoint && $geowidgetToken !== null)
+        <link rel="stylesheet" href="{{ $geowidgetHost }}/inpost-geowidget.css">
+        <script src="{{ $geowidgetHost }}/inpost-geowidget.js" defer></script>
+        @packageAssets('shop', \Simplysmart\Shop\Support\ShopAssets::CHECKOUT_ENTRIES)
+    @endif
+@endpush
 
 @section('content')
     <div class="sh-wrap flex flex-col gap-6 py-10">
@@ -36,6 +49,52 @@ $defaultCountry, $termsUrl, $privacyUrl, $onlinePayment (po złożeniu — płat
                     <h2 class="m-0 flex items-center gap-2 text-lg font-extrabold" id="checkout-shipping"><x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::Delivery" />{{ text('shop::checkout.shipping') }}</h2>
                     @include('shop::storefront.checkout-address', ['prefix' => 'shipping', 'address' => $shipping, 'name' => $customer?->name, 'required' => true])
                 </section>
+
+                @if ($hasShipping)
+                    <section class="flex flex-col gap-4 rounded-2xl border border-line-200 p-6" aria-labelledby="checkout-method">
+                        <h2 class="m-0 flex items-center gap-2 text-lg font-extrabold" id="checkout-method"><x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::Delivery" />{{ text('shop::checkout.shipping_method') }}</h2>
+                        @if ($shippingOptions === [])
+                            <p class="m-0 text-sm font-semibold text-danger-600">{{ text('shop::checkout.no_methods', ['country' => $shippingCountry?->translatedName() ?? '']) }}</p>
+                        @else
+                            <p class="m-0 text-[13px] text-ink-400">{{ text('shop::checkout.methods_for', ['country' => $shippingCountry?->translatedName() ?? '']) }}</p>
+                            <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+                                <legend class="sr-only">{{ text('shop::checkout.shipping_method') }}</legend>
+                                @foreach ($shippingOptions as $index => $option)
+                                    <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line-200 px-4 py-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                                        <span class="flex items-center gap-2.5">
+                                            <input class="h-[18px] w-[18px] border-2 border-line-200 text-brand-600 focus:ring-brand-600" type="radio" name="shipping_method" value="{{ $option->method->token }}" @checked(old('shipping_method', $index === 0 ? $option->method->token : null) === $option->method->token)>
+                                            <span class="font-semibold text-ink-900">{{ $option->method->translatedName(app()->getLocale()) }}</span>
+                                        </span>
+                                        <span class="font-mono">{{ $option->free ? text('shop::checkout.free') : \Simplysmart\Shop\Support\Money::display($option->price) }}</span>
+                                    </label>
+                                @endforeach
+                            </fieldset>
+                            @error('shipping_method')
+                                <p class="m-0 text-[13px] font-semibold text-danger-600">{{ $message }}</p>
+                            @enderror
+                            @if ($codMethods->isNotEmpty())
+                                <label class="flex cursor-pointer items-center gap-2.5 text-sm text-ink-700">
+                                    <input type="hidden" name="cash_on_delivery" value="0">
+                                    <input class="h-[18px] w-[18px] rounded-[5px] border-2 border-line-200 text-brand-600 focus:ring-brand-600" type="checkbox" name="cash_on_delivery" value="1" @checked(old('cash_on_delivery') === '1')>
+                                    {{ text('shop::checkout.cash_on_delivery', ['methods' => $codMethods->map(fn ($option) => $option->method->translatedName(app()->getLocale()) . ' (+' . \Simplysmart\Shop\Support\Money::display($option->method->cod_fee) . ')')->implode(', ')]) }}
+                                </label>
+                            @endif
+                            @if ($needsPoint)
+                                <div class="flex flex-col gap-3 rounded-xl bg-surface-2 p-4">
+                                    <p class="m-0 text-sm font-semibold text-ink-900">{{ text('shop::checkout.point_title') }}</p>
+                                    @if ($geowidgetToken !== null)
+                                        <div class="h-[420px] overflow-hidden rounded-xl bg-white">
+                                            <inpost-geowidget onpoint="onpointselect" token="{{ $geowidgetToken }}" language="{{ app()->getLocale() === 'pl' ? 'pl' : 'en' }}" config="parcelCollect"></inpost-geowidget>
+                                        </div>
+                                        <p class="m-0 text-sm text-ink-700" id="checkout-point-label" aria-live="polite">{{ old('shipping_point') }}</p>
+                                    @endif
+                                    <x-shop::field id="checkout-point" name="shipping_point" :label="text('shop::checkout.point')" :value="old('shipping_point')" maxlength="32" autocomplete="off" />
+                                    <p class="m-0 text-[13px] text-ink-400">{{ text('shop::checkout.point_hint') }}</p>
+                                </div>
+                            @endif
+                        @endif
+                    </section>
+                @endif
 
                 <section class="flex flex-col gap-4 rounded-2xl border border-line-200 p-6" aria-labelledby="checkout-billing">
                     <h2 class="m-0 flex items-center gap-2 text-lg font-extrabold" id="checkout-billing"><x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::Company" />{{ text('shop::checkout.billing') }}</h2>

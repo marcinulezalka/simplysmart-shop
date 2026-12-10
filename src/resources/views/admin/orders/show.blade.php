@@ -1,6 +1,7 @@
 {{-- Karta zamówienia w panelu (Http\Controllers\Admin\OrderController::show): stan, kontakt, pozycje z kwotami, adresy
 i uwagi, płatności u operatora (etap 7); z `orders.manage` zmiana stanu (dalej według OrderStatus::next()) i anulowanie,
-które oddaje towar do magazynów i zwraca płatność. $order (Models\Order z `items` i `payments`), $canManage. --}}
+które oddaje towar do magazynów i zwraca płatność; dostawa i przesyłki (etap 8): nadanie u przewoźnika metody, odświeżenie i etykieta PDF.
+$order (Models\Order z `items`, `payments`, `shipments`), $canManage, $canShip, $method (?Models\ShippingMethod). --}}
 @extends('shop::admin.layouts.panel')
 
 @php($money = \Simplysmart\Shop\Support\Money::class)
@@ -85,6 +86,70 @@ które oddaje towar do magazynów i zwraca płatność. $order (Models\Order z `
             </section>
         @endforeach
     </div>
+    @if ($order->shipping_method_name !== null)
+        <h2 class="pg-panel__heading">{{ text('shop::admin.shipping.section') }}</h2>
+        <p>
+            {{ $order->shipping_method_name }}@if ($order->shipping_carrier !== null) <span class="pg-badge">{{ $order->shipping_carrier->label() }}</span>@endif
+            @if ($order->shipping_point !== null) · {{ text('shop::checkout.point') }} <code>{{ $order->shipping_point }}</code>@endif
+            @if ($order->cash_on_delivery) <span class="pg-badge pg-badge--info">{{ text('shop::admin.shipping.cod', ['total' => $money::display($order->total)]) }}</span>@endif
+            · {{ text('shop::admin.shipping.weight', ['weight' => local_number($order->weight / 1000, 2)]) }}
+        </p>
+        @if ($order->shipments->isNotEmpty())
+            <ul class="pg-panel__entries">
+                @foreach ($order->shipments->sortBy('id') as $shipment)
+                    <li class="pg-panel__entry pg-card pg-card--outlined">
+                        <div class="pg-panel__entry-head">
+                            <div class="pg-panel__entry-text">
+                                <h3 class="pg-panel__entry-name pg-title-medium">{{ $shipment->carrier->label() }} <code>{{ $shipment->tracking_number ?? text('shop::admin.shipping.tracking_pending') }}</code></h3>
+                                <p class="pg-panel__entry-meta"><span class="pg-badge">{{ $shipment->status->label() }}</span>@if ($shipment->tracking_url !== null) <a href="{{ $shipment->tracking_url }}" rel="noopener" target="_blank">{{ text('shop::admin.shipping.track') }}</a>@endif</p>
+                            </div>
+                        </div>
+                        @if ($canManage)
+                            <div class="pg-panel__entry-actions">
+                                <a class="pg-button pg-button--tonal" href="{{ route('shop_admin.shipments.label', ['shipment' => $shipment->token]) }}"><x-polygon::icon name="download" />{{ text('shop::admin.shipping.label') }}</a>
+                                <form method="POST" action="{{ route('shop_admin.shipments.refresh', ['shipment' => $shipment->token]) }}">
+                                    @csrf
+                                    <button class="pg-button pg-button--text" type="submit"><x-polygon::icon name="redo" />{{ text('shop::admin.shipping.refresh') }}</button>
+                                </form>
+                            </div>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+        @if ($canManage && $canShip)
+            <form class="pg-panel__section pg-card pg-card--outlined" method="POST" action="{{ route('shop_admin.orders.shipments.store', ['order' => $order->token]) }}">
+                @csrf
+                <h3 class="pg-card__title">{{ text('shop::admin.shipping.ship') }}</h3>
+                <div class="pg-panel__fields pg-panel__fields--row">
+                    @foreach (['weight' => max(1, $order->weight), 'length' => $method?->parcel_length ?? 30, 'width' => $method?->parcel_width ?? 20, 'height' => $method?->parcel_height ?? 10] as $field => $default)
+                        <div @class(['pg-text-field', 'pg-text-field--invalid' => $errors->has($field)])>
+                            <input class="pg-text-field__input" id="ship-{{ $field }}" name="{{ $field }}" type="number" min="1" value="{{ old($field, $default) }}" required placeholder=" ">
+                            <label class="pg-text-field__label" for="ship-{{ $field }}">{{ text('shop::admin.shipping.parcel_' . $field) }}</label>
+                        </div>
+                    @endforeach
+                    @if ($order->shipping_carrier === \Simplysmart\Shop\Enums\ShippingCarrier::InpostLocker)
+                        <div class="pg-text-field">
+                            <select class="pg-text-field__input" id="ship-template" name="template">
+                                @foreach (\Simplysmart\Shop\Models\ShippingMethod::PARCEL_TEMPLATES as $template)
+                                    <option value="{{ $template }}" @selected(old('template', $method?->parcel_template) === $template)>{{ text('shop::admin.shipping.templates.' . $template) }}</option>
+                                @endforeach
+                            </select>
+                            <label class="pg-text-field__label" for="ship-template">{{ text('shop::admin.shipping.parcel_template') }}</label>
+                        </div>
+                    @endif
+                    <div class="pg-text-field">
+                        <input class="pg-text-field__input" id="ship-insurance" name="insurance" value="{{ old('insurance') }}" inputmode="decimal" placeholder=" ">
+                        <label class="pg-text-field__label" for="ship-insurance">{{ text('shop::admin.shipping.parcel_insurance') }}</label>
+                    </div>
+                </div>
+                @error('shipment')
+                    <p class="pg-panel__danger">{{ $message }}</p>
+                @enderror
+                <p><button class="pg-button" type="submit"><x-polygon::icon name="publish" />{{ text('shop::admin.shipping.ship_action') }}</button></p>
+            </form>
+        @endif
+    @endif
     @if ($order->payments->isNotEmpty())
         @php($paymentLabel = fn (string $field) => text_data('shop::' . \Simplysmart\Shop\Models\Payment::class, $field))
         <h2 class="pg-panel__heading">{{ text('shop::admin.orders.payments') }}</h2>

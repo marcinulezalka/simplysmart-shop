@@ -22,6 +22,7 @@ use Simplysmart\Polygon\Models\DataModel;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Models\Relations\BelongsToOrganization;
 use Simplysmart\Shop\Enums\OrderStatus;
+use Simplysmart\Shop\Enums\ShippingCarrier;
 use Simplysmart\Shop\Orders\OrderAddress;
 
 /**
@@ -29,7 +30,8 @@ use Simplysmart\Shop\Orders\OrderAddress;
  * kupujący, kontakt (e-mail, telefon), konto klienta (gość — null), kwoty brutto w groszach (produkty, rabat, dostawa —
  * od etapu 8, razem), kod rabatowy jako tekst z chwili złożenia (kod może później zniknąć), darmowa dostawa z kodu,
  * adres dostawy i do faktury jako kopia (Orders\OrderAddress), uwagi, język witryny, czas złożenia, anulowania i opłacenia
- * oraz termin płatności (płatności — Models\Payment, etap 7).
+ * oraz termin płatności (płatności — Models\Payment, etap 7), dostawa (metoda, przewoźnik, punkt odbioru, pobranie,
+ * waga — etap 8; przesyłki — Models\Shipment).
  * Tworzy je tylko Orders\PlaceOrder.
  *
  * @property int $organization_id
@@ -54,6 +56,14 @@ use Simplysmart\Shop\Orders\OrderAddress;
  * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $payment_due_at
  * @property-read Collection<int, Payment> $payments
+ * @property int|null $shipping_method_id
+ * @property string|null $shipping_method_name
+ * @property ShippingCarrier|null $shipping_carrier
+ * @property string|null $shipping_point
+ * @property bool $cash_on_delivery
+ * @property int $cod_fee
+ * @property int $weight
+ * @property-read Collection<int, Shipment> $shipments
  * @property-read Collection<int, OrderItem> $items
  * @property-read ShopAccount|null $account
  */
@@ -108,6 +118,23 @@ final class Order extends DataModel
     /** Termin płatności; po nim nieopłacone zamówienie jest anulowane. Null — bez płatności online. */
     public const string PAYMENT_DUE_AT = 'payment_due_at';
 
+    /** Nazwa metody dostawy na witrynie z chwili złożenia (etap 8). */
+    public const string SHIPPING_METHOD_NAME = 'shipping_method_name';
+
+    public const string SHIPPING_CARRIER = 'shipping_carrier';
+
+    /** Punkt odbioru (kod paczkomatu InPost). */
+    public const string SHIPPING_POINT = 'shipping_point';
+
+    /** Płatność przy odbiorze — bez płatności online i terminu płatności. */
+    public const string CASH_ON_DELIVERY = 'cash_on_delivery';
+
+    /** Dopłata za pobranie w groszach (część `shipping_total`). */
+    public const string COD_FEE = 'cod_fee';
+
+    /** Waga produktów w gramach (z wag wariantów). */
+    public const string WEIGHT = 'weight';
+
     protected $table = self::TABLE;
 
     /**
@@ -137,6 +164,14 @@ final class Order extends DataModel
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class, self::FOREIGN_KEY);
+    }
+
+    /**
+     * @return HasMany<Shipment, $this>
+     */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class, self::FOREIGN_KEY);
     }
 
     public function isPaid(): bool
@@ -181,6 +216,13 @@ final class Order extends DataModel
             self::CANCELLED_AT => 'immutable_datetime',
             self::PAID_AT => 'immutable_datetime',
             self::PAYMENT_DUE_AT => 'immutable_datetime',
+            ShippingMethod::FOREIGN_KEY => 'integer',
+            self::SHIPPING_METHOD_NAME => 'string',
+            self::SHIPPING_CARRIER => ShippingCarrier::class,
+            self::SHIPPING_POINT => 'string',
+            self::CASH_ON_DELIVERY => 'boolean',
+            self::COD_FEE => 'integer',
+            self::WEIGHT => 'integer',
         ];
     }
 }

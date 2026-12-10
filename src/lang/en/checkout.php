@@ -30,4 +30,13 @@ return [
     'thanks_title' => 'Thank you for your order',
     'thanks_lead' => 'Order number: :number. We sent the confirmation to :email.',
     'create_account' => 'Create an account',
+    'shipping_method' => 'Delivery method',
+    'methods_for' => 'Prices for the delivery country: :country. If you change the country, we check availability when you order.',
+    'no_methods' => 'We do not deliver to :country.',
+    'free' => 'Free',
+    'cash_on_delivery' => 'I will pay on delivery — :methods',
+    'point_title' => 'Parcel locker',
+    'point' => 'Parcel locker code',
+    'point_hint' => 'Choose a parcel locker on the map or type its code, e.g. KRA010.',
+    'shipping_unavailable' => 'The chosen delivery method cannot handle this order (country, weight, cash on delivery or no parcel locker).',
 ];

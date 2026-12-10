@@ -21,4 +21,7 @@ return [
     'placed' => 'Złożone :date · :status',
     'open' => 'Zobacz zamówienie',
     'back' => 'Wszystkie zamówienia',
+    'cash_on_delivery' => 'Płatność przy odbiorze',
+    'cash_on_delivery_total' => 'Płatność przy odbiorze: :total',
+    'tracking' => 'Numer przesyłki',
 ];

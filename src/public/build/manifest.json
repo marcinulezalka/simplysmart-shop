@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-Ce5kyVBf.css",
+    "file": "assets/app-B9q0WdH3.css",
     "name": "app",
     "names": [
       "app.css"
@@ -69,5 +69,11 @@
   "resources/fonts/roboto-mono/roboto-mono-latin-ext-700-normal.woff2": {
     "file": "assets/roboto-mono-latin-ext-700-normal-B3oRrrRC.woff2",
     "src": "resources/fonts/roboto-mono/roboto-mono-latin-ext-700-normal.woff2"
+  },
+  "resources/js/checkout.js": {
+    "file": "assets/checkout-CWf4gAuz.js",
+    "name": "checkout",
+    "src": "resources/js/checkout.js",
+    "isEntry": true
   }
 }

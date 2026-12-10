@@ -21,4 +21,7 @@ return [
     'placed' => 'Placed :date · :status',
     'open' => 'View order',
     'back' => 'All orders',
+    'cash_on_delivery' => 'Cash on delivery',
+    'cash_on_delivery_total' => 'Cash on delivery: :total',
+    'tracking' => 'Tracking number',
 ];

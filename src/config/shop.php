@@ -132,6 +132,44 @@ return [
     ],
 
     /*
+     * Dostawy (etap 8, Shipping\ShippingSettings): klucze przewoźników z tego samego osobnego pliku kluczy co płatności
+     * (`.env.payments`): InPost (`INPOST_API_TOKEN`, `INPOST_ORGANIZATION_ID`, `INPOST_GEOWIDGET_TOKEN` — publiczny
+     * token mapy paczkomatów, `INPOST_SANDBOX`), Polkurier (`POLKURIER_LOGIN`, `POLKURIER_TOKEN`, `POLKURIER_SANDBOX`),
+     * Apaczka (`APACZKA_APP_ID`, `APACZKA_APP_SECRET`), konto zwrotu pobrań (`COD_BANK_ACCOUNT`). Nadawca przesyłek
+     * (adres sklepu) — zwykłe zmienne `SHOP_SENDER_*` w `.env`.
+     */
+    'shipping' => [
+        'sender' => [
+            'name' => env('SHOP_SENDER_NAME'),
+            'person' => env('SHOP_SENDER_PERSON'),
+            'street' => env('SHOP_SENDER_STREET'),
+            'building' => env('SHOP_SENDER_BUILDING'),
+            'postal_code' => env('SHOP_SENDER_POSTAL_CODE'),
+            'city' => env('SHOP_SENDER_CITY'),
+            'country' => env('SHOP_SENDER_COUNTRY', 'PL'),
+            'phone' => env('SHOP_SENDER_PHONE'),
+            'email' => env('SHOP_SENDER_EMAIL'),
+        ],
+        'cod_bank_account' => $payments['COD_BANK_ACCOUNT'] ?? null,
+        'inpost' => [
+            'token' => $payments['INPOST_API_TOKEN'] ?? null,
+            'organization_id' => $payments['INPOST_ORGANIZATION_ID'] ?? null,
+            'geowidget_token' => $payments['INPOST_GEOWIDGET_TOKEN'] ?? null,
+            'sandbox' => in_array(strtolower($payments['INPOST_SANDBOX'] ?? 'false'), ['1', 'true', 'yes', 'on'], true),
+        ],
+        'polkurier' => [
+            'login' => $payments['POLKURIER_LOGIN'] ?? null,
+            'token' => $payments['POLKURIER_TOKEN'] ?? null,
+            'sandbox' => in_array(strtolower($payments['POLKURIER_SANDBOX'] ?? 'false'), ['1', 'true', 'yes', 'on'], true),
+        ],
+        'apaczka' => [
+            'app_id' => $payments['APACZKA_APP_ID'] ?? null,
+            'app_secret' => $payments['APACZKA_APP_SECRET'] ?? null,
+        ],
+        'labels_disk' => env('SHOP_LABELS_DISK', 'local'),
+    ],
+
+    /*
      * Witryna sklepu na `/` (routes/root.php, po trasach aplikacji) — tylko na środowisku sklepu (SHOP_STOREFRONT=true):
      * katalog organizacji o tokenie SHOP_ORGANIZATION (Storefront\StorefrontContext), produkty na stronie listy.
      */

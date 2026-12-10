@@ -21,6 +21,9 @@ z kontem dostaje odnośnik do zamówienia w panelu. $order (Models\Order). --}}
         @if ($order->discount_total > 0)
             <tr><td style="padding:4px 0 0;font-size:14px;color:#047857;">{{ text_email('shop::order_placed.discount', ['code' => (string) $order->discount_code]) }}</td><td style="padding:4px 0 0;text-align:right;font-size:14px;color:#047857;">−{{ $money::display($order->discount_total) }}</td></tr>
         @endif
+        @if ($order->shipping_method_name !== null)
+            <tr><td style="padding:4px 0 0;font-size:14px;">{{ $order->shipping_method_name }}@if ($order->shipping_point !== null) ({{ $order->shipping_point }})@endif @if ($order->cash_on_delivery) · {{ text_email('shop::order_placed.cash_on_delivery') }}@endif</td><td style="padding:4px 0 0;text-align:right;font-size:14px;">{{ $money::display($order->shipping_total) }}</td></tr>
+        @endif
         <tr><td style="padding:8px 0 0;font-size:16px;font-weight:700;">{{ text_email('shop::order_placed.total') }}</td><td style="padding:8px 0 0;text-align:right;font-size:16px;font-weight:700;">{{ $money::display($order->total) }}</td></tr>
     </table>
     @foreach (['shipping' => $order->shippingAddress(), 'billing' => $order->billingAddress()] as $role => $address)
@@ -34,6 +37,8 @@ z kontem dostaje odnośnik do zamówienia w panelu. $order (Models\Order). --}}
     @if ($payUrl !== null)
         <p style="margin:0 0 12px;font-size:14px;">{{ text_email('shop::order_placed.pay_until', ['date' => local_date($order->payment_due_at ?? $order->placed_at, 'L LT')]) }}</p>
         <p style="margin:0 0 20px;"><a href="{{ $payUrl }}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#059669;color:#ffffff;font-weight:700;text-decoration:none;">{{ text_email('shop::order_placed.pay') }}</a></p>
+    @elseif ($order->cash_on_delivery)
+        <p style="margin:0 0 20px;font-size:14px;">{{ text_email('shop::order_placed.cod_info') }}</p>
     @elseif ($order->payment_due_at === null)
         <p style="margin:0 0 20px;font-size:14px;">{{ text_email('shop::order_placed.payment_later') }}</p>
     @endif

@@ -26,6 +26,7 @@ use Simplysmart\Shop\Http\Controllers\Admin\FooterController;
 use Simplysmart\Shop\Http\Controllers\Admin\OrderController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
+use Simplysmart\Shop\Http\Controllers\Admin\ShippingMethodController;
 use Simplysmart\Shop\Http\Controllers\Admin\StockController;
 use Simplysmart\Shop\Http\Controllers\Admin\WarehouseController;
 
@@ -44,6 +45,7 @@ final readonly class AdminNavigation
     private const array SALES = [
         OrderController::INDEX => ['orders', 'inbox'],
         DiscountCodeController::INDEX => ['discount_codes', 'invoice'],
+        ShippingMethodController::INDEX => ['shipping_methods', 'globe'],
     ];
 
     /** Sekcje katalogu: krótka nazwa trasy → klucz tekstów `shop::admin.sections.*` i ikona panelu polygonu. */

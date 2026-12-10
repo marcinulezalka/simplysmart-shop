@@ -22,6 +22,7 @@ export default {
         rollupOptions: {
             input: [
                 'resources/css/app.css',
+                'resources/js/checkout.js',
             ],
         },
     },

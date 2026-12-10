@@ -23,6 +23,8 @@ use Simplysmart\Shop\Http\Controllers\Admin\PageController;
 use Simplysmart\Shop\Http\Controllers\Admin\PageSectionController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductImageController;
+use Simplysmart\Shop\Http\Controllers\Admin\ShipmentController;
+use Simplysmart\Shop\Http\Controllers\Admin\ShippingMethodController;
 use Simplysmart\Shop\Http\Controllers\Admin\StockController;
 use Simplysmart\Shop\Http\Controllers\Admin\VariantController;
 use Simplysmart\Shop\Http\Controllers\Admin\WarehouseController;
@@ -36,7 +38,7 @@ Route::view('dashboard', 'shop::admin.dashboard')->name('dashboard');
 
 /*
  * Sprzedaż (etap 6): zamówienia — podgląd z `orders.view` albo `orders.manage`, zmiana stanu i anulowanie tylko
- * z `orders.manage`; kody rabatowe z `promotions.manage`. Zmiany z limitem żądań.
+ * z `orders.manage` (także nadanie przesyłki i etykieta, etap 8); kody rabatowe z `promotions.manage`. Zmiany z limitem żądań.
  */
 Route::middleware(ZonePermission::middleware(ShopAdminPermission::OrdersView, ShopAdminPermission::OrdersManage))->group(static function (): void {
     Route::get('orders', [OrderController::class, 'index'])->name(OrderController::INDEX);
@@ -46,6 +48,22 @@ Route::middleware(ZonePermission::middleware(ShopAdminPermission::OrdersView, Sh
 Route::middleware([ZonePermission::middleware(ShopAdminPermission::OrdersManage), 'throttle:60,1'])->group(static function (): void {
     Route::put('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('orders/{order}/shipments', [ShipmentController::class, 'store'])->name('orders.shipments.store');
+    Route::post('shipments/{shipment}/refresh', [ShipmentController::class, 'refresh'])->name('shipments.refresh');
+    Route::get('shipments/{shipment}/label', [ShipmentController::class, 'label'])->name('shipments.label');
+});
+
+/*
+ * Metody dostawy (etap 8): tylko z `sales.configure`, zmiany z limitem żądań.
+ */
+Route::middleware(ZonePermission::middleware(ShopAdminPermission::SalesConfigure))->group(static function (): void {
+    Route::get('shipping/methods', [ShippingMethodController::class, 'index'])->name(ShippingMethodController::INDEX);
+});
+
+Route::middleware([ZonePermission::middleware(ShopAdminPermission::SalesConfigure), 'throttle:60,1'])->group(static function (): void {
+    Route::post('shipping/methods', [ShippingMethodController::class, 'store'])->name('shipping.methods.store');
+    Route::put('shipping/methods/{method}', [ShippingMethodController::class, 'update'])->name('shipping.methods.update');
+    Route::delete('shipping/methods/{method}', [ShippingMethodController::class, 'destroy'])->name('shipping.methods.destroy');
 });
 
 Route::middleware(ZonePermission::middleware(ShopAdminPermission::PromotionsManage))->group(static function (): void {

@@ -21,6 +21,7 @@ use Simplysmart\Polygon\Models\Dictionaries\TaxRate;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Shop\Cart\CartLine;
 use Simplysmart\Shop\Cart\CartSummaries;
+use Simplysmart\Shop\Cart\CartSummary;
 use Simplysmart\Shop\Cart\ShoppingCart;
 use Simplysmart\Shop\Inventory\InsufficientStock;
 use Simplysmart\Shop\Mail\OrderPlacedMail;
@@ -29,10 +30,13 @@ use Simplysmart\Shop\Models\DiscountCode;
 use Simplysmart\Shop\Models\Order;
 use Simplysmart\Shop\Models\OrderItem;
 use Simplysmart\Shop\Models\Product;
+use Simplysmart\Shop\Models\ShippingMethod;
 use Simplysmart\Shop\Models\ShopAccount;
 use Simplysmart\Shop\Models\Variant;
 use Simplysmart\Shop\Payments\PaymentSettings;
 use Simplysmart\Shop\Providers\ShopServiceProvider;
+use Simplysmart\Shop\Shipping\ShippingQuote;
+use Simplysmart\Shop\Shipping\ShippingQuotes;
 
 /**
  * Złożenie zamówienia z koszyka: najpierw odnowienie rezerwacji poza transakcją (poprawione ilości zostają w koszyku,
@@ -41,7 +45,9 @@ use Simplysmart\Shop\Providers\ShopServiceProvider;
  * zamówienie z kopią pozycji (nazwy, SKU, cena, stawka VAT) i kwotami z Cart\CartSummaries, ruchy sprzedaży
  * (Orders\OrderStock — stan schodzi przy złożeniu), zwolnienie rezerwacji i usunięcie koszyka. Kod rabatowy, który
  * w chwili złożenia nie działa, nie trafia do zamówienia. Przy włączonych płatnościach zamówienie dostaje termin
- * płatności (`shop.payments.cancel_after_hours`). Po zatwierdzeniu idzie potwierdzenie na e-mail zamówienia.
+ * płatności (`shop.payments.cancel_after_hours`) — chyba że klient płaci przy odbiorze. Dostawa (etap 8): cena wybranej
+ * metody dla kraju, wagi i wartości produktów (Shipping\ShippingQuotes) z dopłatą za pobranie; organizacja bez metod
+ * dostawy przyjmuje zamówienie bez dostawy. Po zatwierdzeniu idzie potwierdzenie na e-mail zamówienia.
  */
 final readonly class PlaceOrder
 {
@@ -53,10 +59,12 @@ final readonly class PlaceOrder
         private OrderStock $stock,
         private Mailer $mailer,
         private PaymentSettings $payments,
+        private ShippingQuotes $shipping,
     ) {}
 
     /**
      * @throws CartChanged gdy koszyk jest pusty albo zmienił się przy odnowieniu rezerwacji
+     * @throws ShippingUnavailable gdy metoda dostawy nie obsługuje zamówienia
      */
     public function handle(Cart $cart, CheckoutData $data, ?ShopAccount $customer): Order
     {
@@ -88,6 +96,9 @@ final readonly class PlaceOrder
         $organization = Organization::query()->findOrFail($locked->organization_id);
         $now = CarbonImmutable::now();
         $discount = $summary->discount !== null && $summary->discount->works() ? $summary->discount : null;
+        $quote = $this->shippingQuote($organization, $summary, $data);
+        $shippingTotal = $quote?->total() ?? 0;
+        $cashOnDelivery = $quote !== null && $quote->cashOnDelivery;
 
         $order = (new Order())->forceFill([
             Organization::FOREIGN_KEY => $organization->id,
@@ -98,8 +109,8 @@ final readonly class PlaceOrder
             Order::PHONE => $data->phone,
             Order::SUBTOTAL => $summary->subtotal(),
             Order::DISCOUNT_TOTAL => $summary->discountTotal(),
-            Order::SHIPPING_TOTAL => $summary->freeShipping() ? 0 : $summary->shipping,
-            Order::TOTAL => $summary->total(),
+            Order::SHIPPING_TOTAL => $shippingTotal,
+            Order::TOTAL => max(0, $summary->subtotal() - $summary->discountTotal()) + $shippingTotal,
             DiscountCode::FOREIGN_KEY => $discount?->code->id,
             Order::DISCOUNT_CODE => $discount?->code->code,
             Order::FREE_SHIPPING => $summary->freeShipping(),
@@ -108,7 +119,14 @@ final readonly class PlaceOrder
             Order::NOTES => $data->notes,
             Order::LOCALE => $data->locale,
             Order::PLACED_AT => $now,
-            Order::PAYMENT_DUE_AT => $this->payments->enabled() ? $now->addHours($this->payments->cancelAfterHours()) : null,
+            Order::PAYMENT_DUE_AT => $this->payments->enabled() && ! $cashOnDelivery ? $now->addHours($this->payments->cancelAfterHours()) : null,
+            ShippingMethod::FOREIGN_KEY => $quote?->method->id,
+            Order::SHIPPING_METHOD_NAME => $quote?->method->translatedName($data->locale),
+            Order::SHIPPING_CARRIER => $quote?->method->carrier,
+            Order::SHIPPING_POINT => $quote !== null && $quote->method->requires_point ? $data->shippingPoint : null,
+            Order::CASH_ON_DELIVERY => $cashOnDelivery,
+            Order::COD_FEE => $quote->codFee ?? 0,
+            Order::WEIGHT => $summary->weight(),
         ]);
         $order->save();
 
@@ -119,6 +137,24 @@ final readonly class PlaceOrder
         $this->carts->clear($locked);
 
         return $order;
+    }
+
+    /**
+     * Cena wybranej metody; null — organizacja nie ma metod dostawy (dostawa uzgadniana poza sklepem).
+     *
+     * @throws ShippingUnavailable
+     */
+    private function shippingQuote(Organization $organization, CartSummary $summary, CheckoutData $data): ?ShippingQuote
+    {
+        if (! $this->shipping->hasMethods($organization)) {
+            return null;
+        }
+        $quote = $data->shippingMethod === null ? null : $this->shipping->quote($organization, $data->shippingMethod, $data->shippingCountryId, $summary->weight(), $summary->subtotal(), $summary->freeShipping(), $data->cashOnDelivery);
+        if ($quote === null || ($quote->method->requires_point && $data->shippingPoint === null)) {
+            throw new ShippingUnavailable();
+        }
+
+        return $quote;
     }
 
     private function item(Order $order, CartLine $line): void

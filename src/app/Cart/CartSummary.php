@@ -47,6 +47,14 @@ final readonly class CartSummary
         return array_sum(array_map(static fn(CartLine $line): int => $line->quantity, $this->lines));
     }
 
+    /**
+     * Waga produktów w gramach (warianty bez wagi liczą się jako 0).
+     */
+    public function weight(): int
+    {
+        return array_sum(array_map(static fn(CartLine $line): int => ($line->variant->weight ?? 0) * $line->quantity, $this->lines));
+    }
+
     public function subtotal(): int
     {
         return array_sum(array_map(static fn(CartLine $line): int => $line->total(), $this->lines));

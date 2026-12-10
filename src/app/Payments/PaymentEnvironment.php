@@ -16,8 +16,8 @@ namespace Simplysmart\Shop\Payments;
 use Dotenv\Dotenv;
 
 /**
- * Osobny plik środowiskowy płatności (domyślnie `.env.payments` obok `.env`, nazwa w `SHOP_PAYMENTS_ENV`): klucze
- * operatora płatności nie stoją w głównym `.env` ani w bazie. Plik jest czytany do tablicy — nie trafia do zmiennych
+ * Osobny plik kluczy płatności i przewoźników (domyślnie `.env.payments` obok `.env`, nazwa w `SHOP_PAYMENTS_ENV`):
+ * klucze Tpay, InPost, Polkurier i Apaczki nie stoją w głównym `.env` ani w bazie. Plik jest czytany do tablicy — nie trafia do zmiennych
  * procesu (`getenv`, `$_ENV`), więc inne części aplikacji go nie widzą. Brak pliku — pusta tablica (płatności wyłączone).
  */
 final class PaymentEnvironment

@@ -26,4 +26,9 @@ final class ShopAssets
     public const array ENTRIES = [
         'resources/css/app.css',
     ];
+
+    /** @var list<string> Skrypt formularza zamówienia (wybór paczkomatu na mapie InPost, etap 8). */
+    public const array CHECKOUT_ENTRIES = [
+        'resources/js/checkout.js',
+    ];
 }

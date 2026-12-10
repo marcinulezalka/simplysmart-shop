@@ -76,4 +76,16 @@ return [
         'refunded' => 'Refunded',
         'refund_failed' => 'Refund failed — refund manually in the Tpay panel',
     ],
+    'shipping_carrier' => [
+        'manual' => 'No integration',
+        'inpost_locker' => 'InPost Parcel Locker',
+        'inpost_courier' => 'InPost Courier',
+        'polkurier' => 'Polkurier',
+        'apaczka' => 'Apaczka',
+    ],
+    'shipment_status' => [
+        'created' => 'Created',
+        'confirmed' => 'Confirmed',
+        'cancelled' => 'Cancelled',
+    ],
 ];

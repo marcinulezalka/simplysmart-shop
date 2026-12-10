@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Dostawy (etap 8):
+  - Metody dostawy w panelu (`/admiro`, „Metody dostawy”, `sales.configure`): ceny per kraj z progami wagowymi,
+    darmowa dostawa od kwoty, pobranie z dopłatą, przewoźnik (InPost paczkomat i kurier, Polkurier, Apaczka) i domyślna
+    paczka.
+  - W zamówieniu wybór sposobu dostawy z ceną, płatność przy odbiorze (bez Tpay) i paczkomat na mapie InPost albo
+    kodem.
+  - Na karcie zamówienia nadanie przesyłki u przewoźnika, odświeżenie numeru i etykieta PDF; klient dostaje e-mail
+    z numerem przesyłki i widzi go w zamówieniu.
+  - Klucze przewoźników w pliku kluczy `.env.payments`, dane nadawcy w `SHOP_SENDER_*`.
 - Płatności Tpay (etap 7):
   - Po złożeniu zamówienia klient przechodzi na stronę płatności Tpay. Przycisk „Zapłać” jest też na podziękowaniu,
     w panelu klienta i w mailu.

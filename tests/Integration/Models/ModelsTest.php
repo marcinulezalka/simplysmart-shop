@@ -38,6 +38,9 @@ use Simplysmart\Shop\Models\PageTranslation;
 use Simplysmart\Shop\Models\Product;
 use Simplysmart\Shop\Models\ProductImage;
 use Simplysmart\Shop\Models\ProductTranslation;
+use Simplysmart\Shop\Models\Shipment;
+use Simplysmart\Shop\Models\ShippingMethod;
+use Simplysmart\Shop\Models\ShippingRate;
 use Simplysmart\Shop\Models\StockLevel;
 use Simplysmart\Shop\Models\StockMovement;
 use Simplysmart\Shop\Models\StockReservation;
@@ -86,6 +89,9 @@ class ModelsTest extends TestCase
             'order item' => [OrderItem::class],
             'order counter' => [OrderCounter::class],
             'payment' => [Payment::class],
+            'shipping method' => [ShippingMethod::class],
+            'shipping rate' => [ShippingRate::class],
+            'shipment' => [Shipment::class],
         ];
     }
 

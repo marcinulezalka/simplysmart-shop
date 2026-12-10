@@ -25,8 +25,8 @@ use Simplysmart\Shop\Storefront\StorefrontContext;
 
 /**
  * Zamówienie z witryny: e-mail (gość; zalogowany klient zamawia na e-mail konta), telefon, adres dostawy (`shipping.*`,
- * odbiorca to kupujący), adres do faktury (`billing.*`) — chyba że ten sam co dostawy (`billing_same`), uwagi
- * i akceptacja regulaminu. Adresy sprawdza Customers\AddressRules.
+ * odbiorca to kupujący), adres do faktury (`billing.*`) — chyba że ten sam co dostawy (`billing_same`), uwagi,
+ * akceptacja regulaminu oraz dostawa (etap 8): metoda (token), płatność przy odbiorze i kod punktu odbioru. Adresy sprawdza Customers\AddressRules.
  */
 final class CheckoutRequest extends FormRequest
 {
@@ -42,6 +42,15 @@ final class CheckoutRequest extends FormRequest
 
     public const string TERMS = 'terms';
 
+    public const string SHIPPING_METHOD = 'shipping_method';
+
+    public const string CASH_ON_DELIVERY = 'cash_on_delivery';
+
+    public const string SHIPPING_POINT = 'shipping_point';
+
+    /** Kod punktu odbioru (paczkomatu): litery, cyfry i myślniki. */
+    public const string POINT_PATTERN = '/^[A-Z0-9][A-Z0-9-]{2,31}$/';
+
     /**
      * @return array<string, mixed>
      */
@@ -55,6 +64,9 @@ final class CheckoutRequest extends FormRequest
             ...$this->addressRules()->rules(self::BILLING, 'exclude_if:' . self::BILLING_SAME . ',1'),
             Order::NOTES => ['nullable', 'string', 'max:' . Order::NOTES_MAX_LENGTH],
             self::TERMS => ['accepted'],
+            self::SHIPPING_METHOD => ['nullable', 'string', 'max:64'],
+            self::CASH_ON_DELIVERY => ['boolean'],
+            self::SHIPPING_POINT => ['nullable', 'string', 'max:32', 'regex:' . self::POINT_PATTERN],
         ];
     }
 
@@ -83,7 +95,17 @@ final class CheckoutRequest extends FormRequest
             self::PHONE => text('shop::checkout.phone'),
             Order::NOTES => text('shop::checkout.notes'),
             self::TERMS => text('shop::account.register.terms_attribute'),
+            self::SHIPPING_METHOD => text('shop::checkout.shipping_method'),
+            self::SHIPPING_POINT => text('shop::checkout.point'),
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $point = $this->input(self::SHIPPING_POINT);
+        if (is_string($point)) {
+            $this->merge([self::SHIPPING_POINT => mb_strtoupper(trim($point))]);
+        }
     }
 
     public function toCheckoutData(): CheckoutData
@@ -98,6 +120,10 @@ final class CheckoutRequest extends FormRequest
             $this->billingSame() ? $shipping : $this->addressRules()->orderAddress($this, self::BILLING),
             RequestInput::text($this, Order::NOTES),
             $this->container->make(StorefrontContext::class)->locale(),
+            $this->addressRules()->country($this, self::SHIPPING)?->id,
+            RequestInput::text($this, self::SHIPPING_METHOD),
+            $this->boolean(self::CASH_ON_DELIVERY),
+            RequestInput::text($this, self::SHIPPING_POINT),
         );
     }
 

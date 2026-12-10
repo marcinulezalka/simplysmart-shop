@@ -25,6 +25,14 @@ return [
         'open' => 'Zobacz zamówienie',
         'pay' => 'Zapłać za zamówienie',
         'pay_until' => 'Zamówienie czeka na płatność do :date — potem zostanie anulowane.',
+        'cash_on_delivery' => 'za pobraniem',
+        'cod_info' => 'Za zamówienie zapłacisz przy odbiorze.',
+    ],
+    'shipment_sent' => [
+        'subject' => 'Zamówienie :number wysłane',
+        'greeting' => 'Dzień dobry :name,',
+        'lead' => 'zamówienie :number jest w drodze (:method). Numer przesyłki:',
+        'track' => 'Śledź przesyłkę',
     ],
     'order_cancelled' => [
         'subject' => 'Zamówienie :number anulowane',

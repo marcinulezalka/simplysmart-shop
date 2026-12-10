@@ -1,0 +1,1 @@
+document.addEventListener(`onpointselect`,e=>{let t=e.detail??e.details;if(!t||typeof t.name!=`string`)return;let n=document.getElementById(`checkout-point`);n&&(n.value=t.name);let r=document.getElementById(`checkout-point-label`);if(r){let e=t.address??{};r.textContent=[t.name,e.line1,e.line2].filter(Boolean).join(`, `)}});

@@ -25,8 +25,10 @@ use Simplysmart\Polygon\Http\StatusMessage;
 use Simplysmart\Shop\Enums\OrderStatus;
 use Simplysmart\Shop\Enums\ShopAdminPermission;
 use Simplysmart\Shop\Models\Order;
+use Simplysmart\Shop\Models\ShippingMethod;
 use Simplysmart\Shop\Orders\OrderStatuses;
 use Simplysmart\Shop\Queries\OrderList;
+use Simplysmart\Shop\Shipping\Shipments;
 use Simplysmart\Shop\Support\AdminContext;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -67,11 +69,16 @@ final readonly class OrderController
         ]);
     }
 
-    public function show(string $order): View
+    public function show(string $order, Shipments $shipments): View
     {
+        $record = $this->find($order);
+        $method = $record->shipping_method_id === null ? null : ShippingMethod::query()->withoutGlobalScopes()->find($record->shipping_method_id);
+
         return $this->views->make('shop::admin.orders.show', [
-            'order' => $this->find($order),
+            'order' => $record,
             'canManage' => $this->context->can(ShopAdminPermission::OrdersManage),
+            'canShip' => $shipments->canShip($record),
+            'method' => $method,
         ]);
     }
 

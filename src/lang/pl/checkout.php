@@ -30,4 +30,13 @@ return [
     'thanks_title' => 'Dziękujemy za zamówienie',
     'thanks_lead' => 'Numer zamówienia: :number. Potwierdzenie wysłaliśmy na :email.',
     'create_account' => 'Załóż konto',
+    'shipping_method' => 'Sposób dostawy',
+    'methods_for' => 'Ceny dla kraju dostawy: :country. Po zmianie kraju sprawdzimy dostępność przy zamówieniu.',
+    'no_methods' => 'Nie dowozimy do kraju :country.',
+    'free' => 'Za darmo',
+    'cash_on_delivery' => 'Płacę przy odbiorze — :methods',
+    'point_title' => 'Paczkomat',
+    'point' => 'Kod paczkomatu',
+    'point_hint' => 'Wybierz paczkomat na mapie albo wpisz jego kod, np. KRA010.',
+    'shipping_unavailable' => 'Wybrany sposób dostawy nie obsługuje tego zamówienia (kraj, waga, pobranie albo brak paczkomatu).',
 ];
