@@ -521,3 +521,10 @@ Oferty (`Feeds\FeedItems`):
 - Dostępność liczy `Queries\StockAvailability`: w magazynie, na zamówienie albo niedostępny.
 - Ceneo pomija oferty niedostępne. `avail` to 1 dla towaru dostępnego i 99 dla sprzedaży na zamówienie.
 
+## Testy integracji
+
+Lista kontrolna testów Tpay, Fakturowni, InPost, Polkurier, Apaczki, zwrotów, newslettera, sygnalisty i feedów na
+kontach testowych: [testy-integracji.md](testy-integracji.md). Pierwszy krok to `php artisan shop:integrations:check`.
+Komenda sprawdza połączenie z każdą integracją, która ma klucze, tylko odczytem i bez pokazywania kluczy. Wypisuje kody
+przewoźników Polkurier i usługi Apaczki do metod dostawy.
+

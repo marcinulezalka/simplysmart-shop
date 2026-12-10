@@ -20,6 +20,7 @@ use Simplysmart\Polygon\Assets\PackageAssets;
 use Simplysmart\Polygon\Install\InstallFiles;
 use Simplysmart\Polygon\Zones\ZoneServiceProvider;
 use Simplysmart\Shop\Console\Commands\CancelUnpaidOrders;
+use Simplysmart\Shop\Console\Commands\CheckIntegrations;
 use Simplysmart\Shop\Console\Commands\CreateShopAccount;
 use Simplysmart\Shop\Console\Commands\CreateShopAdminAccount;
 use Simplysmart\Shop\Console\Commands\DeliverInvoices;
@@ -69,7 +70,7 @@ final class ShopServiceProvider extends ZoneServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateShopAccount::class, CreateShopAdminAccount::class, PruneStockReservations::class, PruneCarts::class, CancelUnpaidOrders::class, DeliverInvoices::class]);
+            $this->commands([CreateShopAccount::class, CreateShopAdminAccount::class, PruneStockReservations::class, PruneCarts::class, CancelUnpaidOrders::class, DeliverInvoices::class, CheckIntegrations::class]);
             $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
                 $schedule->command(PruneStockReservations::class)->everyFiveMinutes();
                 $schedule->command(PruneCarts::class)->daily();

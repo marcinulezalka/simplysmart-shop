@@ -64,6 +64,17 @@ final readonly class TpayApi
         return is_array($data) ? $data : [];
     }
 
+    /**
+     * Sprawdzenie dostępu (komenda `shop:integrations:check`): pobiera nowy token OAuth.
+     *
+     * @throws PaymentFailed
+     */
+    public function ping(): void
+    {
+        $this->cache->forget($this->tokenKey());
+        $this->token();
+    }
+
     private function token(): string
     {
         $cached = $this->cache->get($this->tokenKey());

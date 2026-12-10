@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Unreleased]
 
+### Added
+
+- `php artisan shop:integrations:check`: sprawdzenie połączenia z Tpay, InPost, Polkurier, Apaczką i Fakturownią
+  (tylko odczyt, bez kluczy w wyniku) i lista kontrolna testów na sandboksach (docs/testy-integracji.md).
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

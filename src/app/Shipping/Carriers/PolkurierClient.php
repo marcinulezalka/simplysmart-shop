@@ -121,6 +121,26 @@ final readonly class PolkurierClient implements CarrierClient
     }
 
     /**
+     * Sprawdzenie dostępu (komenda `shop:integrations:check`): kody przewoźników konta (do `carrier_service` metod).
+     *
+     * @return list<string>
+     *
+     * @throws CarrierFailed
+     */
+    public function ping(): array
+    {
+        $codes = [];
+        foreach ($this->call('available_carriers', []) as $carrier) {
+            $code = is_array($carrier) ? ($carrier['servicecode'] ?? $carrier['code'] ?? null) : $carrier;
+            if (is_string($code) && $code !== '') {
+                $codes[] = $code;
+            }
+        }
+
+        return $codes;
+    }
+
+    /**
      * @param array<string, mixed> $data
      * @return array<array-key, mixed>
      *

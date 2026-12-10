@@ -104,6 +104,29 @@ final readonly class ApaczkaClient implements CarrierClient
     }
 
     /**
+     * Sprawdzenie dostępu (komenda `shop:integrations:check`): usługi konta jako `service_id` → nazwa (do
+     * `carrier_service` metod).
+     *
+     * @return array<string, string>
+     *
+     * @throws CarrierFailed
+     */
+    public function ping(): array
+    {
+        $result = $this->call('service_structure/', []);
+        $services = [];
+        foreach (is_array($result['services'] ?? null) ? $result['services'] : $result as $key => $service) {
+            $id = is_array($service) ? ($service['service_id'] ?? $key) : $key;
+            $name = is_array($service) ? ($service['name'] ?? '') : $service;
+            if ((is_int($id) || is_string($id)) && is_string($name)) {
+                $services[(string) $id] = $name;
+            }
+        }
+
+        return $services;
+    }
+
+    /**
      * Podpis żądania: HMAC-SHA256 z `app_id:trasa:request:expires`.
      */
     public static function signature(string $appId, string $route, string $request, int $expires, string $secret): string

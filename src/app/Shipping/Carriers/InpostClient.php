@@ -123,6 +123,18 @@ final readonly class InpostClient implements CarrierClient
     }
 
     /**
+     * Sprawdzenie dostępu (komenda `shop:integrations:check`): nazwa organizacji ShipX.
+     *
+     * @throws CarrierFailed
+     */
+    public function ping(): string
+    {
+        $data = $this->json($this->send(fn(): Response => $this->request()->get('/v1/organizations/' . rawurlencode($this->organization()))));
+
+        return is_string($data['name'] ?? null) ? $data['name'] : '';
+    }
+
+    /**
      * @param array<array-key, mixed> $data
      */
     private function shipment(array $data): CarrierShipment
