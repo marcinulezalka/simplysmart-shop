@@ -15,7 +15,7 @@ namespace Simplysmart\Shop\Storefront;
 
 /**
  * Wartość cechy rozróżniającej na stronie produktu: nazwa, kolor próbnika, adres wariantu z tą wartością (najbliższego
- * wybranemu w pozostałych cechach) i czy wybrany wariant ją ma.
+ * wybranemu w pozostałych cechach), czy wybrany wariant ją ma i czy wariant docelowy można kupić.
  */
 final readonly class VariantOption
 {
@@ -24,5 +24,6 @@ final readonly class VariantOption
         public ?string $color,
         public string $url,
         public bool $selected,
+        public bool $available = true,
     ) {}
 }

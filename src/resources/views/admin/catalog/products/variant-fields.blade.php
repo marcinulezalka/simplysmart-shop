@@ -51,4 +51,5 @@ każdej cechy rozróżniającej warianty. Po błędzie walidacji wartości wraca
 @endif
 <div class="pg-panel__checks">
     <label class="pg-check"><input class="pg-checkbox" type="checkbox" name="is_active" value="1" @checked($own ? old('is_active') : ($variant?->is_active ?? true))>{{ text('shop::admin.fields.is_active') }}</label>
+    <label class="pg-check"><input class="pg-checkbox" type="checkbox" name="allow_backorder" value="1" @checked($own ? old('allow_backorder') : ($variant?->allow_backorder ?? false))>{{ text_data('shop::' . \Simplysmart\Shop\Models\Variant::class, 'allow_backorder') }}</label>
 </div>

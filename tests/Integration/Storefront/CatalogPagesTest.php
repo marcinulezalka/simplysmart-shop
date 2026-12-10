@@ -16,6 +16,7 @@ namespace Simplysmart\Shop\Tests\Integration\Storefront;
 use Simplysmart\Shop\Catalog\VariantData;
 use Simplysmart\Shop\Catalog\VariantManagement;
 use Simplysmart\Shop\Catalog\VariantPricing;
+use Simplysmart\Shop\Inventory\Reservations;
 use Simplysmart\Shop\Enums\ProductStatus;
 use Simplysmart\Shop\Models\Variant;
 
@@ -53,7 +54,7 @@ class CatalogPagesTest extends StorefrontTestCase
         $this->product(['pl' => 'Botki Nord'], 30000, [$category], featureValueIds: [$black->id]);
         $this->product(['pl' => 'Sneakersy Aero'], 20000, [$category], featureValueIds: [$white->id]);
         $sandals = $this->product(['pl' => 'Sandały Sol'], 10000, [$category]);
-        $this->app->make(VariantManagement::class)->create($sandals, new VariantData('SOL-42', null, 11000, null, null, true, [$size->id]));
+        $this->stock($this->app->make(VariantManagement::class)->create($sandals, new VariantData('SOL-42', null, 11000, null, null, true, [$size->id])), 2);
 
         $this->get('/kategoria/buty')->assertSeeInOrder(['Botki Nord', 'Sandały Sol', 'Sneakersy Aero'])->assertSee('fill="#111827"', false)->assertSee('42');
         $this->get('/kategoria/buty?sort=cena-rosnaco')->assertSeeInOrder(['Sandały Sol', 'Sneakersy Aero', 'Botki Nord']);
@@ -84,6 +85,7 @@ class CatalogPagesTest extends StorefrontTestCase
         $variants = $this->app->make(VariantManagement::class);
         $variants->update($first, new VariantData($first->sku, null, 15000, null, null, true, [$small->id]));
         $largeVariant = $variants->create($product, new VariantData('KOS-L', null, 16000, null, null, true, [$large->id]));
+        $this->stock($largeVariant, 1);
         $this->travel(10)->days();
         $this->app->make(VariantPricing::class)->set($largeVariant, 12000, 16000);
 
@@ -113,5 +115,22 @@ class CatalogPagesTest extends StorefrontTestCase
             ->assertSee('action="' . route('shop.storefront.search') . '"', false)
             ->assertSeeInOrder(['Kobieta', 'Odzież damska', 'Sukienki maxi'])
             ->assertDontSee('Ukryta gałąź');
+    }
+
+    public function test_stock_decides_availability_on_cards_and_the_product_page(): void
+    {
+        $category = $this->category(['pl' => 'Czapki']);
+        $this->product(['pl' => 'Czapka Nord'], 5000, [$category], stock: 0);
+        $backorder = $this->product(['pl' => 'Czapka Szyta'], 9000, [$category], stock: 0);
+        $backorder->variants()->firstOrFail()->forceFill(['allow_backorder' => true])->save();
+        $reserved = $this->product(['pl' => 'Czapka Ostatnia'], 7000, [$category], stock: 1);
+        $this->app->make(Reservations::class)->reserve($reserved->variants()->firstOrFail(), 1, 'koszyk-1');
+
+        $this->get('/kategoria/czapki')->assertSeeInOrder(['Niedostępny', 'Czapka Nord', 'Niedostępny', 'Czapka Ostatnia', 'Czapka Szyta']);
+        $this->get('/produkt/czapka-nord')->assertOk()->assertSee('Niedostępny');
+        $this->get('/produkt/czapka-szyta')->assertOk()->assertSee('Na zamówienie');
+
+        $this->travel(31)->minutes();
+        $this->get('/produkt/czapka-ostatnia')->assertOk()->assertSee('Dostępny');
     }
 }

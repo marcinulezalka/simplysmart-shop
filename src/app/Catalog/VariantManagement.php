@@ -77,6 +77,7 @@ final readonly class VariantManagement
             Variant::EAN => $data->ean,
             Variant::WEIGHT => $data->weight,
             ColumnNames::IS_ACTIVE => $data->active,
+            Variant::ALLOW_BACKORDER => $data->allowBackorder,
         ])->save();
 
         $variant->featureValues()->sync($data->axisValueIds);

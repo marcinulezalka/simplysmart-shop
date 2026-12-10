@@ -32,9 +32,10 @@ final readonly class VariantOptions
 
     /**
      * @param Collection<int, Variant> $variants włączone warianty z `featureValues.feature`
+     * @param array<int, int> $available id wariantu → dostępne sztuki
      * @return list<VariantAxis>
      */
-    public function axes(Collection $variants, Variant $selected, string $slug, string $locale): array
+    public function axes(Collection $variants, Variant $selected, string $slug, string $locale, array $available = []): array
     {
         $values = $variants->flatMap(static fn(Variant $variant) => $variant->featureValues)->unique('id');
         $selectedIds = self::ids($selected);
@@ -56,6 +57,7 @@ final readonly class VariantOptions
                     $value->color,
                     $this->urls->route(CatalogController::PRODUCT, ['slug' => $slug, self::QUERY => $target->token]),
                     in_array($value->id, $selectedIds, true),
+                    ProductCards::buyable($target, $available),
                 );
             }
 

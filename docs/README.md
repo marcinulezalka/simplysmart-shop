@@ -10,7 +10,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 0 | szkielet, strefy `shop` (Tailwind) i `shop_admin` (`/admiro`, M3 panelu polygonu), deploy `shop` | kod gotowy, czeka wdrożenie |
 | 1 | design system z demo2: fonty, ikony, layout, nagłówek, stopka, karta produktu, ekrany logowania | gotowy |
 | 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b gotowy (kategorie, cechy, produkty z wariantami, cenami i zdjęciami w `/admiro`); 2c gotowy (witryna: kategorie, produkt, wyszukiwarka, mega menu) |
-| 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | 3a gotowy (schemat, ruchy, dostępność, rezerwacje); 3b ekrany `/admiro` i stan na witrynie |
+| 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | gotowy (3a: schemat, ruchy, dostępność, rezerwacje; 3b: ekrany „Stany” i „Magazyny” w `/admiro`, dostępność na witrynie) |
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | — |
 | 5 | konta i panel klienta | — |
 | 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | — |
@@ -160,3 +160,16 @@ Logika:
   tylko pusty magazyn, który nie jest domyślny.
 
 Wygasłe rezerwacje usuwa `shop:reservations:prune` co 5 minut (harmonogram, polygon-cron).
+
+Panel `/admiro`, grupa „Magazyn”:
+- **Stany** (`shop_admin.inventory.stock.*`): `inventory.view` pokazuje warianty ze stanem w każdym magazynie,
+  rezerwacje i dostępne sztuki. Karta wariantu ma dziennik ostatnich 100 ruchów. `inventory.manage` dokłada ruch
+  (przyjęcie, wydanie, korektę do policzonego stanu) i przesunięcie; za mało towaru wraca jako błąd ilości.
+- **Magazyny** (`shop_admin.inventory.warehouses.*`).
+- Flaga `allow_backorder` jest w formularzu wariantu kartoteki.
+
+Na witrynie:
+- Karta produktu bez wariantu, który można kupić, ma odznakę „Niedostępny”. Cena karty to cena najtańszego wariantu,
+  który można kupić.
+- Strona produktu startuje od najtańszego wariantu, który można kupić, i pokazuje „Dostępny”, „Na zamówienie” albo
+  „Niedostępny”. Niedostępne wartości cech są przekreślone.

@@ -55,4 +55,9 @@ return [
         'variant' => 'Wybierz wariant',
         'cart_soon' => 'Zamawianie online wkrótce',
     ],
+    'availability' => [
+        'available' => 'Dostępny',
+        'backorder' => 'Na zamówienie',
+        'unavailable' => 'Niedostępny',
+    ],
 ];

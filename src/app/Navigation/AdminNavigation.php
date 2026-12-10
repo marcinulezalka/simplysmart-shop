@@ -22,6 +22,8 @@ use Simplysmart\Polygon\Navigation\ZoneNavigation;
 use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
+use Simplysmart\Shop\Http\Controllers\Admin\StockController;
+use Simplysmart\Shop\Http\Controllers\Admin\WarehouseController;
 
 /**
  * Szuflada nawigacji panelu `/admiro` (strefa `shop_admin`, layout `shop::admin.layouts.panel`): sekcje panelu sklepu
@@ -39,6 +41,11 @@ final readonly class AdminNavigation
         ProductController::INDEX => ['products', 'clipboard'],
         CategoryController::INDEX => ['categories', 'list-bulleted'],
         FeatureController::INDEX => ['features', 'grid'],
+    ];
+
+    private const array INVENTORY = [
+        StockController::INDEX => ['stock', 'activity'],
+        WarehouseController::INDEX => ['warehouses', 'building'],
     ];
 
     public function __construct(
@@ -64,14 +71,16 @@ final readonly class AdminNavigation
             ),
         ];
 
-        foreach (self::CATALOG as $route => [$key, $icon]) {
-            $items[] = new NavigationItem(
-                $route,
-                text("shop::admin.sections.{$key}.label"),
-                $icon,
-                text('shop::admin.groups.catalog'),
-                text("shop::admin.sections.{$key}.description"),
-            );
+        foreach (['catalog' => self::CATALOG, 'inventory' => self::INVENTORY] as $group => $sections) {
+            foreach ($sections as $route => [$key, $icon]) {
+                $items[] = new NavigationItem(
+                    $route,
+                    text("shop::admin.sections.{$key}.label"),
+                    $icon,
+                    text("shop::admin.groups.{$group}"),
+                    text("shop::admin.sections.{$key}.description"),
+                );
+            }
         }
 
         return $items;

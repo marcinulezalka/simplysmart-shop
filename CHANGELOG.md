@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Magazyn w panelu `/admiro` (etap 3b):
+  - „Stany”: stan wariantów w magazynach, rezerwacje i dostępność, dziennik ruchów. Ruchy i przesunięcia zapisują
+    role z `inventory.manage`.
+  - „Magazyny”: magazyn sprzedażowy i domyślny.
+  - W formularzu wariantu flaga sprzedaży bez stanu.
+- Witryna pokazuje dostępność: produkt „Niedostępny”, wariant „Dostępny” albo „Na zamówienie”. Strona produktu startuje
+  od najtańszego wariantu, który można kupić.
 - Magazyn (etap 3a):
   - Kilka magazynów w organizacji, z magazynem domyślnym tworzonym przy pierwszym użyciu.
   - Ruchy: przyjęcie, wydanie, korekta, przesunięcie i sprzedaż. Każdy ruch trafia do dziennika ze stanem po ruchu, a stan

@@ -26,7 +26,8 @@ use Simplysmart\Shop\Support\Money;
 /**
  * Karty produktów witryny z kartotek (z załadowanymi treścią, włączonymi wariantami i galerią): nazwa w języku
  * witryny, cena najtańszego wariantu (z „od”, gdy warianty mają różne ceny), cena przed obniżką i odznaka rabatu
- * w procentach, okładka (pierwsze zdjęcie galerii).
+ * w procentach, okładka (pierwsze zdjęcie galerii). Cena i rabat pochodzą z najtańszego wariantu, który można kupić;
+ * produkt bez takiego wariantu dostaje odznakę „Niedostępny”.
  */
 final readonly class ProductCards
 {
@@ -38,10 +39,15 @@ final readonly class ProductCards
         private ProductImages $images,
     ) {}
 
-    public function card(Product $product, string $locale, string $defaultLocale): ?ProductCard
+    /**
+     * @param array<int, int> $available id wariantu → dostępne sztuki (Queries\StockAvailability::forVariants)
+     */
+    public function card(Product $product, string $locale, string $defaultLocale, array $available = []): ?ProductCard
     {
         $translation = Translations::pick($product->translations, $locale, $defaultLocale);
-        $cheapest = $product->variants->sortBy([[CatalogColumns::PRICE, 'asc'], [ColumnNames::ID, 'asc']])->first();
+        $variants = $product->variants->sortBy([[CatalogColumns::PRICE, 'asc'], [ColumnNames::ID, 'asc']]);
+        $buyable = $variants->filter(static fn(Variant $variant): bool => self::buyable($variant, $available));
+        $cheapest = $buyable->first() ?? $variants->first();
 
         if (! $translation instanceof ProductTranslation || ! $cheapest instanceof Variant) {
             return null;
@@ -55,10 +61,20 @@ final readonly class ProductCards
             $this->urls->route(CatalogController::PRODUCT, ['slug' => $translation->slug]),
             $product->variants->pluck(CatalogColumns::PRICE)->unique()->count() > 1 ? text('shop::storefront.from_price', ['price' => $price]) : $price,
             $cheapest->compare_at_price === null ? null : Money::display($cheapest->compare_at_price),
-            self::discountBadge($cheapest),
+            $buyable->isEmpty() ? text('shop::storefront.availability.unavailable') : self::discountBadge($cheapest),
             $cover === null ? null : $this->images->url($cover, self::IMAGE_WIDTH),
             $cover === null ? null : ($cover->translatedName($locale) !== '' ? $cover->translatedName($locale) : $translation->name),
         );
+    }
+
+    /**
+     * Wariant można kupić: sprzedaje się bez stanu albo ma dostępne sztuki.
+     *
+     * @param array<int, int> $available
+     */
+    public static function buyable(Variant $variant, array $available): bool
+    {
+        return $variant->allow_backorder || ($available[$variant->id] ?? 0) > 0;
     }
 
     /**

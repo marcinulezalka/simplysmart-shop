@@ -18,7 +18,9 @@ use Simplysmart\Shop\Http\Controllers\Admin\CategoryController;
 use Simplysmart\Shop\Http\Controllers\Admin\FeatureController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductController;
 use Simplysmart\Shop\Http\Controllers\Admin\ProductImageController;
+use Simplysmart\Shop\Http\Controllers\Admin\StockController;
 use Simplysmart\Shop\Http\Controllers\Admin\VariantController;
+use Simplysmart\Shop\Http\Controllers\Admin\WarehouseController;
 
 /*
  * Panel sklepu po zalogowaniu (strefa `shop_admin`): `dashboard` to cel po logowaniu. Sekcje dostają uprawnienie trasy
@@ -57,4 +59,21 @@ Route::middleware([ZonePermission::middleware(ShopAdminPermission::CatalogManage
     Route::delete('catalog/variants/{variant}', [VariantController::class, 'destroy'])->name('catalog.products.variants.destroy');
     Route::post('catalog/products/{product}/images', [ProductImageController::class, 'store'])->name('catalog.products.images.store');
     Route::delete('catalog/images/{image}', [ProductImageController::class, 'destroy'])->name('catalog.products.images.destroy');
+});
+
+/*
+ * Magazyn (etap 3): podgląd z `inventory.view` albo `inventory.manage`, zmiany tylko z `inventory.manage`.
+ */
+Route::middleware(ZonePermission::middleware(ShopAdminPermission::InventoryView, ShopAdminPermission::InventoryManage))->group(static function (): void {
+    Route::get('inventory/stock', [StockController::class, 'index'])->name(StockController::INDEX);
+    Route::get('inventory/stock/{variant}', [StockController::class, 'show'])->name(StockController::SHOW);
+    Route::get('inventory/warehouses', [WarehouseController::class, 'index'])->name(WarehouseController::INDEX);
+});
+
+Route::middleware([ZonePermission::middleware(ShopAdminPermission::InventoryManage), 'throttle:60,1'])->group(static function (): void {
+    Route::post('inventory/stock/{variant}/movements', [StockController::class, 'storeMovement'])->name('inventory.stock.movements.store');
+    Route::post('inventory/stock/{variant}/transfers', [StockController::class, 'transfer'])->name('inventory.stock.transfers.store');
+    Route::post('inventory/warehouses', [WarehouseController::class, 'store'])->name('inventory.warehouses.store');
+    Route::put('inventory/warehouses/{warehouse}', [WarehouseController::class, 'update'])->name('inventory.warehouses.update');
+    Route::delete('inventory/warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->name('inventory.warehouses.destroy');
 });

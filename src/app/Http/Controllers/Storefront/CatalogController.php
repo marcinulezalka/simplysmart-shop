@@ -30,6 +30,7 @@ use Simplysmart\Shop\Models\ProductTranslation;
 use Simplysmart\Shop\Models\Variant;
 use Simplysmart\Shop\Queries\LowestRecentPrice;
 use Simplysmart\Shop\Queries\StorefrontCategories;
+use Simplysmart\Shop\Queries\StockAvailability;
 use Simplysmart\Shop\Queries\StorefrontProducts;
 use Simplysmart\Shop\Storefront\ProductCard;
 use Simplysmart\Shop\Storefront\ProductCards;
@@ -43,7 +44,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Katalog na witrynie (`routes/root.php`): lista kategorii (z podkategoriami) z filtrami cech i sortowaniem,
  * wyniki wyszukiwania (nazwa, SKU) i strona produktu z wyborem wariantu, galerią, ceną z najniższą ceną z 30 dni
- * przed obniżką (Omnibus), opisem i cechami. Pokazuje katalog organizacji z `shop.storefront.organization`.
+ * przed obniżką (Omnibus), dostępnością (Queries\StockAvailability — domyślnie najtańszy wariant, który można kupić),
+ * opisem i cechami. Pokazuje katalog organizacji z `shop.storefront.organization`.
  */
 final readonly class CatalogController
 {
@@ -71,6 +73,7 @@ final readonly class CatalogController
         private StorefrontCategories $categories,
         private StorefrontProducts $products,
         private ProductCards $cards,
+        private StockAvailability $availability,
         private ViewFactory $views,
     ) {}
 
@@ -114,7 +117,10 @@ final readonly class CatalogController
         $product = $this->products->find($organization, $slug, $locale, $default) ?? throw new NotFoundHttpException();
         $translation = Translations::pick($product->translations, $locale, $default);
         $token = RequestInput::text($request, VariantOptions::QUERY);
-        $variant = ($token === null ? null : $product->variants->firstWhere(ColumnNames::TOKEN, $token)) ?? $product->variants->first();
+        $available = $this->availability->forVariants(array_values($product->variants->map(static fn(Variant $variant): int => $variant->id)->all()));
+        $variant = ($token === null ? null : $product->variants->firstWhere(ColumnNames::TOKEN, $token))
+            ?? $product->variants->first(static fn(Variant $variant): bool => ProductCards::buyable($variant, $available))
+            ?? $product->variants->first();
 
         if (! $translation instanceof ProductTranslation || ! $variant instanceof Variant) {
             throw new NotFoundHttpException();
@@ -128,7 +134,12 @@ final readonly class CatalogController
             'product' => $product,
             'translation' => $translation,
             'variant' => $variant,
-            'axes' => $options->axes($product->variants, $variant, $translation->slug, $locale),
+            'axes' => $options->axes($product->variants, $variant, $translation->slug, $locale, $available),
+            'availability' => match (true) {
+                ($available[$variant->id] ?? 0) > 0 => 'available',
+                $variant->allow_backorder => 'backorder',
+                default => 'unavailable',
+            },
             'lowestPrice' => $variant->compare_at_price === null ? null : $lowest->for($variant),
             'badge' => ProductCards::discountBadge($variant),
             'gallery' => $gallery->map(static fn($image): array => [
@@ -163,11 +174,15 @@ final readonly class CatalogController
         $selected = $this->selectedValues($request, $organization);
         $filter = new ProductFilter($categoryIds, $search, $selected['ids'], $sort);
         $products = $categoryIds === null && $search === null ? null : $this->products->page($organization, $filter, $this->context->perPage());
+        $available = $products === null ? [] : $this->availability->forVariants(array_merge(...array_map(
+            static fn($product): array => array_values($product->variants->map(static fn(Variant $variant): int => $variant->id)->all()),
+            $products->items(),
+        )));
 
         return $this->views->make('shop::storefront.catalog', [
             ...$page,
             'products' => $products,
-            'cards' => $products === null ? [] : array_values(array_filter(array_map(fn($product): ?ProductCard => $this->cards->card($product, $locale, $default), $products->items()))),
+            'cards' => $products === null ? [] : array_values(array_filter(array_map(fn($product): ?ProductCard => $this->cards->card($product, $locale, $default, $available), $products->items()))),
             'facets' => $products === null ? collect() : $this->products->facets($organization, $scope),
             'selected' => $selected['tokens'],
             'sort' => $sort,

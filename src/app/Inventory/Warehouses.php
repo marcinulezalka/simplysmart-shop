@@ -23,7 +23,7 @@ use Simplysmart\Shop\Models\Warehouse;
 
 /**
  * Magazyny organizacji: lista, wyszukanie po tokenie, magazyn domyślny (tworzony przy pierwszym użyciu jako „Magazyn
- * główny”, kod `MAIN`), zapis z jednym domyślnym w organizacji i usunięcie tylko pustego magazynu (bez towaru —
+ * główny”, kod `MAIN`; bez oznaczonego domyślnym — pierwszy założony dostaje tę flagę), zapis z jednym domyślnym w organizacji i usunięcie tylko pustego magazynu (bez towaru —
  * ruchy zostają w dzienniku, magazyn znika miękko).
  */
 final readonly class Warehouses
@@ -60,6 +60,10 @@ final readonly class Warehouses
         $warehouse = $query->first();
 
         if ($warehouse instanceof Warehouse) {
+            if (! $warehouse->is_default) {
+                $warehouse->forceFill([ColumnNames::IS_DEFAULT => true])->save();
+            }
+
             return $warehouse;
         }
 

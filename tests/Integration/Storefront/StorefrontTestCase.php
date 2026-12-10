@@ -26,15 +26,20 @@ use Simplysmart\Shop\Catalog\ProductData;
 use Simplysmart\Shop\Catalog\ProductManagement;
 use Simplysmart\Shop\Catalog\VariantData;
 use Simplysmart\Shop\Enums\ProductStatus;
+use Simplysmart\Shop\Enums\StockMovementType;
+use Simplysmart\Shop\Inventory\StockMovements;
+use Simplysmart\Shop\Inventory\Warehouses;
 use Simplysmart\Shop\Models\Category;
 use Simplysmart\Shop\Models\Feature;
 use Simplysmart\Shop\Models\FeatureValue;
 use Simplysmart\Shop\Models\Product;
+use Simplysmart\Shop\Models\Variant;
 use Simplysmart\Shop\Providers\ShopServiceProvider;
 
 /**
  * Baza testów witryny: trasy z routes/root.php (lokalnie witryna jest wyłączona — SHOP_STOREFRONT), organizacja sklepu
- * w `shop.storefront.organization`, stawka VAT i pomocnicze zapisy katalogu przez klasy panelu.
+ * w `shop.storefront.organization`, stawka VAT i pomocnicze zapisy katalogu przez klasy panelu (produkt dostaje
+ * domyślnie 10 sztuk w magazynie domyślnym).
  */
 abstract class StorefrontTestCase extends ZonePackageTestCase
 {
@@ -82,9 +87,9 @@ abstract class StorefrontTestCase extends ZonePackageTestCase
      * @param list<Category> $categories pierwsza — główna
      * @param list<int> $featureValueIds
      */
-    protected function product(array $names, int $price, array $categories = [], ProductStatus $status = ProductStatus::Published, ?int $compareAtPrice = null, array $featureValueIds = [], string $description = '', ?Organization $organization = null): Product
+    protected function product(array $names, int $price, array $categories = [], ProductStatus $status = ProductStatus::Published, ?int $compareAtPrice = null, array $featureValueIds = [], string $description = '', ?Organization $organization = null, int $stock = 10): Product
     {
-        return $this->app->make(ProductManagement::class)->create(
+        $product = $this->app->make(ProductManagement::class)->create(
             $organization ?? $this->shop,
             new ProductData(
                 $names['pl'],
@@ -98,6 +103,19 @@ abstract class StorefrontTestCase extends ZonePackageTestCase
             ),
             new VariantData(strtoupper(substr($names['pl'], 0, 3)) . '-' . $price, null, $price, $compareAtPrice, null, true),
         );
+        $variant = $product->variants()->firstOrFail();
+
+        if ($stock > 0) {
+            $this->stock($variant, $stock);
+        }
+
+        return $product;
+    }
+
+    protected function stock(Variant $variant, int $quantity): void
+    {
+        $organization = $variant->organization_id === $this->shop->id ? $this->shop : Organization::query()->findOrFail($variant->organization_id);
+        $this->app->make(StockMovements::class)->record($this->app->make(Warehouses::class)->default($organization), $variant, StockMovementType::Receipt, $quantity);
     }
 
     protected function featureValue(string $feature, string $value, bool $axis, ?string $color = null): FeatureValue

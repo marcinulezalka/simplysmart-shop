@@ -2,7 +2,7 @@
 okruszki, galeria (zdjęcia całego produktu i wybranego wariantu, srcset WebP), nazwa, kod, cena z ceną przed obniżką
 i najniższą ceną z 30 dni (Omnibus), wybór wariantu odnośnikami (Storefront\VariantOptions — bez JavaScriptu), krótki
 opis, opis (Markdown jako bezpieczny HTML — View\RichText polygonu) i cechy. Koszyk dochodzi w etapie 6. $product,
-$translation, $variant, $axes, $lowestPrice, $badge, $gallery, $features, $description, $trail, $canonical, $locale. --}}
+$translation, $variant, $axes, $availability (available, backorder, unavailable), $lowestPrice, $badge, $gallery, $features, $description, $trail, $canonical, $locale. --}}
 @extends('shop::layouts.storefront')
 
 @php($money = \Simplysmart\Shop\Support\Money::class)
@@ -57,6 +57,13 @@ $translation, $variant, $axes, $lowestPrice, $badge, $gallery, $features, $descr
                 <p class="mt-2.5 flex items-center gap-1.5 text-[13px] text-ink-400"><x-shop::icon :icon="\Simplysmart\Shop\Enums\Icon::Info" class="sh-icon text-[15px]" />{{ text('shop::storefront.product.lowest_price', ['price' => $money::display($lowestPrice)]) }}</p>
             @endif
 
+            <p @class([
+                'mt-4 flex items-center gap-1.5 text-sm font-semibold',
+                'text-brand-600' => $availability === 'available',
+                'text-ink-500' => $availability === 'backorder',
+                'text-accent-600' => $availability === 'unavailable',
+            ])><x-shop::icon :icon="$availability === 'unavailable' ? \Simplysmart\Shop\Enums\Icon::Error : \Simplysmart\Shop\Enums\Icon::Success" />{{ text('shop::storefront.availability.' . $availability) }}</p>
+
             @if ($translation->short_description !== null)
                 <p class="mt-5 text-[15px] text-ink-500">{{ $translation->short_description }}</p>
             @endif
@@ -71,11 +78,15 @@ $translation, $variant, $axes, $lowestPrice, $badge, $gallery, $features, $descr
                                     'flex min-w-[48px] items-center justify-center gap-2 rounded-[10px] border-[1.5px] px-3 py-3 text-sm font-bold',
                                     'border-ink-900 bg-ink-900 text-white hover:text-white' => $option->selected,
                                     'border-line-200 bg-white text-ink-700 hover:border-ink-900' => ! $option->selected,
+                                    'line-through decoration-ink-300' => ! $option->available,
                                 ]) href="{{ $option->url }}" @if ($option->selected) aria-current="true" @endif>
                                     @if ($option->color !== null)
                                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="{{ $option->color }}" stroke="#e5e7eb" /></svg>
                                     @endif
                                     {{ $option->name }}
+                                    @unless ($option->available)
+                                        <span class="sr-only">({{ text('shop::storefront.availability.unavailable') }})</span>
+                                    @endunless
                                 </a>
                             </li>
                         @endforeach

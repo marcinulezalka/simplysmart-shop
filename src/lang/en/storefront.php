@@ -55,4 +55,9 @@ return [
         'variant' => 'Choose a variant',
         'cart_soon' => 'Online ordering coming soon',
     ],
+    'availability' => [
+        'available' => 'In stock',
+        'backorder' => 'On backorder',
+        'unavailable' => 'Out of stock',
+    ],
 ];
