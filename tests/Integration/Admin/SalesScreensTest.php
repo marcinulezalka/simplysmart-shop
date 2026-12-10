@@ -13,7 +13,12 @@ declare(strict_types=1);
 
 namespace Simplysmart\Shop\Tests\Integration\Admin;
 
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Simplysmart\Polygon\Invoicing\SaveInvoicingAccount;
 use Simplysmart\Polygon\Models\Dictionaries\TaxRate;
+use Simplysmart\Polygon\Models\Invoice;
+use Simplysmart\Polygon\Tests\Fixtures\Fakturownia\FakturowniaStubs;
 use Simplysmart\Shop\Enums\DiscountType;
 use Simplysmart\Shop\Enums\OrderStatus;
 use Simplysmart\Shop\Enums\StockMovementType;
@@ -76,6 +81,22 @@ class SalesScreensTest extends AdminTestCase
         $this->assertNotNull($this->order->cancelled_at);
         $this->assertSame(10, StockLevel::query()->where('variant_id', $this->variant->id)->sole()->quantity);
         $this->assertSame(3, StockMovement::query()->where('type', StockMovementType::Cancellation->value)->sole()->quantity);
+    }
+
+    public function test_sales_issues_an_invoice_from_the_order_card(): void
+    {
+        Http::fake(['*account.json*' => FakturowniaStubs::response('account.ok')]);
+        $this->organization->forceFill(['nip' => '5261040828', 'street' => 'ul. Prosta 2', 'postal_code' => '90-001', 'city' => 'Łódź', 'country_code' => 'PL'])->save();
+        $this->app->make(SaveInvoicingAccount::class)->save($this->organization, 'sklep', 'secret-api-token', null);
+        $this->signInWithRole('sales');
+        Queue::fake();
+
+        $this->get(route('shop_admin.orders.show', ['order' => $this->order->token]))->assertOk()->assertSee('Wystaw fakturę');
+        $this->post(route('shop_admin.orders.invoice.store', ['order' => $this->order->token]))->assertSessionHasNoErrors();
+        $this->post(route('shop_admin.orders.invoice.store', ['order' => $this->order->token]))->assertSessionHasErrors('invoice');
+
+        $invoice = Invoice::query()->sole();
+        $this->assertSame([$invoice->id, '600.00'], [$this->order->refresh()->invoice_id, $invoice->total_gross]);
     }
 
     public function test_support_reads_orders_but_cannot_change_them_and_content_has_no_access(): void

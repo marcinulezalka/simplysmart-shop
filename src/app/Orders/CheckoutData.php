@@ -16,7 +16,8 @@ namespace Simplysmart\Shop\Orders;
 /**
  * Dane zamówienia z formularza witryny: kupujący (imię i nazwisko), e-mail (zalogowany — e-mail konta), telefon, adres
  * dostawy, adres do faktury (ten sam co dostawy, gdy klient nie podał innego), uwagi i język witryny, a od etapu 8 —
- * kraj dostawy (id słownika), metoda dostawy (token), płatność przy odbiorze i punkt odbioru.
+ * kraj dostawy (id słownika), metoda dostawy (token), płatność przy odbiorze i punkt odbioru oraz
+ * prośba o fakturę (etap 9).
  */
 final readonly class CheckoutData
 {
@@ -32,5 +33,6 @@ final readonly class CheckoutData
         public ?string $shippingMethod = null,
         public bool $cashOnDelivery = false,
         public ?string $shippingPoint = null,
+        public bool $invoiceRequested = false,
     ) {}
 }

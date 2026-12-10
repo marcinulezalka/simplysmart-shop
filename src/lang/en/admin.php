@@ -362,4 +362,14 @@ return [
         'parcel_template' => 'Locker size',
         'parcel_insurance' => 'Insurance (PLN)',
     ],
+    'invoices' => [
+        'section' => 'Invoice',
+        'none' => 'No invoice.',
+        'requested' => 'The customer asked for an invoice — it is issued after payment (cash on delivery — when marked completed).',
+        'issue' => 'Issue an invoice',
+        'issued' => 'Invoice for order :number issued — sending to Fakturownia is queued.',
+        'cannot_issue' => 'The invoice cannot be issued: the order already has one, is cancelled or the shop has no Fakturownia account.',
+        'pdf' => 'PDF',
+        'correction' => 'correction',
+    ],
 ];

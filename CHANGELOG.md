@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Faktury (etap 9):
+  - W zamówieniu „Chcę fakturę”: faktura na dane do faktury powstaje po opłaceniu (pobranie — po realizacji),
+    a na karcie zamówienia jest przycisk „Wystaw fakturę”.
+  - Faktury liczone od brutto, z rabatem i dostawą, zawsze na zapłaconą kwotę.
+  - Anulowanie zamówienia z fakturą wystawia fakturę korygującą.
+  - Klient dostaje fakturę i korektę e-mailem z PDF-em i pobiera je z zamówienia w koncie albo z podziękowania.
 - Dostawy (etap 8):
   - Metody dostawy w panelu (`/admiro`, „Metody dostawy”, `sales.configure`): ceny per kraj z progami wagowymi,
     darmowa dostawa od kwoty, pobranie z dopłatą, przewoźnik (InPost paczkomat i kurier, Polkurier, Apaczka) i domyślna

@@ -49,7 +49,7 @@ final readonly class OrderList
     public function findForCustomer(ShopAccount $customer, string $token): ?Order
     {
         $query = Order::query();
-        $query->with('items');
+        $query->with(['items', 'shipments', 'invoice']);
         $query->where(ShopAccount::FOREIGN_KEY, $customer->id)->where(ColumnNames::TOKEN, $token);
 
         return $query->first();
@@ -77,7 +77,7 @@ final readonly class OrderList
     public function find(Organization $organization, string $token): ?Order
     {
         $query = Order::query();
-        $query->with(['items', 'payments', 'shipments']);
+        $query->with(['items', 'payments', 'shipments', 'invoice']);
         $query->where(Organization::FOREIGN_KEY, $organization->id)->where(ColumnNames::TOKEN, $token);
 
         return $query->first();

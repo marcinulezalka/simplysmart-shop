@@ -19,6 +19,7 @@ use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Shop\Enums\OrderStatus;
 use Simplysmart\Shop\Enums\PaymentStatus;
+use Simplysmart\Shop\Invoicing\OrderInvoices;
 use Simplysmart\Shop\Models\Order;
 use Simplysmart\Shop\Models\Payment;
 
@@ -26,7 +27,8 @@ use Simplysmart\Shop\Models\Payment;
  * Płatności zamówień u operatora (Payments\PaymentGateway): rozpoczęcie płatności (każda próba to nowy Models\Payment;
  * zamówienie za 0 zł jest od razu opłacone), zapis powiadomienia (pod blokadą płatności, kwota musi się zgadzać,
  * powtórzone powiadomienie niczego nie zmienia; płatność za zamówienie już anulowane jest od razu zwracana) i pełny
- * zwrot opłaconych płatności (odmowa operatora — stan „zwrot nieudany” do ręcznego zwrotu).
+ * zwrot opłaconych płatności (odmowa operatora — stan „zwrot nieudany” do ręcznego zwrotu). Opłacone zamówienie z prośbą
+ * o fakturę dostaje fakturę (Invoicing\OrderInvoices, etap 9).
  */
 final readonly class OrderPayments
 {
@@ -34,6 +36,7 @@ final readonly class OrderPayments
         private PaymentGateway $gateway,
         private PaymentSettings $settings,
         private ConnectionInterface $database,
+        private OrderInvoices $invoices,
     ) {}
 
     /**
@@ -56,6 +59,7 @@ final readonly class OrderPayments
     {
         if ($order->total === 0) {
             $this->markOrderPaid($order, CarbonImmutable::now());
+            $this->invoices->issueIfRequested($order);
 
             return null;
         }
@@ -88,7 +92,8 @@ final readonly class OrderPayments
      */
     public function record(PaymentNotification $notification): void
     {
-        $refund = $this->database->transaction(function () use ($notification): ?Payment {
+        $paidOrder = null;
+        $refund = $this->database->transaction(function () use ($notification, &$paidOrder): ?Payment {
             $query = Payment::query();
             $query->where(ColumnNames::TOKEN, $notification->paymentToken)->where(Payment::PROVIDER, $this->gateway->name())->lockForUpdate();
             $payment = $query->first() ?? throw new InvalidNotification('Nieznana płatność.');
@@ -106,11 +111,14 @@ final readonly class OrderPayments
             }
             $payment->forceFill([ColumnNames::STATUS => PaymentStatus::Paid, Payment::PAID_AT => $now, Payment::TITLE => $payment->title ?? mb_substr($notification->transactionId, 0, Payment::EXTERNAL_MAX_LENGTH)])->save();
             $order = $this->markOrderPaid(Order::query()->findOrFail($payment->order_id), $now);
+            $paidOrder = $order;
 
             return $order->status === OrderStatus::Cancelled ? $payment : null;
         });
         if ($refund instanceof Payment) {
             $this->refundPayment($refund);
+        } elseif ($paidOrder instanceof Order) {
+            $this->invoices->issueIfRequested($paidOrder);
         }
     }
 

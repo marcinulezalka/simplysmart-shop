@@ -26,7 +26,8 @@ use Simplysmart\Shop\Storefront\StorefrontContext;
 /**
  * Zamówienie z witryny: e-mail (gość; zalogowany klient zamawia na e-mail konta), telefon, adres dostawy (`shipping.*`,
  * odbiorca to kupujący), adres do faktury (`billing.*`) — chyba że ten sam co dostawy (`billing_same`), uwagi,
- * akceptacja regulaminu oraz dostawa (etap 8): metoda (token), płatność przy odbiorze i kod punktu odbioru. Adresy sprawdza Customers\AddressRules.
+ * akceptacja regulaminu oraz dostawa (etap 8): metoda (token), płatność przy odbiorze i kod punktu odbioru, oraz prośba o fakturę (etap 9 —
+ * nabywca z danych do faktury). Adresy sprawdza Customers\AddressRules.
  */
 final class CheckoutRequest extends FormRequest
 {
@@ -48,6 +49,8 @@ final class CheckoutRequest extends FormRequest
 
     public const string SHIPPING_POINT = 'shipping_point';
 
+    public const string INVOICE_REQUESTED = 'invoice_requested';
+
     /** Kod punktu odbioru (paczkomatu): litery, cyfry i myślniki. */
     public const string POINT_PATTERN = '/^[A-Z0-9][A-Z0-9-]{2,31}$/';
 
@@ -66,6 +69,7 @@ final class CheckoutRequest extends FormRequest
             self::TERMS => ['accepted'],
             self::SHIPPING_METHOD => ['nullable', 'string', 'max:64'],
             self::CASH_ON_DELIVERY => ['boolean'],
+            self::INVOICE_REQUESTED => ['boolean'],
             self::SHIPPING_POINT => ['nullable', 'string', 'max:32', 'regex:' . self::POINT_PATTERN],
         ];
     }
@@ -124,6 +128,7 @@ final class CheckoutRequest extends FormRequest
             RequestInput::text($this, self::SHIPPING_METHOD),
             $this->boolean(self::CASH_ON_DELIVERY),
             RequestInput::text($this, self::SHIPPING_POINT),
+            $this->boolean(self::INVOICE_REQUESTED),
         );
     }
 

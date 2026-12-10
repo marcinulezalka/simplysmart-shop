@@ -1,7 +1,7 @@
 {{-- Podziękowanie po złożeniu zamówienia (Http\Controllers\Storefront\CheckoutController::thanks): numer, e-mail
 z potwierdzeniem, szczegóły zamówienia i odnośnik do zamówień w koncie (klient zalogowany) albo do założenia konta
 (gość), stan płatności z przyciskiem płatności (etap 7). $order (Models\Order z `items`), $customer
-(?Models\ShopAccount), $payUrl (?string). --}}
+(?Models\ShopAccount), $payUrl (?string), $invoiceUrl (?string — podpisany PDF faktury, etap 9). --}}
 @extends('shop::layouts.storefront')
 
 @section('title', text('shop::checkout.thanks_title'))
@@ -18,6 +18,9 @@ z potwierdzeniem, szczegóły zamówienia i odnośnik do zamówień w koncie (kl
                     <x-shop::button :href="route(\Simplysmart\Shop\Http\Controllers\Account\OrderController::SHOW, ['order' => $order->token])">{{ text('shop::orders.open') }}</x-shop::button>
                 @else
                     <x-shop::button :href="route('shop.register')">{{ text('shop::checkout.create_account') }}</x-shop::button>
+                @endif
+                @if ($invoiceUrl !== null)
+                    <x-shop::button variant="secondary" :href="$invoiceUrl">{{ text('shop::orders.invoice') }}</x-shop::button>
                 @endif
                 <x-shop::button variant="secondary" :href="route(\Simplysmart\Shop\Http\Controllers\Storefront\PageController::HOME)">{{ text('shop::cart.continue') }}</x-shop::button>
             </div>

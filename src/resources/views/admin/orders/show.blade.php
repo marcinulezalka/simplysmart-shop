@@ -1,7 +1,8 @@
 {{-- Karta zamówienia w panelu (Http\Controllers\Admin\OrderController::show): stan, kontakt, pozycje z kwotami, adresy
 i uwagi, płatności u operatora (etap 7); z `orders.manage` zmiana stanu (dalej według OrderStatus::next()) i anulowanie,
 które oddaje towar do magazynów i zwraca płatność; dostawa i przesyłki (etap 8): nadanie u przewoźnika metody, odświeżenie i etykieta PDF.
-$order (Models\Order z `items`, `payments`, `shipments`), $canManage, $canShip, $method (?Models\ShippingMethod). --}}
+$order (Models\Order z `items`, `payments`, `shipments`, `invoice`), $canManage, $canShip, $method (?Models\ShippingMethod),
+$canInvoice, $correction (?Invoice polygonu) — faktura (etap 9). --}}
 @extends('shop::admin.layouts.panel')
 
 @php($money = \Simplysmart\Shop\Support\Money::class)
@@ -86,6 +87,33 @@ $order (Models\Order z `items`, `payments`, `shipments`), $canManage, $canShip, 
             </section>
         @endforeach
     </div>
+    <h2 class="pg-panel__heading">{{ text('shop::admin.invoices.section') }}</h2>
+    @if ($order->invoice !== null)
+        <p>
+            <span class="pg-badge pg-badge--info">{{ $order->invoice->name }}</span> <span class="pg-badge">{{ $order->invoice->status->label() }}</span>
+            @if ($order->invoice->status === \Simplysmart\Polygon\Enums\InvoiceStatus::Sent)
+                <a class="pg-button pg-button--text" href="{{ route('shop_admin.orders.invoice', ['order' => $order->token]) }}"><x-polygon::icon name="download" />{{ text('shop::admin.invoices.pdf') }}</a>
+            @endif
+            @if ($correction !== null)
+                · {{ text('shop::admin.invoices.correction') }} <span class="pg-badge">{{ $correction->name }}</span> <span class="pg-badge">{{ $correction->status->label() }}</span>
+                @if ($correction->status === \Simplysmart\Polygon\Enums\InvoiceStatus::Sent)
+                    <a class="pg-button pg-button--text" href="{{ route('shop_admin.orders.invoice', ['order' => $order->token, 'korekta' => 1]) }}"><x-polygon::icon name="download" />{{ text('shop::admin.invoices.pdf') }}</a>
+                @endif
+            @endif
+        </p>
+    @else
+        <p class="pg-panel__muted">{{ $order->invoice_requested ? text('shop::admin.invoices.requested') : text('shop::admin.invoices.none') }}@if ($order->invoice_error !== null) — <span class="pg-panel__danger">{{ $order->invoice_error }}</span>@endif</p>
+        @if ($canManage && $canInvoice)
+            <form method="POST" action="{{ route('shop_admin.orders.invoice.store', ['order' => $order->token]) }}">
+                @csrf
+                <button class="pg-button pg-button--tonal" type="submit"><x-polygon::icon name="invoice" />{{ text('shop::admin.invoices.issue') }}</button>
+            </form>
+        @endif
+        @error('invoice')
+            <p class="pg-panel__danger">{{ $message }}</p>
+        @enderror
+    @endif
+
     @if ($order->shipping_method_name !== null)
         <h2 class="pg-panel__heading">{{ text('shop::admin.shipping.section') }}</h2>
         <p>

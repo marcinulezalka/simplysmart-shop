@@ -103,6 +103,10 @@ $shippingOptions (list<Shipping\ShippingQuote> dla $shippingCountry), $geowidget
                         <input class="h-[18px] w-[18px] rounded-[5px] border-2 border-line-200 text-brand-600 focus:ring-brand-600" type="checkbox" name="billing_same" value="1" @checked(old('billing_same', $billing === null || $billing->is($shipping) ? '1' : '0') === '1')>{{ text('shop::checkout.billing_same') }}
                     </label>
                     <p class="m-0 text-[13px] text-ink-400">{{ text('shop::checkout.billing_hint') }}</p>
+                    <input type="hidden" name="invoice_requested" value="0">
+                    <label class="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-ink-900">
+                        <input class="h-[18px] w-[18px] rounded-[5px] border-2 border-line-200 text-brand-600 focus:ring-brand-600" type="checkbox" name="invoice_requested" value="1" @checked(old('invoice_requested') === '1')>{{ text('shop::checkout.invoice_requested') }}
+                    </label>
                     @include('shop::storefront.checkout-address', ['prefix' => 'billing', 'address' => $billing, 'name' => $customer?->name, 'required' => false])
                 </section>
 

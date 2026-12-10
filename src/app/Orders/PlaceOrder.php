@@ -127,6 +127,7 @@ final readonly class PlaceOrder
             Order::CASH_ON_DELIVERY => $cashOnDelivery,
             Order::COD_FEE => $quote->codFee ?? 0,
             Order::WEIGHT => $summary->weight(),
+            Order::INVOICE_REQUESTED => $data->invoiceRequested,
         ]);
         $order->save();
 

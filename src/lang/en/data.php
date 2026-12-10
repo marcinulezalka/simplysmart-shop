@@ -242,6 +242,11 @@ return [
         'cash_on_delivery' => 'Cash on delivery',
         'cod_fee' => 'Cash on delivery fee',
         'weight' => 'Weight (g)',
+        'invoice_requested' => 'Invoice requested',
+        'invoice_id' => 'Invoice',
+        'invoice_error' => 'Invoice error',
+        'invoice_notified_at' => 'Invoice sent to the customer',
+        'correction_notified_at' => 'Correction sent to the customer',
     ],
     'order_item' => [
         'id' => 'Identifier',

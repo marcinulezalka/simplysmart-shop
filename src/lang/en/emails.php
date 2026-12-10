@@ -40,4 +40,12 @@ return [
         'lead' => 'we did not receive the payment for order :number in time, so it has been cancelled.',
         'again' => 'If you still want these products, please place the order again.',
     ],
+    'order_invoice' => [
+        'subject' => 'Invoice :number for order :order',
+        'correction_subject' => 'Correction invoice :number for order :order',
+        'greeting' => 'Hello :name,',
+        'lead' => 'please find attached invoice :number for order :order.',
+        'correction_lead' => 'please find attached correction invoice :number for the cancelled order :order.',
+        'attachment' => 'You can also find the invoice in the order in your account.',
+    ],
 ];

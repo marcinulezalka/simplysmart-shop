@@ -24,4 +24,7 @@ return [
     'cash_on_delivery' => 'Cash on delivery',
     'cash_on_delivery_total' => 'Cash on delivery: :total',
     'tracking' => 'Tracking number',
+    'invoice' => 'Download the invoice',
+    'correction' => 'Download the correction',
+    'invoice_pending' => 'We will issue the invoice after payment and send it by e-mail.',
 ];

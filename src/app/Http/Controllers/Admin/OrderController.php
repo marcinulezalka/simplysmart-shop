@@ -17,6 +17,7 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -24,6 +25,8 @@ use Simplysmart\Polygon\Http\RequestInput;
 use Simplysmart\Polygon\Http\StatusMessage;
 use Simplysmart\Shop\Enums\OrderStatus;
 use Simplysmart\Shop\Enums\ShopAdminPermission;
+use Simplysmart\Shop\Http\Controllers\Storefront\InvoiceController;
+use Simplysmart\Shop\Invoicing\OrderInvoices;
 use Simplysmart\Shop\Models\Order;
 use Simplysmart\Shop\Models\ShippingMethod;
 use Simplysmart\Shop\Orders\OrderStatuses;
@@ -35,7 +38,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Sekcja „Zamówienia” panelu (`orders.view`): lista zamówień organizacji z filtrem stanu i wyszukiwaniem, karta
  * zamówienia z pozycjami, kwotami i adresami, a z `orders.manage` zmiana stanu (dalej według OrderStatus::next())
- * i anulowanie, które oddaje towar do magazynów i zwraca płatność u operatora (Orders\OrderStatuses).
+ * i anulowanie, które oddaje towar do magazynów i zwraca płatność u operatora (Orders\OrderStatuses); faktura
+ * (etap 9): wystawienie przyciskiem i PDF faktury oraz korekty.
  */
 final readonly class OrderController
 {
@@ -69,7 +73,26 @@ final readonly class OrderController
         ]);
     }
 
-    public function show(string $order, Shipments $shipments): View
+    public function issueInvoice(string $order, OrderInvoices $invoices): RedirectResponse
+    {
+        $record = $this->find($order);
+        if (! $invoices->canIssue($record)) {
+            throw ValidationException::withMessages(['invoice' => text('shop::admin.invoices.cannot_issue')]);
+        }
+        $invoice = $invoices->issue($record);
+        if ($invoice === null) {
+            throw ValidationException::withMessages(['invoice' => (string) $record->invoice_error]);
+        }
+
+        return $this->back($record, text('shop::admin.invoices.issued', ['number' => $record->number]));
+    }
+
+    public function invoice(Request $request, OrderInvoices $invoices, string $order): Response
+    {
+        return InvoiceController::download($invoices, $this->find($order), $request->boolean(InvoiceController::CORRECTION));
+    }
+
+    public function show(string $order, Shipments $shipments, OrderInvoices $invoices): View
     {
         $record = $this->find($order);
         $method = $record->shipping_method_id === null ? null : ShippingMethod::query()->withoutGlobalScopes()->find($record->shipping_method_id);
@@ -78,6 +101,8 @@ final readonly class OrderController
             'order' => $record,
             'canManage' => $this->context->can(ShopAdminPermission::OrdersManage),
             'canShip' => $shipments->canShip($record),
+            'canInvoice' => $invoices->canIssue($record),
+            'correction' => $invoices->correction($record),
             'method' => $method,
         ]);
     }

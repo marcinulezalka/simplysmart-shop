@@ -40,4 +40,12 @@ return [
         'lead' => 'nie otrzymaliśmy płatności za zamówienie :number w terminie, więc zostało anulowane.',
         'again' => 'Jeśli nadal chcesz te produkty, złóż zamówienie ponownie.',
     ],
+    'order_invoice' => [
+        'subject' => 'Faktura :number do zamówienia :order',
+        'correction_subject' => 'Faktura korygująca :number do zamówienia :order',
+        'greeting' => 'Dzień dobry :name,',
+        'lead' => 'w załączniku przesyłamy fakturę :number do zamówienia :order.',
+        'correction_lead' => 'w załączniku przesyłamy fakturę korygującą :number do anulowanego zamówienia :order.',
+        'attachment' => 'Fakturę znajdziesz też w zamówieniu na swoim koncie.',
+    ],
 ];

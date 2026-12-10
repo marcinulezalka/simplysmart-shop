@@ -43,11 +43,13 @@ Route::view('dashboard', 'shop::admin.dashboard')->name('dashboard');
 Route::middleware(ZonePermission::middleware(ShopAdminPermission::OrdersView, ShopAdminPermission::OrdersManage))->group(static function (): void {
     Route::get('orders', [OrderController::class, 'index'])->name(OrderController::INDEX);
     Route::get('orders/{order}', [OrderController::class, 'show'])->name(OrderController::SHOW);
+    Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
 });
 
 Route::middleware([ZonePermission::middleware(ShopAdminPermission::OrdersManage), 'throttle:60,1'])->group(static function (): void {
     Route::put('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('orders/{order}/invoice', [OrderController::class, 'issueInvoice'])->name('orders.invoice.store');
     Route::post('orders/{order}/shipments', [ShipmentController::class, 'store'])->name('orders.shipments.store');
     Route::post('shipments/{shipment}/refresh', [ShipmentController::class, 'refresh'])->name('shipments.refresh');
     Route::get('shipments/{shipment}/label', [ShipmentController::class, 'label'])->name('shipments.label');

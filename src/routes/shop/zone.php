@@ -26,6 +26,7 @@ Route::get('konto/profil', [ProfileController::class, 'edit'])->name('profile.ed
 Route::get('konto/adresy', [AddressController::class, 'index'])->name('addresses.index');
 Route::get('konto/zamowienia', [OrderController::class, 'index'])->name('orders.index');
 Route::get('konto/zamowienia/{order}', [OrderController::class, 'show'])->name('orders.show');
+Route::get('konto/zamowienia/{order}/faktura', [OrderController::class, 'invoice'])->name('orders.invoice');
 
 Route::middleware('throttle:30,1')->group(static function (): void {
     Route::put('konto/profil', [ProfileController::class, 'update'])->name('profile.update');

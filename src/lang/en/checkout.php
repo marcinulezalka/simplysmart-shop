@@ -39,4 +39,5 @@ return [
     'point' => 'Parcel locker code',
     'point_hint' => 'Choose a parcel locker on the map or type its code, e.g. KRA010.',
     'shipping_unavailable' => 'The chosen delivery method cannot handle this order (country, weight, cash on delivery or no parcel locker).',
+    'invoice_requested' => 'I want an invoice (for the billing details — a company with a tax ID or a private person)',
 ];

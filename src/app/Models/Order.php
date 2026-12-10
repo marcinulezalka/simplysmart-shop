@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Models\DataModel;
+use Simplysmart\Polygon\Models\Invoice;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Models\Relations\BelongsToOrganization;
 use Simplysmart\Shop\Enums\OrderStatus;
@@ -31,7 +32,8 @@ use Simplysmart\Shop\Orders\OrderAddress;
  * od etapu 8, razem), kod rabatowy jako tekst z chwili złożenia (kod może później zniknąć), darmowa dostawa z kodu,
  * adres dostawy i do faktury jako kopia (Orders\OrderAddress), uwagi, język witryny, czas złożenia, anulowania i opłacenia
  * oraz termin płatności (płatności — Models\Payment, etap 7), dostawa (metoda, przewoźnik, punkt odbioru, pobranie,
- * waga — etap 8; przesyłki — Models\Shipment).
+ * waga — etap 8; przesyłki — Models\Shipment) i faktura (prośba o fakturę, faktura polygonu, błąd, wysłanie klientowi —
+ * etap 9).
  * Tworzy je tylko Orders\PlaceOrder.
  *
  * @property int $organization_id
@@ -64,6 +66,12 @@ use Simplysmart\Shop\Orders\OrderAddress;
  * @property int $cod_fee
  * @property int $weight
  * @property-read Collection<int, Shipment> $shipments
+ * @property bool $invoice_requested
+ * @property int|null $invoice_id
+ * @property string|null $invoice_error
+ * @property CarbonImmutable|null $invoice_notified_at
+ * @property CarbonImmutable|null $correction_notified_at
+ * @property-read Invoice|null $invoice
  * @property-read Collection<int, OrderItem> $items
  * @property-read ShopAccount|null $account
  */
@@ -135,6 +143,17 @@ final class Order extends DataModel
     /** Waga produktów w gramach (z wag wariantów). */
     public const string WEIGHT = 'weight';
 
+    /** Klient prosi o fakturę (etap 9) — dane nabywcy z adresu do faktury. */
+    public const string INVOICE_REQUESTED = 'invoice_requested';
+
+    public const string INVOICE_ID = 'invoice_id';
+
+    public const string INVOICE_ERROR = 'invoice_error';
+
+    public const string INVOICE_NOTIFIED_AT = 'invoice_notified_at';
+
+    public const string CORRECTION_NOTIFIED_AT = 'correction_notified_at';
+
     protected $table = self::TABLE;
 
     /**
@@ -172,6 +191,14 @@ final class Order extends DataModel
     public function shipments(): HasMany
     {
         return $this->hasMany(Shipment::class, self::FOREIGN_KEY);
+    }
+
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class, self::INVOICE_ID);
     }
 
     public function isPaid(): bool
@@ -223,6 +250,11 @@ final class Order extends DataModel
             self::CASH_ON_DELIVERY => 'boolean',
             self::COD_FEE => 'integer',
             self::WEIGHT => 'integer',
+            self::INVOICE_REQUESTED => 'boolean',
+            self::INVOICE_ID => 'integer',
+            self::INVOICE_ERROR => 'string',
+            self::INVOICE_NOTIFIED_AT => 'immutable_datetime',
+            self::CORRECTION_NOTIFIED_AT => 'immutable_datetime',
         ];
     }
 }

@@ -14,11 +14,13 @@ declare(strict_types=1);
 namespace Simplysmart\Shop\Http\Controllers\Storefront;
 
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
+use Simplysmart\Polygon\Enums\InvoiceStatus;
 use Simplysmart\Polygon\Http\StatusMessage;
 use Simplysmart\Shop\Cart\CartSummaries;
 use Simplysmart\Shop\Cart\CurrentCart;
@@ -136,6 +138,7 @@ final readonly class CheckoutController
             'order' => $record,
             'customer' => $this->current->customer(),
             'payUrl' => $payments->payable($record) ? PaymentController::url($urls, $record) : null,
+            'invoiceUrl' => $record->invoice?->status === InvoiceStatus::Sent ? $urls->temporarySignedRoute(InvoiceController::DOWNLOAD, CarbonImmutable::now()->addDays(self::THANKS_LINK_DAYS), ['order' => $record->token]) : null,
         ]);
     }
 }

@@ -58,13 +58,13 @@ class CheckoutTest extends StorefrontTestCase
         $this->post(route(CartController::CODE), ['code' => 'LATO10']);
         $this->get(route(CheckoutController::SHOW))->assertOk()->assertSee('Zamawiasz jako gość');
 
-        $response = $this->post(route(CheckoutController::STORE), $this->form(['email' => 'gosc@example.com', 'billing_same' => '0', 'billing' => $this->address('Firma sp. z o.o.', ['company_name' => 'Firma sp. z o.o.', 'tax_id' => '526-000-12-46'])]));
+        $response = $this->post(route(CheckoutController::STORE), $this->form(['email' => 'gosc@example.com', 'billing_same' => '0', 'invoice_requested' => '1', 'billing' => $this->address('Firma sp. z o.o.', ['company_name' => 'Firma sp. z o.o.', 'tax_id' => '526-000-12-46'])]));
 
         $order = Order::query()->with('items')->sole();
         $response->assertRedirect(route(CheckoutController::THANKS, ['order' => $order->token]));
         $this->assertSame([now()->year . '/000001', OrderStatus::Placed, 'gosc@example.com', null], [$order->number, $order->status, $order->email, $order->shop_account_id]);
         $this->assertSame([50000, 5000, 45000, 'LATO10'], [$order->subtotal, $order->discount_total, $order->total, $order->discount_code]);
-        $this->assertSame(['Jan Kowalski', '5260001246', 'PL'], [$order->name, $order->billingAddress()->taxId, $order->shippingAddress()->countryCode]);
+        $this->assertSame(['Jan Kowalski', '5260001246', 'PL', true], [$order->name, $order->billingAddress()->taxId, $order->shippingAddress()->countryCode, $order->invoice_requested]);
         $this->assertSame(['Kurtka', 'KUR-25000', 2, '23.00'], [$order->items[0]->product_name, $order->items[0]->sku, $order->items[0]->quantity, $order->items[0]->tax_rate]);
         $this->assertSame(8, StockLevel::query()->where('variant_id', $this->variant->id)->sole()->quantity);
         $this->assertSame(-2, StockMovement::query()->where('type', StockMovementType::Sale->value)->sole()->quantity);

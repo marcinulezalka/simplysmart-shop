@@ -39,4 +39,5 @@ return [
     'point' => 'Kod paczkomatu',
     'point_hint' => 'Wybierz paczkomat na mapie albo wpisz jego kod, np. KRA010.',
     'shipping_unavailable' => 'Wybrany sposób dostawy nie obsługuje tego zamówienia (kraj, waga, pobranie albo brak paczkomatu).',
+    'invoice_requested' => 'Chcę fakturę (na dane do faktury — firma z NIP-em albo osoba prywatna)',
 ];

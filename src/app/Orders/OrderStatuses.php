@@ -18,6 +18,7 @@ use Illuminate\Database\ConnectionInterface;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Shop\Enums\OrderStatus;
 use Simplysmart\Shop\Models\Order;
+use Simplysmart\Shop\Invoicing\OrderInvoices;
 use Simplysmart\Shop\Payments\OrderPayments;
 
 /**
@@ -25,7 +26,8 @@ use Simplysmart\Shop\Payments\OrderPayments;
  * w jednej transakcji z blokadą zamówienia stan wraca do magazynów (Orders\OrderStock::return), więc podwójne
  * anulowanie nie odda towaru dwa razy; opłacone zamówienie dostaje potem pełny zwrot u operatora
  * (Payments\OrderPayments). cancelUnpaid() anuluje zamówienie po terminie płatności, jeśli pod blokadą nadal jest
- * nieopłacone.
+ * nieopłacone. Anulowanie zamówienia z fakturą wystawia korektę do zera, a oznaczenie zrealizowanego zamówienia za
+ * pobraniem — fakturę, o którą prosił klient (Invoicing\OrderInvoices).
  */
 final readonly class OrderStatuses
 {
@@ -33,6 +35,7 @@ final readonly class OrderStatuses
         private ConnectionInterface $database,
         private OrderStock $stock,
         private OrderPayments $payments,
+        private OrderInvoices $invoices,
     ) {}
 
     /**
@@ -44,6 +47,9 @@ final readonly class OrderStatuses
             throw new \DomainException('Niedozwolona zmiana stanu zamówienia.');
         }
         $order->forceFill([ColumnNames::STATUS => $status])->save();
+        if ($status === OrderStatus::Completed && $order->cash_on_delivery) {
+            $this->invoices->issueIfRequested($order);
+        }
     }
 
     /**
@@ -61,6 +67,8 @@ final readonly class OrderStatuses
             $this->apply($order, $locked);
         });
 
+        $this->invoices->correct($order, text('shop::invoices.correction_reason', ['number' => $order->number], $order->locale));
+
         return ! $order->isPaid() || $this->payments->refund($order);
     }
 
@@ -71,7 +79,7 @@ final readonly class OrderStatuses
      */
     public function cancelUnpaid(Order $order, CarbonImmutable $now): bool
     {
-        return $this->database->transaction(function () use ($order, $now): bool {
+        $cancelled = $this->database->transaction(function () use ($order, $now): bool {
             $locked = $this->locked($order);
             if ($locked->isPaid() || ! $locked->status->isCancellable() || $locked->payment_due_at === null || $locked->payment_due_at->greaterThan($now)) {
                 return false;
@@ -80,6 +88,11 @@ final readonly class OrderStatuses
 
             return true;
         });
+        if ($cancelled) {
+            $this->invoices->correct($order, text('shop::invoices.correction_reason', ['number' => $order->number], $order->locale));
+        }
+
+        return $cancelled;
     }
 
     private function locked(Order $order): Order

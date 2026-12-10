@@ -27,6 +27,7 @@ use Simplysmart\Shop\Queries\OrderList;
 use Simplysmart\Shop\Shipping\Carriers\CarrierFailed;
 use Simplysmart\Shop\Shipping\Shipments;
 use Simplysmart\Shop\Support\AdminContext;
+use Simplysmart\Shop\Support\PdfResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -84,10 +85,7 @@ final readonly class ShipmentController
             throw ValidationException::withMessages(['shipment' => $exception->getMessage()]);
         }
 
-        return new Response($pdf, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . str_replace('/', '-', $record->name) . '.pdf"',
-        ]);
+        return PdfResponse::download($pdf, $record->name);
     }
 
     private function find(string $token): Shipment

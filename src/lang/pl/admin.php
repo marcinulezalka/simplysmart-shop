@@ -362,4 +362,14 @@ return [
         'parcel_template' => 'Gabaryt paczkomatu',
         'parcel_insurance' => 'Ubezpieczenie (zł)',
     ],
+    'invoices' => [
+        'section' => 'Faktura',
+        'none' => 'Bez faktury.',
+        'requested' => 'Klient prosi o fakturę — wystawi się po opłaceniu (pobranie — po oznaczeniu jako zrealizowane).',
+        'issue' => 'Wystaw fakturę',
+        'issued' => 'Wystawiono fakturę do zamówienia :number — wysyłka do Fakturowni w kolejce.',
+        'cannot_issue' => 'Faktury nie można wystawić: zamówienie ma już fakturę, jest anulowane albo sklep nie ma konta Fakturowni.',
+        'pdf' => 'PDF',
+        'correction' => 'korekta',
+    ],
 ];

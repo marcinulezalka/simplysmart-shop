@@ -24,4 +24,7 @@ return [
     'cash_on_delivery' => 'Płatność przy odbiorze',
     'cash_on_delivery_total' => 'Płatność przy odbiorze: :total',
     'tracking' => 'Numer przesyłki',
+    'invoice' => 'Pobierz fakturę',
+    'correction' => 'Pobierz korektę',
+    'invoice_pending' => 'Fakturę wystawimy po opłaceniu zamówienia i wyślemy e-mailem.',
 ];

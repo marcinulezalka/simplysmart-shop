@@ -16,7 +16,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | gotowy |
 | 7 | płatności Tpay | gotowy (do sprawdzenia na sandboksie Tpay) |
 | 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | gotowy (do sprawdzenia na sandboksach przewoźników) |
-| 9 | faktury przez polygon i Fakturownię | — |
+| 9 | faktury przez polygon i Fakturownię | gotowy (do sprawdzenia na koncie testowym Fakturowni) |
 | 10 | zwroty, sygnalista, newsletter, feedy | — |
 
 Rezerwacje: etap 3 daje sam mechanizm (rezerwacja stanu, zwolnienie, wygaśnięcie), a koszyk z etapu 6 jest jego
@@ -407,4 +407,33 @@ Do potwierdzenia na sandboksach przewoźników (pola z dokumentacji i SDK, bez p
 - InPost: adres skryptu Geowidget na sandboksie i nazwa pola zdarzenia `onpointselect` (`detail` albo `details`).
 - Polkurier: nazwa pola PDF w `get_label` i kody stanów `get_status`.
 - Apaczka: kształt pól pobrania (`cod`) i punktu (`foreign_address_id`) w `order_send/`.
+
+## Faktury (etap 9)
+
+Faktury wystawia polygon (`Invoicing\IssueInvoice` → kolejka → Fakturownia nadaje numer) na koncie Fakturowni
+organizacji sklepu (ustawienia fakturowania polygonu). Bez konta sklep nie wystawia faktur.
+`Invoicing\OrderInvoices` łączy faktury z zamówieniami:
+
+- **Kiedy:**
+  - klient zaznacza w zamówieniu „Chcę fakturę” (`shop_orders.invoice_requested`), a faktura powstaje po opłaceniu
+    (`Payments\OrderPayments`); przy pobraniu — po oznaczeniu zamówienia jako zrealizowane;
+  - dowolne nieanulowane zamówienie bez faktury dostaje ją przyciskiem „Wystaw fakturę” na karcie zamówienia
+    (`orders.manage`).
+- **Nabywca:** dane do faktury zamówienia jako kontrahent polygonu w organizacji sklepu. Firma jest jedna dla
+  jednego NIP-u. Osoba prywatna jest jedna dla pary e-mail + nazwa. Numer VAT spoza Polski trafia do uwag kontrahenta.
+- **Pozycje** (`Invoicing\InvoiceLines`): ceny brutto z kopii zamówienia.
+  - Rabat jest rozłożony proporcjonalnie, metodą największych reszt.
+  - Pozycja niepodzielna na ilość rozpada się na dwie (n−1 sztuk i jedna z resztą).
+  - Dostawa z dopłatą za pobranie jest osobną pozycją ze stawką największej pozycji.
+  - Suma brutto faktury jest zawsze równa zapłaconej kwocie.
+- **Korekta:** anulowanie zamówienia z fakturą (w panelu albo z braku płatności) wystawia fakturę korygującą do zera
+  (`IssueInvoice::correct()`).
+- **Klient:** `shop:invoices:deliver` co 5 minut wysyła fakturę i korektę e-mailem z PDF-em z Fakturowni
+  (`Mail\OrderInvoiceMail`), gdy Fakturownia je przyjmie, każdą raz. PDF jest też w zamówieniu w koncie
+  (`shop.orders.invoice`) i na podpisanym podziękowaniu gościa (`shop.storefront.invoice`).
+- **Błąd wystawienia** (np. zły NIP nabywcy) trafia do `invoice_error` zamówienia i na kartę zamówienia.
+
+Do sprawdzenia na koncie testowym Fakturowni:
+- czy faktury od brutto (`calculating_strategy`) dają te same sumy;
+- czy korekta (`correction_before_attributes` / `correction_after_attributes`) zostaje przyjęta.
 

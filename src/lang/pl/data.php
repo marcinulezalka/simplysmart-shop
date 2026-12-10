@@ -242,6 +242,11 @@ return [
         'cash_on_delivery' => 'Pobranie',
         'cod_fee' => 'Dopłata za pobranie',
         'weight' => 'Waga (g)',
+        'invoice_requested' => 'Prośba o fakturę',
+        'invoice_id' => 'Faktura',
+        'invoice_error' => 'Błąd faktury',
+        'invoice_notified_at' => 'Faktura wysłana klientowi',
+        'correction_notified_at' => 'Korekta wysłana klientowi',
     ],
     'order_item' => [
         'id' => 'Identyfikator',
