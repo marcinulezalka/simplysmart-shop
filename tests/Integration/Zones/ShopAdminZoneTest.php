@@ -57,6 +57,14 @@ class ShopAdminZoneTest extends ZonePackageTestCase
             ->assertSee(text('shop::admin.sections.dashboard.label'));
     }
 
+    public function test_the_panel_login_screen_stays_on_polygons_material_design(): void
+    {
+        $this->get(route('shop_admin.auth.login'))
+            ->assertOk()
+            ->assertViewIs('polygon::auth.login')
+            ->assertDontSee('/vendor/shop/build/', false);
+    }
+
     public function test_a_guest_entering_the_panel_is_sent_to_the_login_screen(): void
     {
         $this->get('/admiro')->assertRedirect(route('shop_admin.auth.login'));

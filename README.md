@@ -4,8 +4,8 @@ Sklep internetowy na rdzeniu `simplysmart/polygon`: witryna i panel klienta (str
 (strefa `shop_admin`). Wygląd: strefa `shop` — WebeShop Design System 2.0 „Emerald & Ink” na Tailwindzie; panel
 `/admiro` — Material Design 3 panelu polygonu (tokeny i komponenty M3 polygonu, bez Tailwinda).
 
-Paczka Composer: `simplysmart/shop`, namespace `Simplysmart\Shop\`. Stan: **etap 0** (szkielet stref, logowanie,
-strony zastępcze). Plan etapów: [docs/README.md](docs/README.md).
+Paczka Composer: `simplysmart/shop`, namespace `Simplysmart\Shop\`. Stan: **etap 1** (design system Emerald & Ink:
+fonty, ikony, nagłówek, stopka, karta produktu, ekrany logowania). Plan etapów: [docs/README.md](docs/README.md).
 
 ## Instalacja w projekcie
 

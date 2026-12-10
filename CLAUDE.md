@@ -21,6 +21,10 @@ plan etapów: `docs/README.md`.
   polygonu, bez Tailwinda: layout `shop::admin.layouts.panel` z arkuszami i klasami `.pg-*` polygonu
   (`@packageAssets('polygon', Panel\PanelAssets::ENTRIES)`, tokeny M3 `--md-sys-*`), szuflada z
   `Navigation\AdminNavigation` (`Navigation\ZoneNavigation` polygonu). Assetów `shop` w panelu nie ładuj.
+- **Design system strefy `shop`** (etap 1, `docs/README.md` → „Design system”): komponenty `<x-shop::…>` w
+  `src/resources/views/components` — nowe widoki składaj z nich, nie z surowych klas demo2. Ikony tylko z `Enums\Icon`
+  (nowa: przypadek w enumie, potem `php artisan polygon:icons:subset` z wszystkimi ikonami enuma); fonty z
+  `src/resources/fonts`, bez CDN.
 - **Witryna na `/`** tylko przy `SHOP_STOREFRONT=true` — wszystkie środowiska projektu dostają tę samą paczkę.
 
 ## Bramki

@@ -13,6 +13,11 @@ declare(strict_types=1);
 
 return [
     'name' => 'Shop',
+    'header' => [
+        'nav' => 'Customer account',
+        'account' => 'Your account',
+        'sign_in' => 'Sign in',
+    ],
     'storefront' => [
         'title' => 'Shop',
         'soon' => 'Shop under construction',
@@ -21,6 +26,17 @@ return [
     'account' => [
         'title' => 'Your account',
         'lead' => 'Orders, addresses and billing details will appear here.',
+        'security' => 'Security',
+        'sign_out' => 'Sign out',
+    ],
+    'footer' => [
+        'tagline' => 'Online shopping with fast delivery and easy returns.',
+        'account' => 'Account',
+        'rights' => 'All rights reserved.',
+    ],
+    'product' => [
+        'no_photo' => 'No product photo',
+        'old_price' => 'Price before discount:',
     ],
     'admin' => [
         'title' => 'Shop panel',

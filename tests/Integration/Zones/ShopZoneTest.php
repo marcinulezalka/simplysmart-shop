@@ -20,8 +20,8 @@ use Simplysmart\Shop\Models\ShopAccount;
 use Simplysmart\Shop\Models\ShopAdminAccount;
 
 /**
- * Strefa klientów `shop`: obie strefy paczki rejestrują się obok siebie (osobne guardy i modele kont), a klient loguje
- * się kodem z e-maila i PIN-em i trafia na stronę startową konta.
+ * Strefa klientów `shop`: obie strefy paczki rejestrują się obok siebie (osobne guardy i modele kont), ekrany logowania
+ * mają motyw sklepu (Tailwind, Emerald & Ink), a klient loguje się kodem z e-maila i PIN-em i trafia na stronę konta.
  */
 class ShopZoneTest extends ZonePackageTestCase
 {
@@ -39,9 +39,14 @@ class ShopZoneTest extends ZonePackageTestCase
         $this->assertStringEndsWith('/admiro/signin', route('shop_admin.auth.login'));
     }
 
-    public function test_the_login_screen_is_shown(): void
+    public function test_the_login_screen_uses_the_shop_theme(): void
     {
-        $this->get(route('shop.auth.login'))->assertOk();
+        $this->get(route('shop.auth.login'))
+            ->assertOk()
+            ->assertViewIs('shop::auth.login')
+            ->assertSee('/vendor/shop/build/', false)
+            ->assertDontSee('/vendor/polygon/build/', false)
+            ->assertSee(text('shop::auth.login_intro'));
     }
 
     public function test_a_customer_signs_in_with_an_email_code_and_pin_and_lands_on_the_account_page(): void
@@ -52,6 +57,8 @@ class ShopZoneTest extends ZonePackageTestCase
 
         $this->followRedirects($this->post(route($this->zone()->routeName('auth.pin-setup.store')), ['pin' => self::PIN, 'pin_confirmation' => self::PIN]))
             ->assertOk()
-            ->assertSee(text('shop::layout.account.title'));
+            ->assertSee(text('shop::layout.account.title'))
+            ->assertSee(text('shop::layout.account.sign_out'))
+            ->assertSee(route('shop.account.security'), false);
     }
 }
