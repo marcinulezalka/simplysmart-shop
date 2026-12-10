@@ -62,12 +62,6 @@ final readonly class AdminNavigation
      */
     public function groups(Request $request): array
     {
-        $groups = [];
-
-        foreach ($this->navigation->visible($this->zone->get(), $this->account->require(), $this->items(), $request) as $section) {
-            $groups[$section->item->group][] = $section;
-        }
-
-        return $groups;
+        return $this->navigation->grouped($this->zone->get(), $this->account->require(), $this->items(), $request);
     }
 }

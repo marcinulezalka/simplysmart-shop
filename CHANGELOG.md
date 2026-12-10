@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Unreleased]
 
+### Zmienione
+
+- Pasek boczny panelu grupuje sekcje przez `ZoneNavigation::grouped()` polygonu zamiast własnej pętli.
+
 ### Dodane
 
 - Szkielet paczki (etap 0): strefa klientów `shop` i strefa panelu `shop_admin` pod `/admiro` na mechanizmie stref
