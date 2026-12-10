@@ -46,6 +46,14 @@ enum Icon: string
     case Star = 'star';
     case Leaf = 'leaf';
     case Category = 'category';
+    case Dashboard = 'layout-dashboard';
+    case Address = 'map-pin';
+    case Company = 'building-store';
+    case Phone = 'phone';
+    case Edit = 'pencil';
+    case Delete = 'trash';
+    case Add = 'plus';
+    case Device = 'device-desktop';
 
     /** Prefiks zestawu Iconify. */
     public const string SET = 'tabler';

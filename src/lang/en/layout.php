@@ -24,9 +24,6 @@ return [
         'lead' => 'We are working on a new storefront. Check back soon.',
     ],
     'account' => [
-        'title' => 'Your account',
-        'lead' => 'Orders, addresses and billing details will appear here.',
-        'security' => 'Security',
         'sign_out' => 'Sign out',
     ],
     'footer' => [

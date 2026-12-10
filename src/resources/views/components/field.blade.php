@@ -1,7 +1,8 @@
 {{-- Pole formularza (`.sh-field`, demo2: .fld): etykieta, pole i błąd walidacji tego pola pod nim (`aria-invalid`,
 `aria-describedby`, WCAG 3.3.1). Props: $id, $name, $label; atrybuty przechodzą na <input> (type, autocomplete,
-inputmode…), `class` dokłada klasy pola. --}}
-@props(['id', 'name', 'label'])
+inputmode…), `class` dokłada klasy pola. $errors — worek błędów (domyślnie wspólny widoku; formularz z kilku na stronie
+podaje pusty, gdy błąd dotyczy innego formularza). --}}
+@props(['id', 'name', 'label', 'errors' => null])
 @php($fieldError = ($errors ?? new \Illuminate\Support\ViewErrorBag())->first($name))
 <div class="flex flex-col gap-1.5">
     <label class="text-sm font-semibold text-ink-700" for="{{ $id }}">{{ $label }}</label>

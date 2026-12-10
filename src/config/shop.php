@@ -16,7 +16,8 @@ use Simplysmart\Shop\Models\ShopAdminAccount;
 
 /*
  * Strefy paczki shop na mechanizmie stref polygon (docs/strefy.md paczki polygon). Strefa klientów `shop` ma własne ekrany
- * logowania w Tailwindzie (Emerald & Ink, `shop::auth.*`); ekran bezpieczeństwa konta i maile — z polygonu do etapu 5.
+ * logowania, bezpieczeństwa konta i maile w wyglądzie sklepu (Tailwind, Emerald & Ink, `shop::auth.*`, `shop::account.*`,
+ * `shop::mail.*`), a każde logowanie wymaga kodu z e-maila i PIN-u (bez zaufanych urządzeń, etap 5).
  * Panel `/admiro` loguje się ekranami polygonu w M3, jak cały panel. SHOP_SLUG pusty (`SHOP_SLUG=`) — strefa klientów
  * bez segmentu URL (`/signin`, `/konto`), tylko na środowisku sklepu; domyślnie `sklep`, żeby inne środowiska projektu nie
  * zajmowały ścieżek w katalogu głównym.
@@ -35,10 +36,13 @@ return [
             'pin' => 'shop::auth.pin',
             'forgot_pin' => 'shop::auth.forgot-pin',
             'unlock' => 'shop::account.unlock',
-            'security' => 'polygon::account.security',
+            'security' => 'shop::account.security',
         ],
         'mail' => [
-            'views' => 'polygon::mail',
+            'views' => 'shop::mail',
+        ],
+        'auth' => [
+            'trusted_devices' => ['enabled' => false],
         ],
     ],
 
@@ -95,6 +99,13 @@ return [
      * Witryna sklepu na `/` (routes/root.php, po trasach aplikacji) — tylko na środowisku sklepu (SHOP_STOREFRONT=true):
      * katalog organizacji o tokenie SHOP_ORGANIZATION (Storefront\StorefrontContext), produkty na stronie listy.
      */
+    /*
+     * Konta klientów (etap 5): slug strony witryny z regulaminem w zgodzie rejestracji (Customers\LegalLinks).
+     */
+    'account' => [
+        'terms_page' => env('SHOP_TERMS_PAGE', 'regulamin'),
+    ],
+
     'storefront' => [
         'enabled' => (bool) env('SHOP_STOREFRONT', false),
         'organization' => env('SHOP_ORGANIZATION'),

@@ -12,8 +12,21 @@ declare(strict_types=1);
  */
 
 use Illuminate\Support\Facades\Route;
+use Simplysmart\Shop\Http\Controllers\Account\AddressController;
+use Simplysmart\Shop\Http\Controllers\Account\DashboardController;
+use Simplysmart\Shop\Http\Controllers\Account\ProfileController;
 
 /*
- * Panel klienta po zalogowaniu (strefa `shop`): `dashboard` to cel po logowaniu. Etap 0 — sama strona startowa konta.
+ * Panel klienta po zalogowaniu (strefa `shop`, etap 5): `dashboard` to cel po logowaniu, profil i książka adresów;
+ * bezpieczeństwo konta (`account.security`) daje polygon z widokiem paczki. Zmiany z limitem żądań.
  */
-Route::view('dashboard', 'shop::account.dashboard')->name('dashboard');
+Route::get('konto', DashboardController::class)->name('dashboard');
+Route::get('konto/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+Route::get('konto/adresy', [AddressController::class, 'index'])->name('addresses.index');
+
+Route::middleware('throttle:30,1')->group(static function (): void {
+    Route::put('konto/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('konto/adresy', [AddressController::class, 'store'])->name('addresses.store');
+    Route::put('konto/adresy/{address}', [AddressController::class, 'update'])->name('addresses.update');
+    Route::delete('konto/adresy/{address}', [AddressController::class, 'destroy'])->name('addresses.destroy');
+});

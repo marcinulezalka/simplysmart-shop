@@ -24,9 +24,6 @@ return [
         'lead' => 'Pracujemy nad nową witryną. Zajrzyj wkrótce.',
     ],
     'account' => [
-        'title' => 'Twoje konto',
-        'lead' => 'Tu pojawią się zamówienia, adresy i dane do faktury.',
-        'security' => 'Bezpieczeństwo',
         'sign_out' => 'Wyloguj się',
     ],
     'footer' => [

@@ -165,4 +165,23 @@ return [
         'page_id' => 'Strona witryny',
         'url' => 'Adres',
     ],
+    'shop_account' => [
+        'name' => 'Imię i nazwisko',
+        'email' => 'Adres e-mail',
+        'phone' => 'Telefon',
+        'terms_accepted_at' => 'Akceptacja regulaminu',
+    ],
+    'customer_address' => [
+        'name' => 'Imię i nazwisko odbiorcy',
+        'shop_account_id' => 'Konto klienta',
+        'company_name' => 'Nazwa firmy',
+        'tax_id' => 'NIP',
+        'street' => 'Ulica i numer',
+        'postal_code' => 'Kod pocztowy',
+        'city' => 'Miasto',
+        'country_id' => 'Kraj',
+        'phone' => 'Telefon odbiorcy',
+        'is_shipping_default' => 'Domyślny do dostawy',
+        'is_billing_default' => 'Domyślny do faktury',
+    ],
 ];

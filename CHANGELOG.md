@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Konta klientów (etap 5):
+  - Rejestracja `/sklep/rejestracja`: imię i nazwisko, e-mail i akceptacja regulaminu z polityką prywatności, potem kod
+    z e-maila i ustawienie PIN-u. Zajęty adres dostaje ten sam następny krok, bez zmiany konta.
+  - Panel klienta: pulpit z adresami domyślnymi, profil (imię i nazwisko, telefon) i książka adresów z adresem
+    domyślnym do dostawy i do faktury; adres firmowy z NIP-em sprawdzanym sumą kontrolną.
+  - Ekran bezpieczeństwa konta i maile logowania w wyglądzie sklepu.
+  - `SHOP_TERMS_PAGE` — slug strony witryny z regulaminem w zgodzie rejestracji (domyślnie `regulamin`).
 - Witryna z sekcji (etap 4):
   - Strony witryny w organizacji: strona główna na `/` (bez niej — strona zastępcza) i pozostałe pod `/strona/{slug}`,
     z tytułem, wstępem, slugiem i SEO w językach sklepu.
@@ -64,4 +71,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Changed
 
+- Strefa `shop`: każde logowanie wymaga kodu z e-maila i PIN-u (zaufane urządzenia wyłączone), a pulpit konta jest pod
+  `/sklep/konto`.
 - Pasek boczny panelu grupuje sekcje przez `ZoneNavigation::grouped()` polygonu zamiast własnej pętli.

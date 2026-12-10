@@ -57,7 +57,7 @@ class ShopZoneTest extends ZonePackageTestCase
 
         $this->followRedirects($this->post(route($this->zone()->routeName('auth.pin-setup.store')), ['pin' => self::PIN, 'pin_confirmation' => self::PIN]))
             ->assertOk()
-            ->assertSee(text('shop::layout.account.title'))
+            ->assertSee(text('shop::account.dashboard.title', ['name' => 'Kasia Klient']))
             ->assertSee(text('shop::layout.account.sign_out'))
             ->assertSee(route('shop.account.security'), false);
     }

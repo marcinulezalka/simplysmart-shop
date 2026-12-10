@@ -21,6 +21,7 @@ use Simplysmart\Polygon\Database\History;
 use Simplysmart\Shop\Models\Category;
 use Simplysmart\Shop\Models\CategoryTranslation;
 use Simplysmart\Shop\Models\Feature;
+use Simplysmart\Shop\Models\CustomerAddress;
 use Simplysmart\Shop\Models\FeatureValue;
 use Simplysmart\Shop\Models\FooterColumn;
 use Simplysmart\Shop\Models\FooterLink;
@@ -70,6 +71,7 @@ class ModelsTest extends TestCase
             'page section' => [PageSection::class],
             'footer column' => [FooterColumn::class],
             'footer link' => [FooterLink::class],
+            'customer address' => [CustomerAddress::class],
         ];
     }
 

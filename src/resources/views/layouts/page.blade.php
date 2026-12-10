@@ -1,5 +1,5 @@
-{{-- Prosta strona witryny z nadtytułem, nagłówkiem h1, opisem i opcjonalną treścią pod nimi (strona startowa do etapu 4,
-konto klienta do etapu 5). Sekcje: `eyebrow`, `title`, `lead`, `actions`. --}}
+{{-- Prosta strona witryny z nadtytułem, nagłówkiem h1, opisem i opcjonalną treścią pod nimi (strona zastępcza witryny
+bez strony głównej). Sekcje: `eyebrow`, `title`, `lead`, `actions`. --}}
 @extends('shop::layouts.storefront')
 
 @section('content')

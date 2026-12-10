@@ -165,4 +165,23 @@ return [
         'page_id' => 'Website page',
         'url' => 'Address',
     ],
+    'shop_account' => [
+        'name' => 'Full name',
+        'email' => 'E-mail address',
+        'phone' => 'Phone',
+        'terms_accepted_at' => 'Terms accepted',
+    ],
+    'customer_address' => [
+        'name' => 'Recipient name',
+        'shop_account_id' => 'Customer account',
+        'company_name' => 'Company name',
+        'tax_id' => 'Tax ID',
+        'street' => 'Street and number',
+        'postal_code' => 'Postal code',
+        'city' => 'City',
+        'country_id' => 'Country',
+        'phone' => 'Recipient phone',
+        'is_shipping_default' => 'Default for shipping',
+        'is_billing_default' => 'Default for billing',
+    ],
 ];

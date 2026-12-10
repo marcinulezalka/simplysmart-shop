@@ -106,7 +106,7 @@ class WebsiteScreensTest extends AdminTestCase
         $this->post($links, ['names' => ['pl' => 'Regulamin'], 'page' => $page->token, 'url' => '/ignorowany', 'is_active' => '1'])->assertSessionHasNoErrors();
         $this->post($links, ['names' => ['pl' => 'Blog'], 'url' => 'https://blog.example.com', 'is_active' => '1'])->assertSessionHasNoErrors();
 
-        $this->assertSame([[$page->id, null], [null, 'https://blog.example.com']], FooterLink::query()->orderBy('id')->get()->map(fn (FooterLink $link): array => [$link->page_id, $link->url])->all());
+        $this->assertSame([[$page->id, null], [null, 'https://blog.example.com']], FooterLink::query()->orderBy('id')->get()->map(fn(FooterLink $link): array => [$link->page_id, $link->url])->all());
         $this->assertSame(['pl' => 'Pomoc', 'en' => 'Help'], $column->refresh()->json_i18n);
         $this->get(route('shop_admin.website.footer.index'))->assertOk()->assertSee('Pomoc')->assertSee('https://blog.example.com');
 

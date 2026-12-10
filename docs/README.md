@@ -12,7 +12,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b gotowy (kategorie, cechy, produkty z wariantami, cenami i zdjęciami w `/admiro`); 2c gotowy (witryna: kategorie, produkt, wyszukiwarka, mega menu) |
 | 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | gotowy (3a: schemat, ruchy, dostępność, rezerwacje; 3b: ekrany „Stany” i „Magazyny” w `/admiro`, dostępność na witrynie) |
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | gotowy |
-| 5 | konta i panel klienta | — |
+| 5 | konta i panel klienta | gotowy |
 | 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | — |
 | 7 | płatności Tpay | — |
 | 8 | dostawy per kraj i płatność: InPost, Polkurier, Apaczka | — |
@@ -69,7 +69,7 @@ Komponenty Blade `<x-shop::…>` w `src/resources/views/components`:
 
 Layouty: `shop::layouts.base` (dokument, assety), `shop::layouts.storefront` (nagłówek, treść, stopka),
 `shop::layouts.page` (prosta strona z akcjami), `shop::layouts.sign-in` (karta logowania). Ekrany logowania strefy `shop`:
-`shop::auth.*` i `shop::account.unlock`; ekran bezpieczeństwa konta i maile zostają przy polygonie do etapu 5.
+`shop::auth.*` i `shop::account.unlock`; ekran bezpieczeństwa i maile — od etapu 5 też w wyglądzie sklepu.
 
 ## Katalog (etap 2a)
 
@@ -213,3 +213,40 @@ Panel `/admiro`, grupa „Witryna” — tylko `website.manage` (role `content`,
   w języku domyślnym.
 - **Stopka** (`shop_admin.website.footer.*`): kolumny z odnośnikami do stron witryny albo adresów. Kolumna konta
   klienta i prawa autorskie są stałe.
+
+## Konta klientów (etap 5)
+
+Logowanie strefy `shop` zawsze wymaga kodu z e-maila i PIN-u: zaufane urządzenia są wyłączone w configu strefy
+(`shop.zone.auth.trusted_devices.enabled = false`), więc kod przychodzi przy każdym logowaniu.
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_accounts` (polygon) | `Models\ShopAccount` | konto klienta; paczka dokłada `phone` i `terms_accepted_at` |
+| `shop_addresses` | `Models\CustomerAddress` | adres z książki: odbiorca, firma z NIP-em, ulica, kod, miasto, kraj (`locale_countries`), telefon, domyślny do dostawy i do faktury |
+
+Rejestracja (`shop.register`, `/sklep/rejestracja`, trasa publiczna strefy z limitem 10 żądań na minutę):
+- Formularz ma imię i nazwisko, e-mail i zgodę na regulamin z polityką prywatności. Odnośniki daje `Customers\LegalLinks`:
+  regulamin to strona witryny o slugu `SHOP_TERMS_PAGE`, polityka prywatności — `polygon.legal.show`.
+- `Customers\RegisterCustomer` zakłada konto tylko dla nowego adresu (`CreateZoneAccount` polygonu, czas akceptacji
+  regulaminu). Potem dla każdego adresu rusza zwykłe logowanie (`StartSignIn`): kod z e-maila, ustawienie PIN-u, pulpit.
+  Zajęty adres dostaje ten sam następny krok i nie zmienia konta, więc formularz nie zdradza, czy konto istnieje.
+- Bot złapany pułapką formularza nie zakłada konta.
+
+Panel klienta (`routes/shop/zone.php`, layout `shop::layouts.account` z menu konta):
+
+| Ekran | Trasa | Logika |
+| --- | --- | --- |
+| Pulpit | `shop.dashboard` (`/sklep/konto`) | dane konta, adresy domyślne |
+| Profil | `shop.profile.*` | imię i nazwisko, telefon; e-mail (login) tylko do odczytu |
+| Adresy | `shop.addresses.*` | `Customers\AddressBook` (najwyżej 20 adresów), kraje `Customers\CountryOptions` |
+| Bezpieczeństwo | `shop.account.security` (polygon) | widok `shop::account.security` |
+
+Książka adresów:
+- Konto ma jeden adres domyślny do dostawy i jeden do faktury. Pierwszy adres dostaje obie role, a po usunięciu
+  domyślnego rolę przejmuje najstarszy pozostały.
+- Firma i NIP idą w parze. W Polsce NIP przechodzi kontrolę sumy (`Support\TaxId`) i jest zapisywany jako 10 cyfr;
+  poza Polską przyjmowany jest numer VAT z liter i cyfr. Danych nie pobieramy z GUS ani VIES.
+- Kod pocztowy kraju z `CountryOptions::POSTAL_PATTERNS` (Polska: `00-000`) jest sprawdzany formatem.
+
+Maile strefy (`shop::mail.*`): layout w kolorach sklepu i szablony maili polygonu (kod logowania, kod bezpieczeństwa,
+zmiana i reset PIN-u, blokada konta, ponowne użycie tokenu i nowe zaufane urządzenie).
