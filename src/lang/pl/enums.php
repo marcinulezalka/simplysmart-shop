@@ -17,4 +17,12 @@ return [
         'published' => 'Opublikowany',
         'archived' => 'Wycofany',
     ],
+    'stock_movement_type' => [
+        'receipt' => 'Przyjęcie',
+        'issue' => 'Wydanie',
+        'adjustment' => 'Korekta (inwentaryzacja)',
+        'transfer_out' => 'Przesunięcie — wydanie',
+        'transfer_in' => 'Przesunięcie — przyjęcie',
+        'sale' => 'Sprzedaż',
+    ],
 ];

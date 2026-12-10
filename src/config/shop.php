@@ -84,6 +84,14 @@ return [
     ],
 
     /*
+     * Magazyn (etap 3, Inventory\InventorySettings): czas życia rezerwacji stanu w minutach (np. koszyka z etapu 6);
+     * wygasłe usuwa `shop:reservations:prune` co 5 minut.
+     */
+    'inventory' => [
+        'reservation_minutes' => 30,
+    ],
+
+    /*
      * Witryna sklepu na `/` (routes/root.php, po trasach aplikacji) — tylko na środowisku sklepu (SHOP_STOREFRONT=true):
      * katalog organizacji o tokenie SHOP_ORGANIZATION (Storefront\StorefrontContext), produkty na stronie listy.
      */

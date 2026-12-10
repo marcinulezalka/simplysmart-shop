@@ -17,4 +17,12 @@ return [
         'published' => 'Published',
         'archived' => 'Withdrawn',
     ],
+    'stock_movement_type' => [
+        'receipt' => 'Receipt',
+        'issue' => 'Issue',
+        'adjustment' => 'Adjustment (stocktake)',
+        'transfer_out' => 'Transfer — out',
+        'transfer_in' => 'Transfer — in',
+        'sale' => 'Sale',
+    ],
 ];

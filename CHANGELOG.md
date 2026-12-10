@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ### Added
 
+- Magazyn (etap 3a):
+  - Kilka magazynów w organizacji, z magazynem domyślnym tworzonym przy pierwszym użyciu.
+  - Ruchy: przyjęcie, wydanie, korekta, przesunięcie i sprzedaż. Każdy ruch trafia do dziennika ze stanem po ruchu, a stan
+    nie spada poniżej zera.
+  - Dostępność wariantu: suma magazynów sprzedażowych minus żywe rezerwacje.
+  - Rezerwacje stanu dla posiadacza wygasają po 30 minutach; wygasłe usuwa `shop:reservations:prune` co 5 minut.
+  - Wariant może mieć flagę sprzedaży bez stanu.
 - Witryna katalogu (etap 2c) dla organizacji z `SHOP_ORGANIZATION`: strony kategorii z podkategoriami, filtrami cech
   i sortowaniem, wyszukiwarka po nazwie i SKU, strona produktu z wyborem wariantu, galerią, ceną przed obniżką
   i najniższą ceną z 30 dni (Omnibus), opisem i cechami, a w nagłówku wyszukiwarka i menu kategorii z mega menu —

@@ -14,12 +14,14 @@ declare(strict_types=1);
 namespace Simplysmart\Shop\Providers;
 
 use Illuminate\Config\Repository;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Simplysmart\Polygon\Assets\PackageAssets;
 use Simplysmart\Polygon\Install\InstallFiles;
 use Simplysmart\Polygon\Zones\ZoneServiceProvider;
 use Simplysmart\Shop\Console\Commands\CreateShopAccount;
 use Simplysmart\Shop\Console\Commands\CreateShopAdminAccount;
+use Simplysmart\Shop\Console\Commands\PruneStockReservations;
 use Simplysmart\Shop\Support\ShopAssets;
 use Simplysmart\Shop\View\Composers\StorefrontHeaderComposer;
 
@@ -56,7 +58,10 @@ final class ShopServiceProvider extends ZoneServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateShopAccount::class, CreateShopAdminAccount::class]);
+            $this->commands([CreateShopAccount::class, CreateShopAdminAccount::class, PruneStockReservations::class]);
+            $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+                $schedule->command(PruneStockReservations::class)->everyFiveMinutes();
+            });
         }
     }
 

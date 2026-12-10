@@ -33,6 +33,7 @@ use Simplysmart\Shop\Models\Relations\HasVariantPrices;
  * @property int $price
  * @property int|null $compare_at_price
  * @property int|null $weight
+ * @property bool $allow_backorder
  * @property-read Product|null $product
  * @property-read Collection<int, FeatureValue> $featureValues
  */
@@ -60,12 +61,15 @@ final class Variant extends DataModel
     /** Waga w gramach (dostawy, etap 8). */
     public const string WEIGHT = 'weight';
 
+    /** Sprzedaż bez dostępnego stanu (towar na zamówienie) — rezerwacja i witryna nie sprawdzają stanu. */
+    public const string ALLOW_BACKORDER = 'allow_backorder';
+
     protected $table = self::TABLE;
 
     /**
      * @var array<string, mixed>
      */
-    protected $attributes = ['is_active' => true, CatalogColumns::PRICE => 0];
+    protected $attributes = ['is_active' => true, CatalogColumns::PRICE => 0, self::ALLOW_BACKORDER => false];
 
     /**
      * @return array<string, string>
@@ -80,6 +84,7 @@ final class Variant extends DataModel
             CatalogColumns::PRICE => 'integer',
             self::COMPARE_AT_PRICE => 'integer',
             self::WEIGHT => 'integer',
+            self::ALLOW_BACKORDER => 'boolean',
         ];
     }
 }

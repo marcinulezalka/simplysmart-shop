@@ -10,7 +10,7 @@ repozytorium jest dla nich źródłem prawdy.
 | 0 | szkielet, strefy `shop` (Tailwind) i `shop_admin` (`/admiro`, M3 panelu polygonu), deploy `shop` | kod gotowy, czeka wdrożenie |
 | 1 | design system z demo2: fonty, ikony, layout, nagłówek, stopka, karta produktu, ekrany logowania | gotowy |
 | 2 | katalog: kartoteki, warianty, cechy, kategorie, ceny, galerie, SEO; wyszukiwarka i mega menu w nagłówku | 2a gotowy (schemat, ceny, zdjęcia); 2b gotowy (kategorie, cechy, produkty z wariantami, cenami i zdjęciami w `/admiro`); 2c gotowy (witryna: kategorie, produkt, wyszukiwarka, mega menu) |
-| 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | — |
+| 3 | magazyn: wpisy, ruchy, mechanizm rezerwacji stanów (bez koszyka) | 3a gotowy (schemat, ruchy, dostępność, rezerwacje); 3b ekrany `/admiro` i stan na witrynie |
 | 4 | witryna z sekcji (strony i sekcje w bazie, edytor w `/admiro`), kolumny stopki | — |
 | 5 | konta i panel klienta | — |
 | 6 | koszyk (z rezerwacjami z etapu 3), zamówienia, kody rabatowe | — |
@@ -46,6 +46,9 @@ pierwszym użytkownikiem. Dzięki temu magazyn nie zależy od koszyka.
   (400, 800, 1600 px, bez powiększania), co usuwa EXIF; oryginał nie jest zapisywany, zdjęć z adresów URL nie ma (SSRF).
   Link `public/storage` dysku `public` tworzy deploy polygonu (`storage:link`).
 - **Bez Alpine:** interakcje demo2 (mega menu, szuflada koszyka) wejdą z etapami 2 i 6 jako mały JS paczki.
+- **Magazyn:** kilka magazynów w organizacji (stan wariantu na witrynie to suma magazynów sprzedażowych minus rezerwacje,
+  które nie wygasły); wariant bez dostępnego stanu jest „Niedostępny”, chyba że ma flagę sprzedaży bez stanu (towar na
+  zamówienie). Rezerwacja wygasa po `shop.inventory.reservation_minutes` (30 minut).
 - **Witryna na `/`** tylko przy `SHOP_STOREFRONT=true` — wszystkie środowiska projektu dostają tę samą paczkę.
 
 ## Design system (etap 1)
@@ -136,3 +139,24 @@ najtańszego wariantu, a wartości cech rozróżniających są odnośnikami do n
 najniższą cenę z 30 dni, a opis z Markdown renderuje `View\RichText` polygonu. Nagłówek (`View\Composers\StorefrontHeaderComposer`) ma
 wyszukiwarkę i menu kategorii z mega menu (trzy poziomy, CSS `group-hover` / `group-focus-within`). Próbniki kolorów
 to SVG z atrybutem `fill`, bo CSP nie pozwala na style inline. Slug działa w języku witryny i w domyślnym.
+
+## Magazyn (etap 3)
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `shop_warehouses` | `Models\Warehouse` | magazyn organizacji: kod, sprzedażowy (`is_sellable`), domyślny |
+| `shop_stock_levels` | `Models\StockLevel` | stan wariantu w magazynie (suma ruchów) |
+| `shop_stock_movements` | `Models\StockMovement` | dziennik ruchów (`Enums\StockMovementType`) ze stanem po ruchu |
+| `shop_stock_reservations` | `Models\StockReservation` | rezerwacje dostępnego stanu: posiadacz, ilość, termin |
+
+Logika:
+- `Inventory\StockMovements` — jedyny zapis stanu. Ruch odbywa się w transakcji z blokadą wiersza stanu, a stan nie
+  spada poniżej zera (wyjątek: sprzedaż wariantu z `allow_backorder`). Przesunięcie to para ruchów ze wspólnym
+  `transfer_key`.
+- `Queries\StockAvailability` — stan, rezerwacje i dostępność, także zbiorczo.
+- `Inventory\Reservations` — rezerwacja ustawia ilość posiadacza i jest szeregowana blokadą wiersza wariantu. Są też
+  odnowienie terminu i zwolnienie.
+- `Inventory\Warehouses` — magazyn domyślny „Magazyn główny” (`MAIN`) tworzy się przy pierwszym użyciu. Usunąć można
+  tylko pusty magazyn, który nie jest domyślny.
+
+Wygasłe rezerwacje usuwa `shop:reservations:prune` co 5 minut (harmonogram, polygon-cron).

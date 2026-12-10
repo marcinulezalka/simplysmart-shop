@@ -25,8 +25,12 @@ use Simplysmart\Shop\Models\FeatureValue;
 use Simplysmart\Shop\Models\Product;
 use Simplysmart\Shop\Models\ProductImage;
 use Simplysmart\Shop\Models\ProductTranslation;
+use Simplysmart\Shop\Models\StockLevel;
+use Simplysmart\Shop\Models\StockMovement;
+use Simplysmart\Shop\Models\StockReservation;
 use Simplysmart\Shop\Models\Variant;
 use Simplysmart\Shop\Models\VariantPrice;
+use Simplysmart\Shop\Models\Warehouse;
 use Tests\TestCase;
 
 /**
@@ -52,6 +56,10 @@ class ModelsTest extends TestCase
             'variant' => [Variant::class],
             'variant price' => [VariantPrice::class],
             'product image' => [ProductImage::class],
+            'warehouse' => [Warehouse::class],
+            'stock level' => [StockLevel::class],
+            'stock movement' => [StockMovement::class],
+            'stock reservation' => [StockReservation::class],
         ];
     }
 
