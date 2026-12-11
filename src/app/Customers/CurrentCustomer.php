@@ -15,7 +15,6 @@ namespace Simplysmart\Shop\Customers;
 
 use Simplysmart\Polygon\Contracts\CurrentAccount;
 use Simplysmart\Shop\Models\ShopAccount;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Zalogowany klient strefy `shop` (ekrany panelu klienta za logowaniem strefy).
@@ -26,8 +25,6 @@ final readonly class CurrentCustomer
 
     public function get(): ShopAccount
     {
-        $account = $this->account->require();
-
-        return $account instanceof ShopAccount ? $account : throw new AccessDeniedHttpException();
+        return $this->account->requireOf(ShopAccount::class);
     }
 }

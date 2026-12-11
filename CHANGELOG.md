@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Unreleased]
 
+### Changed
+
+- Konto strefy w `AdminContext` i `CurrentCustomer` przez `CurrentAccount::requireOf()` polygonu zamiast własnego
+  sprawdzenia klasy (bez zmiany zachowania — 403 jak dotąd).
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

@@ -42,9 +42,7 @@ final readonly class AdminContext
 
     public function account(): ShopAdminAccount
     {
-        $account = $this->account->require();
-
-        return $account instanceof ShopAdminAccount ? $account : throw new AccessDeniedHttpException();
+        return $this->account->requireOf(ShopAdminAccount::class);
     }
 
     public function organization(): Organization
